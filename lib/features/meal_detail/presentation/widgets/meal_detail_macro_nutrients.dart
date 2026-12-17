@@ -34,6 +34,10 @@ class MealDetailMacroNutrients extends StatelessWidget {
       final hasTarget = target != null && target!.isFinite && target! > 0;
       final consumed = value == null ? amount : '$amount $unit';
       final suffix = value != null && hasTarget ? ' / ${target!.round()}' : '';
+      final fitCompact = MediaQuery.textScalerOf(context).scale(14) <= 18;
+      Widget fit(Widget child) => fitCompact
+          ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: child)
+          : child;
       return Semantics(
         label: '$typeString: $consumed$suffix',
         excludeSemantics: true,
@@ -48,7 +52,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
               style: textTheme.bodySmall?.copyWith(color: palette.textStrong),
             ),
             const SizedBox(height: 3),
-            Text.rich(
+            fit(Text.rich(
               TextSpan(
                 text: consumed,
                 style: textTheme.titleSmall?.copyWith(
@@ -65,7 +69,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
+            )),
             if (value != null && hasTarget) ...[
               const SizedBox(height: 4),
               LinearProgressIndicator(
