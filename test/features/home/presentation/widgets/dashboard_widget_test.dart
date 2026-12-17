@@ -217,6 +217,8 @@ void main() {
       expect(tester.widget<LinearProgressIndicator>(find.byKey(const ValueKey('nutrition-energy-progress'))).color, palette.accent);
       expect(tester.widget<CircularProgressIndicator>(find.byKey(const ValueKey('water-progress'))).color, palette.water);
       expect(find.byType(LinearProgressIndicator), findsNWidgets(4));
+      final fills = tester.widgetList<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).map((bar) => bar.color).toSet();
+      expect(fills, containsAll([palette.accent, palette.proteinProgress, palette.fatProgress, palette.carbsProgress]));
       expect(tester.getSize(find.byType(DashboardWidget)).height, lessThan(200));
       expect(tester.takeException(), isNull);
     });
