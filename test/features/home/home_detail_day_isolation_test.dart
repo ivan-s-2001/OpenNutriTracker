@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -38,6 +39,7 @@ import 'package:opennutritracker/core/presentation/widgets/activity_card.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/core/utils/extensions.dart';
+import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
@@ -255,7 +257,7 @@ void main() {
     }
   }
 
-  Future<void> pumpDetail(WidgetTester tester, {DateTime? selected, bool activity = false}) async {
+  Future<void> pumpDetail(WidgetTester tester, {DateTime? selected, bool activity = false, bool embedded = false}) async {
     tester.view.physicalSize = const Size(1080, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -275,7 +277,14 @@ void main() {
           supportedLocales: S.supportedLocales,
           home: activity
               ? HomeActivityScreen(bloc: homeBloc, selectedDay: selected)
-              : HomeMealScreen(type: AddMealType.breakfastType, bloc: homeBloc, selectedDay: selected),
+              : embedded
+                  ? Scaffold(body: BlocBuilder<HomeBloc, HomeState>(
+                      bloc: homeBloc,
+                      builder: (context, state) => DateUtils.isSameDay(homeBloc.currentDay, today)
+                          ? SingleChildScrollView(child: HomeMealScreen(type: AddMealType.breakfastType, bloc: homeBloc, embedded: true))
+                          : const SizedBox.shrink(),
+                    ))
+                  : HomeMealScreen(type: AddMealType.breakfastType, bloc: homeBloc, selectedDay: selected),
         ),
       ),
     );
@@ -362,11 +371,11 @@ void main() {
     late DateTime tomorrow;
 
     /// Opens the Diary on today, which lists the toast and the ride.
-    Future<void> openToday(WidgetTester tester, {bool activity = false}) async {
+    Future<void> openToday(WidgetTester tester, {bool activity = false, bool embedded = false}) async {
       await setUpDiary(yesterdayHasRow: false, entriesToday: true);
       tomorrow = DateUtils.addDaysToDate(today, 1);
       addTearDown(() => DayBoundaryCalc.clock = DateTime.now);
-      await pumpDetail(tester, activity: activity);
+      await pumpDetail(tester, activity: activity, embedded: embedded);
       expect(activity ? find.byType(ActivityCard) : find.text('Toast'), findsOneWidget);
     }
 
@@ -394,6 +403,32 @@ void main() {
       expect(intakeBox.values.single.amount, 50);
       expect(rowOf(today)!.caloriesTracked, 400, reason: 'was left at 500');
       expect(rowOf(tomorrow), isNull);
+    });
+
+    testWidgets('inline section can unmount while its edit dialog stays open', (tester) async {
+      await openToday(tester, embedded: true);
+      await tester.tap(find.text('Toast'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextFormField), '50');
+      await passMidnight(tester);
+      expect(find.byType(HomeMealScreen), findsNothing);
+      await tester.tap(find.text(l10nEn.dialogOKLabel));
+      await settle(tester);
+      expect(intakeBox.values.single.amount, 50);
+      expect(rowOf(today)!.caloriesTracked, 400);
+      expect(rowOf(tomorrow), isNull);
+    });
+
+    testWidgets('a profile switch invalidates an outstanding edit confirmation', (tester) async {
+      await openToday(tester);
+      await tester.tap(find.text('Toast'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextFormField), '50');
+      await withProfileSwitchLock(() async {});
+      await tester.tap(find.text(l10nEn.dialogOKLabel));
+      await settle(tester);
+      expect(intakeBox.values.single.amount, 100);
+      expect(rowOf(today)!.caloriesTracked, 500);
     });
 
     testWidgets('a delete debits the row of the day the entry is on', (
