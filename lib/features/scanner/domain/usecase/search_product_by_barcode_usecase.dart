@@ -36,6 +36,7 @@ class SearchProductByBarcodeUseCase {
   final RemoteSearchCacheDataSource _cachedOffMealDataSource;
   final ToggleFavouriteMealUsecase _favourites;
   final ExternalFoodDataSource? externalFood;
+  final Future<List<MealEntity>> Function(String)? backendBarcodeLookup;
 
   SearchProductByBarcodeUseCase(
     this._productsRepository,
@@ -43,6 +44,7 @@ class SearchProductByBarcodeUseCase {
     this._cachedOffMealDataSource,
     this._favourites, {
     this.externalFood,
+    this.backendBarcodeLookup,
   });
 
   static final _log = Logger('SearchProductByBarcodeUseCase');
@@ -57,7 +59,7 @@ class SearchProductByBarcodeUseCase {
     }
 
     final cachedMatch = _cachedOffMealDataSource.getDetailedByBarcode(barcode);
-    final cachedExternal = externalFood == null || cachedMatch != null ? null :
+    final cachedExternal = (externalFood == null && backendBarcodeLookup == null) || cachedMatch != null ? null :
         _cachedOffMealDataSource.getExternalDetailedByBarcode(barcode);
     if (cachedMatch != null) {
       return MealEntity.fromMealDBO(cachedMatch);
@@ -85,7 +87,9 @@ class SearchProductByBarcodeUseCase {
   }
   Future<MealEntity> _lookupRemote(String barcode) async {
     final external = externalFood;
-    if (external == null || !await external.hasConfiguredSources()) {
+    final backend = backendBarcodeLookup;
+    final hasExternal = external != null && await external.hasConfiguredSources();
+    if (!hasExternal && backend == null) {
       return _productsRepository.getOFFProductByBarcode(barcode);
     }
     // Existing OFF behavior remains preferred. Extra sources have their
@@ -100,15 +104,28 @@ class SearchProductByBarcodeUseCase {
         return (meal: null as MealEntity?, failed: true);
       }
     }();
-    final externalFuture = external.search(barcode, barcode: true);
+    final externalFuture = hasExternal
+        ? external!.search(barcode, barcode: true)
+        : Future.value(const ExternalFoodSearchResult([]));
+    final backendFuture = () async {
+      if (backend == null) return const ExternalFoodSearchResult([]);
+      try {
+        return ExternalFoodSearchResult(await backend(barcode).timeout(ExternalFoodDataSource.timeout));
+      } catch (_) {
+        return const ExternalFoodSearchResult([], failed: true);
+      }
+    }();
     final off = await offFuture;
     if (off.meal != null && ExternalFoodDataSource.usable(off.meal!)) {
       return off.meal!;
     }
-    final result = await externalFuture;
+    final (result, backendResult) = await (externalFuture, backendFuture).wait;
+    // Prefer a complete result from the already configured app backend;
+    // otherwise use the enabled additional providers.
+    if (backendResult.meals.isNotEmpty) return backendResult.meals.first;
     if (result.meals.isNotEmpty) return result.meals.first;
     if (off.meal != null) return off.meal!;
-    if (off.failed || result.failed) throw const ExternalFoodRequestException();
+    if (off.failed || result.failed || backendResult.failed) throw const ExternalFoodRequestException();
     throw ProductNotFoundException();
   }
 
