@@ -14,6 +14,8 @@ class MealSummaryCard extends StatelessWidget {
   final double targetKcal;
   final bool showMealMacros;
   final VoidCallback onOpen;
+  final VoidCallback? onAdd;
+  final bool expanded;
 
   const MealSummaryCard({
     super.key,
@@ -22,6 +24,8 @@ class MealSummaryCard extends StatelessWidget {
     required this.targetKcal,
     required this.showMealMacros,
     required this.onOpen,
+    this.onAdd,
+    this.expanded = false,
   });
 
   @override
@@ -39,15 +43,21 @@ class MealSummaryCard extends StatelessWidget {
         : EnergyDisplay.formatWithUnit(context, kcal);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),
-      child: Semantics(
-        identifier: 'home-meal-${type.name}',
-        button: true,
-        child: AppCard(
-          onTap: onOpen,
-          borderRadius: Dimens.radiusM,
-          padding: const EdgeInsets.all(Dimens.spacing12),
-          child: Row(
-            children: [
+      child: AppCard(
+        borderRadius: Dimens.radiusM,
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                identifier: 'home-meal-${type.name}',
+                button: true,
+                expanded: expanded,
+                child: InkWell(
+                  onTap: onOpen,
+                  child: Padding(
+                    padding: const EdgeInsets.all(Dimens.spacing12),
+                    child: Row(
+                      children: [
               Container(
                 padding: const EdgeInsets.all(Dimens.spacing12),
                 decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: Dimens.borderRadiusS),
@@ -72,9 +82,23 @@ class MealSummaryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Dimens.spacing8),
-              Icon(Icons.chevron_right_rounded, color: palette.textMuted),
-            ],
-          ),
+              Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: palette.textMuted),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (onAdd != null)
+              Semantics(
+                identifier: 'home-meal-add-${type.name}',
+                child: IconButton(
+                  tooltip: s.addToSectionLabel(type.getTypeName(context)),
+                  onPressed: onAdd,
+                  icon: const Icon(Icons.add_rounded),
+                ),
+              ),
+          ],
         ),
       ),
     );
