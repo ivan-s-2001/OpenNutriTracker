@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/add_meal/data/data_sources/external_food_data_source.dart';
 import 'dart:io';
 
 import 'package:logging/logging.dart';
@@ -140,6 +141,15 @@ class ProductsRepository {
       for (final meal in products)
         _decorate(meal, labels, portions),
     ];
+  }
+
+  Future<List<MealEntity>> getSupabaseFoodsByBarcode(String barcode) async {
+    final gtin = canonicalGtin(barcode);
+    if (gtin == null) return const [];
+    final rows = await _spBackendDataSource.fetchBarcodeResults(barcode);
+    return rows.where((row) => row.foodId != null)
+        .map((row) => MealEntity.fromSpFood(row, scannedGtin: gtin))
+        .where(ExternalFoodDataSource.usable).toList();
   }
 
   /// Applies whichever of the two lookups had something for this meal.
