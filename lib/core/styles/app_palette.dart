@@ -23,6 +23,11 @@ class AppPalette {
   final Color fatColor;
   final Color proteinColor;
   final Color waterColor;
+  // Progress fills are separate from AA text colors. Numeric labels remain
+  // readable independently of the supplementary graphics.
+  final Color? carbsProgressColor;
+  final Color? fatProgressColor;
+  final Color? proteinProgressColor;
   final Color textStrong;
   final Color textMuted;
 
@@ -39,6 +44,9 @@ class AppPalette {
     required this.fatColor,
     required this.proteinColor,
     this.waterColor = const Color(0xFF087DD1),
+    this.carbsProgressColor,
+    this.fatProgressColor,
+    this.proteinProgressColor,
     required this.textStrong,
     required this.textMuted,
   });
@@ -55,6 +63,9 @@ class AppPalette {
   Color get fat => fatColor;
   Color get protein => proteinColor;
   Color get water => waterColor;
+  Color get carbsProgress => carbsProgressColor ?? carbsColor;
+  Color get fatProgress => fatProgressColor ?? fatColor;
+  Color get proteinProgress => proteinProgressColor ?? proteinColor;
 
   static const light = AppPalette(
     brightness: Brightness.light,
@@ -111,6 +122,9 @@ class AppPalette {
       fatColor: fatColor,
       proteinColor: proteinColor,
       waterColor: waterColor,
+      carbsProgressColor: carbsProgressColor,
+      fatProgressColor: fatProgressColor,
+      proteinProgressColor: proteinProgressColor,
       textStrong: textStrong,
       textMuted: textMuted,
     );
