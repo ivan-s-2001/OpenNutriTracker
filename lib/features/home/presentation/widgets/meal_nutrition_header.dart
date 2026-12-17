@@ -16,6 +16,14 @@ class MealNutritionHeader extends StatelessWidget {
   final double carbs;
   final bool showMacros;
   final Widget trailing;
+  final bool compact;
+  final String? energyIdentifier;
+  final VoidCallback? onEnergyTap;
+  final String? energyHint;
+  final String? energyCaption;
+  final double? proteinTarget;
+  final double? fatTarget;
+  final double? carbsTarget;
 
   const MealNutritionHeader({
     super.key,
@@ -26,6 +34,14 @@ class MealNutritionHeader extends StatelessWidget {
     required this.carbs,
     required this.showMacros,
     required this.trailing,
+    this.compact = false,
+    this.energyIdentifier,
+    this.onEnergyTap,
+    this.energyHint,
+    this.energyCaption,
+    this.proteinTarget,
+    this.fatTarget,
+    this.carbsTarget,
   });
 
   @override
@@ -41,69 +57,110 @@ class MealNutritionHeader extends StatelessWidget {
     final unit = EnergyDisplay.unitLabel(context);
     double? validGrams(double value) => value.isFinite ? value : null;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Dimens.spacing16, Dimens.spacing8, Dimens.spacing16, Dimens.spacing12,
+    final energy = Text.rich(
+      TextSpan(
+        style: theme.textTheme.headlineMedium?.copyWith(color: palette.textStrong),
+        children: [
+          TextSpan(text: EnergyDisplay.formatValue(context, consumed)),
+          TextSpan(
+            text: hasTarget
+                ? ' / ${EnergyDisplay.formatValue(context, target)} $unit'
+                : ' $unit',
+            style: theme.textTheme.bodyMedium?.copyWith(color: palette.textMuted),
+          ),
+        ],
       ),
+      key: const ValueKey('meal-header-energy'),
+    );
+    final progress = LinearProgressIndicator(
+      key: const ValueKey('nutrition-energy-progress'),
+      value: hasTarget ? (consumed / target).clamp(0.0, 1.0).toDouble() : 0,
+      minHeight: 6,
+      borderRadius: BorderRadius.circular(3),
+      backgroundColor: palette.surfaceMuted,
+      color: energyColor,
+    );
+    final energyContent = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        energy,
+        if (compact && hasTarget) ...[
+          const SizedBox(height: Dimens.spacing4),
+          progress,
+        ],
+        if (energyCaption != null) ...[
+          const SizedBox(height: Dimens.spacing4),
+          Text(energyCaption!, style: theme.textTheme.bodySmall?.copyWith(
+            color: exceeded ? theme.colorScheme.error : palette.textMuted,
+          )),
+        ],
+      ],
+    );
+    final energyAction = energyIdentifier == null
+        ? energyContent
+        : Semantics(
+            identifier: energyIdentifier,
+            label: '${EnergyDisplay.formatValue(context, consumed)}'
+                '${hasTarget ? ' / ${EnergyDisplay.formatValue(context, target)}' : ''} $unit'
+                '${energyCaption == null ? '' : ', $energyCaption'}',
+            hint: energyHint,
+            button: onEnergyTap != null,
+            onTap: onEnergyTap,
+            excludeSemantics: true,
+            child: InkWell(
+              borderRadius: Dimens.borderRadiusS,
+              onTap: onEnergyTap,
+              child: energyContent,
+            ),
+          );
+
+    return Padding(
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4)
+          : const EdgeInsets.fromLTRB(
+              Dimens.spacing16, Dimens.spacing8, Dimens.spacing16, Dimens.spacing12,
+            ),
       child: AppCard(
-        padding: const EdgeInsets.all(Dimens.spacing16),
+        padding: EdgeInsets.all(compact ? Dimens.spacing12 : Dimens.spacing16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: palette.textStrong,
-                      ),
-                      children: [
-                        TextSpan(text: EnergyDisplay.formatValue(context, consumed)),
-                        TextSpan(
-                          text: hasTarget
-                              ? ' / ${EnergyDisplay.formatValue(context, target)} $unit'
-                              : ' $unit',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: palette.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                    key: const ValueKey('meal-header-energy'),
-                  ),
-                ),
+                Expanded(child: energyAction),
+                if (compact) const SizedBox(width: Dimens.spacing12),
                 trailing,
               ],
             ),
-            if (hasTarget) ...[
+            if (!compact && hasTarget) ...[
               const SizedBox(height: Dimens.spacing4),
-              LinearProgressIndicator(
-                value: (consumed / target).clamp(0.0, 1.0).toDouble(),
-                minHeight: 6,
-                borderRadius: BorderRadius.circular(3),
-                backgroundColor: palette.surfaceMuted,
-                color: energyColor,
-              ),
+              progress,
             ],
             if (showMacros) ...[
-              const SizedBox(height: Dimens.spacing16),
+              SizedBox(height: compact ? Dimens.spacing8 : Dimens.spacing16),
               LayoutBuilder(builder: (context, constraints) {
                 final cells = [
                   MealDetailMacroNutrients(
                     typeString: s.proteinLabel,
                     value: validGrams(protein),
+                    target: proteinTarget,
+                    compact: compact,
                     color: palette.protein,
                   ),
                   MealDetailMacroNutrients(
                     typeString: s.fatLabel,
                     value: validGrams(fat),
+                    target: fatTarget,
+                    compact: compact,
                     color: palette.fat,
                   ),
                   MealDetailMacroNutrients(
                     typeString: s.carbsLabel,
                     value: validGrams(carbs),
+                    target: carbsTarget,
+                    compact: compact,
                     color: palette.carbs,
                   ),
                 ];
