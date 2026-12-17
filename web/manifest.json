@@ -1,0 +1,9 @@
+{
+  "name": "OpenNutriTracker Preview",
+  "short_name": "ONT Preview",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F7F4EF",
+  "theme_color": "#F7F4EF",
+  "description": "Development preview of OpenNutriTracker"
+}

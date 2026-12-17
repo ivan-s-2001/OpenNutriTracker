@@ -66,7 +66,7 @@ class HomeWidgetCalorieStore implements CalorieWidgetStore {
     CalorieWidgetLabels labels, {
     int? generation,
   }) => _serially(() async {
-    if (generation != null && generation != _generation) return;
+    if (kIsWeb || (generation != null && generation != _generation)) return;
     await _save({
       CalorieWidgetLabels.storageKey: labels.encodeLanguage(),
       CalorieWidgetSnapshot.storageKey: snapshot.encode(labels),
@@ -78,6 +78,7 @@ class HomeWidgetCalorieStore implements CalorieWidgetStore {
   @override
   Future<void> clear() {
     _generation++;
+    if (kIsWeb) return Future.value();
     return _serially(() => _save({CalorieWidgetSnapshot.storageKey: null}));
   }
 
@@ -85,7 +86,7 @@ class HomeWidgetCalorieStore implements CalorieWidgetStore {
   /// wipe) only the language-only labels are written; the figure labels
   /// would describe numbers the widget does not have.
   @override
-  Future<void> relabel(S s) => _serially(() => _relabel(s));
+  Future<void> relabel(S s) => kIsWeb ? Future.value() : _serially(() => _relabel(s));
 
   Future<void> _relabel(S s) async {
     final group = await _enterAppGroup();

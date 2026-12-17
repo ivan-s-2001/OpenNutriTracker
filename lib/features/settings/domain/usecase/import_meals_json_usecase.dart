@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -68,12 +69,14 @@ class ImportMealsJsonUsecase {
     final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
+      withData: kIsWeb,
     );
-    if (picked == null || picked.path == null) {
+    if (picked == null || (kIsWeb ? picked.bytes == null : picked.path == null)) {
       return null;
     }
-    final file = File(picked.path!);
-    final content = await file.readAsString(encoding: utf8);
+    final content = kIsWeb
+        ? utf8.decode(picked.bytes!)
+        : await File(picked.path!).readAsString(encoding: utf8);
     return _importFromJsonString(content, startedOn);
   }
 

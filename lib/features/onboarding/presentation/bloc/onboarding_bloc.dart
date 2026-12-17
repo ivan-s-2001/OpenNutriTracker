@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:opennutritracker/core/utils/device_locale.dart';
 import 'dart:ui' show Locale;
 
 import 'package:equatable/equatable.dart';
@@ -82,7 +82,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       return;
     }
 
-    final defaults = LocaleUnitDefaults.fromLocale(Platform.localeName);
+    final defaults = LocaleUnitDefaults.fromLocale(deviceLocaleName);
     userSelection.heightUsesImperial = defaults.heightUsesImperial;
     userSelection.bodyWeightUnit = defaults.bodyWeightUnit;
     userSelection.foodUsesImperial = defaults.foodUsesImperial;
@@ -100,7 +100,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       return;
     }
     userSelection.foodSourceToggles = defaultFoodSourceToggles(
-      Platform.localeName,
+      deviceLocaleName,
     );
   }
 

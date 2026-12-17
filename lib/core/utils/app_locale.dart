@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:opennutritracker/core/utils/device_locale.dart';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
@@ -41,7 +41,7 @@ class AppLocale {
 
   static String get _systemLocaleName {
     final preferred = preferredLocales();
-    if (preferred.isEmpty) return Platform.localeName;
+    if (preferred.isEmpty) return deviceLocaleName;
     return basicLocaleListResolution(
       preferred,
       appLocales(S.supportedLocales),

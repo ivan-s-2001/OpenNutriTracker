@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io' show Platform;
 
 import 'package:logging/logging.dart';
@@ -14,7 +15,7 @@ final _log = Logger('HealthServiceFactory');
 /// itself unavailable. A health plugin that cannot initialise must never be
 /// able to stop the app from launching.
 Future<HealthService> createHealthService() async {
-  if (!Platform.isAndroid && !Platform.isIOS) {
+  if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
     return const NoopHealthService();
   }
   try {

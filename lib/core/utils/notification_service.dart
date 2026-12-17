@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:logging/logging.dart';
@@ -24,7 +25,7 @@ class NotificationService {
 
   /// Initializes the plugin. Must be called before any other method.
   Future<void> initialize() async {
-    if (_initialized) return;
+    if (kIsWeb || _initialized) return;
     tz.initializeTimeZones();
     final timeZone = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(timeZone.identifier));
@@ -49,6 +50,7 @@ class NotificationService {
 
   /// Requests the OS notification permission (Android 13+ / iOS).
   Future<bool> requestPermission() async {
+    if (kIsWeb) return false;
     final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -92,6 +94,7 @@ class NotificationService {
     required String channelName,
     required String channelDescription,
   }) async {
+    if (kIsWeb) throw UnsupportedError('Native reminders are unavailable in web preview');
     await _ensureInitialized();
 
     final androidDetails = AndroidNotificationDetails(
@@ -127,6 +130,7 @@ class NotificationService {
 
   /// Cancels any pending daily reminder.
   Future<void> cancelDailyReminder() async {
+    if (kIsWeb) return;
     await _ensureInitialized();
     await _plugin.cancel(id: _dailyReminderId);
     _log.fine('Daily reminder cancelled');
@@ -134,6 +138,7 @@ class NotificationService {
 
   /// Whether the OS holds a daily reminder right now.
   Future<bool> isDailyReminderPending() async {
+    if (kIsWeb) return false;
     await _ensureInitialized();
     final pending = await _plugin.pendingNotificationRequests();
     return pending.any((request) => request.id == _dailyReminderId);
@@ -150,6 +155,7 @@ class NotificationService {
     required String channelName,
     required String channelDescription,
   }) async {
+    if (kIsWeb) return;
     await _ensureInitialized();
     await _plugin.cancel(id: _fastingCompleteId);
 
@@ -180,6 +186,7 @@ class NotificationService {
 
   /// Cancels any pending fasting-complete notification.
   Future<void> cancelFastingComplete() async {
+    if (kIsWeb) return;
     await _ensureInitialized();
     await _plugin.cancel(id: _fastingCompleteId);
     _log.fine('Fasting-complete notification cancelled');
@@ -194,6 +201,7 @@ class NotificationService {
   /// than as anything a test or a reviewer would catch. `cancelAll` reaches
   /// only this app's own notifications.
   Future<void> cancelAllScheduled() async {
+    if (kIsWeb) return;
     await _ensureInitialized();
     await _plugin.cancelAll();
     _log.fine('All scheduled notifications cancelled');

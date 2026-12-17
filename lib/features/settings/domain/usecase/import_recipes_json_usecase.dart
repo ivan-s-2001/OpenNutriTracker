@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,6 +23,7 @@ class ImportRecipesJsonResult {
 Future<PlatformFile?> _pickJsonFile() => FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
+      withData: kIsWeb,
     );
 
 /// Picks a `.json` file from disk, validates the content via
@@ -45,12 +47,13 @@ class ImportRecipesJsonUsecase {
   /// Returns null when the user cancelled the file picker.
   Future<ImportRecipesJsonResult?> importFromPickedFile() async {
     final picked = await _pickFile();
-    if (picked == null || picked.path == null) {
+    if (picked == null || (kIsWeb ? picked.bytes == null : picked.path == null)) {
       return null;
     }
 
-    final file = File(picked.path!);
-    final content = await file.readAsString(encoding: utf8);
+    final content = kIsWeb
+        ? utf8.decode(picked.bytes!)
+        : await File(picked.path!).readAsString(encoding: utf8);
 
     final parseResult = JsonRecipeImporter.parse(content);
 

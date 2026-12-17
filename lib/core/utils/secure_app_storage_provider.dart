@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/hive_storage_integrity_exception.dart';
 import 'package:path_provider/path_provider.dart';
@@ -95,6 +97,20 @@ class SecureAppStorageProvider {
   /// non-empty `*.hive` file. Used to distinguish first install from a
   /// partial secure-storage loss.
   Future<bool> _hasExistingEncryptedHiveData() async {
+    if (kIsWeb) {
+      // Hive stores web boxes in IndexedDB, not in a documents directory.
+      // Never generate a replacement encryption key over existing data.
+      for (final name in [
+        HiveDBProvider.appConfigBoxName,
+        HiveDBProvider.profileBoxName,
+        HiveDBProvider.customMealBoxName,
+        HiveDBProvider.recipeBoxName,
+        ...HiveDBProvider.perProfileBoxNames,
+      ]) {
+        if (await Hive.boxExists(name)) return true;
+      }
+      return false;
+    }
     final directory = await getApplicationDocumentsDirectory();
     if (!await directory.exists()) return false;
 

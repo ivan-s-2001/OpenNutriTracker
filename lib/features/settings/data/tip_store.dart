@@ -49,7 +49,7 @@ class InAppPurchaseTipStore implements TipStore {
   );
 
   @override
-  Future<bool> isAvailable() => _iap.isAvailable();
+  Future<bool> isAvailable() async => !kIsWeb && await _iap.isAvailable();
 
   @override
   Future<ProductDetailsResponse> queryProductDetails(Set<String> ids) =>
@@ -73,7 +73,7 @@ class InAppPurchaseTipStore implements TipStore {
   Future<void> restorePurchases() => _iap.restorePurchases();
 
   @override
-  bool get needsConsume => Platform.isAndroid;
+  bool get needsConsume => !kIsWeb && Platform.isAndroid;
 
   @override
   Future<bool> consume(PurchaseDetails purchase) async {

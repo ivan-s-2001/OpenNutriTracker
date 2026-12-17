@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -191,6 +192,15 @@ class _ShareQrDialogState extends State<ShareQrDialog> {
             ? await widget.qrImageRenderer!(widget.code)
             : await _renderQrToImage(qr);
         if (qrBytes.isEmpty) throw StateError('Empty QR image');
+        if (kIsWeb) {
+          await sharePlus.share(ShareParams(
+            files: [XFile.fromData(Uint8List.fromList(qrBytes), mimeType: 'image/png')],
+            fileNameOverrides: ['${widget.fileBaseName}.png'],
+            text: widget.code,
+            sharePositionOrigin: origin,
+          ));
+          return;
+        }
         final tempDir = await getTemporaryDirectory();
         final file = File('${tempDir.path}/${widget.fileBaseName}.png');
         await file.writeAsBytes(qrBytes);

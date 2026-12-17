@@ -95,8 +95,10 @@ Future<void> _bootstrapApp() async {
   // consume leftover tips, before anything else can buy one (#1536).
   // Again on every return to the foreground, for a payment that cleared
   // while the app was in the background.
-  unawaited(locator<TipJarCubit>().start());
-  locator<TipJarCubit>().watchAppResumes();
+  if (!kIsWeb) {
+    unawaited(locator<TipJarCubit>().start());
+    locator<TipJarCubit>().watchAppResumes();
+  }
 
   // Drop cached remote-search results that haven't been touched in 90
   // days. Done once per app start; no need to schedule a recurring task.
@@ -148,7 +150,7 @@ Future<void> _bootstrapApp() async {
 
   // If the user has accepted anonymous data collection, run the app with
   // sentry enabled, else run without it
-  if (kReleaseMode && hasAcceptedAnonymousData) {
+  if (!kIsWeb && kReleaseMode && hasAcceptedAnonymousData) {
     log.info('Starting App with Sentry enabled ...');
     _runAppWithSentryReporting(
       isUserInitialized,

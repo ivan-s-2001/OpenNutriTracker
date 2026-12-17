@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class ONTHttpClient extends http.BaseClient {
@@ -8,7 +9,7 @@ class ONTHttpClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    request.headers['User-Agent'] = userAgent;
+    if (!kIsWeb) request.headers['User-Agent'] = userAgent;
     return _client.send(request);
   }
 }

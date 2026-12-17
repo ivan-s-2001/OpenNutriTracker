@@ -1,0 +1,28 @@
+name: Web preview build
+on:
+  push:
+    branches:
+      - feat/ru-food-search-library-transfer
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter-cache
+      - uses: ./.github/actions/write-env-file
+        with:
+          sentry_dns: https://stub@sentry.io/0
+          supabase_project_url: https://stub.supabase.co
+          supabase_project_anon_key: ci-stub
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter build web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opennutritracker-web-preview
+          path: build/web/
+          if-no-files-found: error

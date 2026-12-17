@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:get_it/get_it.dart';
 import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
@@ -242,7 +243,7 @@ Future<void> initLocator() async {
 
   // Cache manager
   locator.registerLazySingleton<CacheManager>(
-    () => OntImageCacheManager.instance,
+    () => kIsWeb ? DefaultCacheManager() : OntImageCacheManager.instance,
   );
 
   // BLoCs

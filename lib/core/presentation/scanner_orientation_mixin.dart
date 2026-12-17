@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
@@ -54,6 +55,7 @@ mixin ScannerOrientationMixin<T extends StatefulWidget> on State<T> {
   bool get isPortraitLocked => _userOverride ?? _deviceDefaultsToPortrait;
 
   void _applyOrientation() {
+    if (kIsWeb) return;
     SystemChrome.setPreferredOrientations(
       isPortraitLocked
           ? const [DeviceOrientation.portraitUp]
@@ -78,13 +80,14 @@ mixin ScannerOrientationMixin<T extends StatefulWidget> on State<T> {
 
   @override
   void dispose() {
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    if (!kIsWeb) SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
   /// The appbar action that flips the lock. Each scanner screen drops this
   /// into its `AppBar.actions`.
   Widget buildPortraitLockAction(BuildContext context) {
+    if (kIsWeb) return const SizedBox.shrink();
     final locked = isPortraitLocked;
     return Semantics(
       identifier: 'scanner-orientation-lock',
