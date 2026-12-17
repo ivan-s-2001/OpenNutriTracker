@@ -22,7 +22,8 @@ class ImportActivityScannerArguments {
   /// confirm dialog so the user doesn't have to point the camera twice.
   final String? initialCode;
 
-  const ImportActivityScannerArguments({this.initialCode});
+  final DateTime? day;
+  const ImportActivityScannerArguments({this.initialCode, this.day});
 }
 
 class ImportActivityScannerScreen extends StatefulWidget {
@@ -39,6 +40,7 @@ class _ImportActivityScannerScreenState
   late ActivityDetailBloc _activityDetailBloc;
   late GetPhysicalActivityUsecase _getPhysicalActivityUsecase;
   late GetUserUsecase _getUserUsecase;
+  DateTime? _day;
   bool _isProcessing = false;
   bool _handledInitialCode = false;
   late final MobileScannerController _cameraController;
@@ -81,6 +83,7 @@ class _ImportActivityScannerScreenState
   void didChangeDependencies() {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is ImportActivityScannerArguments) _day = args.day;
     if (!_handledInitialCode &&
         args is ImportActivityScannerArguments &&
         args.initialCode != null) {
@@ -212,7 +215,9 @@ class _ImportActivityScannerScreenState
         title: Text(
           S.of(ctx).importActivityConfirmTitle(payload.totalCount),
         ),
-        content: Text(S.of(ctx).importActivityConfirmContent),
+        content: Text(_day == null
+            ? S.of(ctx).importActivityConfirmContent
+            : MaterialLocalizations.of(ctx).formatFullDate(_day!)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -234,7 +239,7 @@ class _ImportActivityScannerScreenState
         await _getPhysicalActivityUsecase.getAllPhysicalActivities();
 
     var skipped = 0;
-    final today = DateTime.now();
+    final destination = _day ?? DateTime.now();
 
     for (final item in payload.items) {
       final activity =
@@ -249,7 +254,7 @@ class _ImportActivityScannerScreenState
         item.duration.toString(),
         burnedKcal,
         activity,
-        today,
+        destination,
       );
     }
 

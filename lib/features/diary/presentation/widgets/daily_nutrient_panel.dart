@@ -8,6 +8,7 @@ import 'package:opennutritracker/core/domain/entity/user_entity.dart';
 import 'package:opennutritracker/core/domain/entity/user_gender_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
@@ -201,7 +202,16 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
       weekIntakes = widget.intakes;
     }
 
+    TrackedDayEntity? tracked = widget.trackedDay;
+    if (tracked == null && widget.selectedDay != null) {
+      try {
+        tracked = await locator<GetTrackedDayUsecase>().getTrackedDay(widget.selectedDay!);
+      } catch (_) {
+        // Tests and days with no recorded goals use the reference defaults.
+      }
+    }
     return _PanelData(
+      trackedDay: tracked,
       user: user,
       visibility: visibility,
       weekIntakes: weekIntakes,
@@ -250,7 +260,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
     // reference convention for non-binary calculations.
     // Per-nutrient targets — route through the public resolver helpers so
     // the unit tests and the build method share a single source of truth.
-    final td = widget.trackedDay;
+    final td = widget.trackedDay ?? data?.trackedDay;
     // Helper: prefer the per-day tracked override, then the IOM age-banded
     // DRI when a user record is available, then the gender-agnostic default
     // the panel has always used as a last resort. This keeps the existing
@@ -720,11 +730,13 @@ class NutrientPanelKeys {
 }
 
 class _PanelData {
+  final TrackedDayEntity? trackedDay;
   final UserEntity? user;
   final Map<String, bool> visibility;
   final List<IntakeEntity> weekIntakes;
 
   _PanelData({
+    this.trackedDay,
     required this.user,
     required this.visibility,
     required this.weekIntakes,

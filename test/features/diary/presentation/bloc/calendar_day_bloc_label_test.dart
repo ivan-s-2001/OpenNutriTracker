@@ -172,11 +172,23 @@ void main() {
     final loaded = await bloc.stream.firstWhere((s) => s is CalendarDayLoaded)
         as CalendarDayLoaded;
 
+    expect(loaded.selectedDay, DateTime(2026, 10, 5));
     expect(loaded.breakfastIntakeList.map((i) => i.id), ['toast']);
     expect(loaded.trackedDayEntity, isNotNull);
     expect(loaded.trackedDayEntity!.day.day, 5);
     expect(loaded.trackedDayEntity!.caloriesTracked, 200);
     expect(loaded.trackedDayEntity!.calorieGoal, 2000);
+  });
+
+  test('switching days returns the selected day and its own entries', () async {
+    bloc.add(LoadCalendarDayEvent(DateTime(2026, 10, 5)));
+    await bloc.stream.firstWhere((s) => s is CalendarDayLoaded);
+    bloc.add(LoadCalendarDayEvent(DateTime(2026, 10, 4)));
+    final loaded = await bloc.stream.firstWhere((s) => s is CalendarDayLoaded)
+        as CalendarDayLoaded;
+    expect(loaded.selectedDay, DateTime(2026, 10, 4));
+    expect(loaded.breakfastIntakeList, isEmpty);
+    expect(loaded.trackedDayEntity!.calorieGoal, 1800);
   });
 
   test('deleting a listed entry debits that day\'s row', () async {

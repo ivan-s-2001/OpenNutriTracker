@@ -8,6 +8,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/add_activity/presentation/add_activity_screen.dart';
 import 'package:opennutritracker/features/home/domain/entity/shared_activity_payload.dart';
+import 'package:opennutritracker/features/home/presentation/screens/import_activity_scanner_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 enum _ActivityPopupMenuSelection { onCopy, onShare, onImport }
@@ -88,6 +89,7 @@ class _ActivityVerticalListState extends State<ActivityVerticalList> {
                       if (context.mounted) {
                         Navigator.of(context).pushNamed(
                           NavigationOptions.importActivityScannerRoute,
+                          arguments: ImportActivityScannerArguments(day: widget.day),
                         );
                       }
                   }

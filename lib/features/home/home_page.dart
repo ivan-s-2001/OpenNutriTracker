@@ -83,7 +83,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         WidgetsBinding.instance.addPostFrameCallback((_) => _showDisclaimer());
       }
       final today = DateUtils.dateOnly(_homeBloc.currentDay);
-      final selected = widget.selectedDate ?? today;
+      final picked = widget.selectedDate;
+      final selected = picked != null && !picked.isAfter(today) ? picked : today;
+      if (picked != null && picked.isAfter(today)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && widget.selectedDate == picked) widget.onDateChanged?.call(null);
+        });
+      }
       final isToday = DateUtils.isSameDay(selected, today);
       return Column(
         children: [

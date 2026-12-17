@@ -124,19 +124,10 @@ class HomeOverview extends StatelessWidget {
           ),
         const SizedBox(height: Dimens.spacing12),
         if (allIntakes.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(s.micronutrientsLabel),
-              children: [
-                DailyNutrientPanel(
-                  intakes: allIntakes,
-                  selectedDay: selectedDay ?? bloc.currentDay,
-                  trackedDay: tracked,
-                ),
-              ],
-            ),
+          DailyNutrientPanel(
+            intakes: allIntakes,
+            selectedDay: selectedDay ?? bloc.currentDay,
+            trackedDay: tracked,
           ),
         OverviewLinkCard(
           identifier: 'nav-trends',

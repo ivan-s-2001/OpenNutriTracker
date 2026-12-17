@@ -1,17 +1,22 @@
 # Daily-first navigation and design system
 
-The primary destination is Home. No persistent bottom tab bar or IndexedStack.
-From the date row, users open the calendar/history route. From the profile
-button, users open personal data and settings. Meals, activity, trends and the
-recipe/custom-food library are reached through overview cards. The add button
-opens the existing add-item sheet. After saving, the nearest daily context
-remains on the stack. A profile switch still replaces the entire navigation
-stack, as before.
+One daily overview on main. The calendar date bar steps between days;
+tapping its date opens the existing calendar picker with logged-day markers.
+The previous diary route is a legacy URL alias for MainScreen, not a second
+destination. The old DiaryPage is no longer mounted by the application.
 
-Feature pages keep their existing BLoCs, repositories, persisted models and
-edit/import/share flows. Home and its meal/activity detail routes observe the
-same HomeBloc. Historical diary detail remains in the existing detailed list
-layout for now. Secondary overview destinations mount when opened.
+Today uses HomeBloc for current goals and native widget publication. Historical
+days use CalendarDayBloc with explicit date labels, stored targets and the
+entries for that day. Both use HomeOverview, the same dashboard, meal cards,
+meal detail, activity detail and nutrient panel. The historical add button
+receives the selected date, and edits/deletes bind the date at the time the
+action starts. Historical copies explicitly target today. The current-day
+water/weight/fasting controls are hidden for past days, rather than showing
+current figures or changing today's records from a historical view.
+
+Legacy diary widgets and their regression tests have not yet been removed.
+The underlying BLoCs, storage, QR formats, persisted sort preferences and
+calculation APIs remain compatible. No schema migration.
 
 Design tokens:
 - app_palette.dart: semantic colour roles and active palette ThemeExtension
@@ -22,13 +27,9 @@ Design tokens:
 - Dimens: spacing and common layout constants
 
 Custom is the default in the app. In profile -> appearance -> Design preview,
-the original style can be selected for the current session. No additional Hive
-field or migration is needed. The blue accent and cool neutral surface values
-are a proposed starting design, not a frozen visual specification. Light/dark
-and existing user accent preferences still work. Some individual widgets still
-have local geometry; replace these with role-based tokens as they are revised.
+the original style can be selected for the current session.
 
-After updating this branch, regenerate localizations before compiling:
+Local web verification:
 ```powershell
 flutter gen-l10n
 flutter build web --release --no-web-resources-cdn --optimization-level=1 --no-tree-shake-icons
