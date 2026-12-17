@@ -245,7 +245,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       child: Scaffold(
         appBar: appHeader(
           context,
-          title: S.of(context).nutritionInfoLabel,
+          title: S.of(context).addLabel,
           actions: [
             FavouriteToggleButton(
               meal: meal,
@@ -270,76 +270,98 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
         body: SafeArea(
           top: false,
           child: ContentWidth(
-            child: LayoutBuilder(builder: (context, constraints) {
-              // Reserve actual layout space for the editor instead of
-              // covering the nutrition list with a persistent bottom sheet.
-              // On a short viewport (including the keyboard) both regions
-              // remain scrollable.
-              final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
-              return Column(
-                children: [
-                  Expanded(
-                    child: BlocBuilder<MealDetailBloc, MealDetailState>(
-                      bloc: _mealDetailBloc,
-                      builder: (context, state) {
-                        if (state is! MealDetailInitial) {
-                          return const Center(child: CircularProgressIndicator());
-                        }
-                        return ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: quantityTextController,
-                          builder: (context, input, _) {
-                            final raw = double.tryParse(input.text.replaceAll(',', '.'));
-                            final valid = raw != null && raw.isFinite && raw > 0 && raw <= 10000;
-                            return _getLoadedContent(
-                              context,
-                              valid ? state.totalQuantityConverted : '',
-                              valid ? state.totalKcal : double.nan,
-                              valid ? state.totalCarbs : double.nan,
-                              valid ? state.totalFat : double.nan,
-                              valid ? state.totalProtein : double.nan,
-                              state.dayKcalConsumed,
-                              state.dayKcalGoal,
-                              state.isHydrating,
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: constraints.maxHeight * (keyboard ? 0.85 : 0.62),
-                    ),
-                    child: SingleChildScrollView(
-                      key: const ValueKey('meal-detail-editor-scroll'),
-                      primary: false,
-                      child: BlocSelector<MealDetailBloc, MealDetailState, String>(
-                        bloc: _mealDetailBloc,
-                        selector: (state) => state.selectedUnit,
-                        builder: (context, selectedUnit) => MealDetailBottomSheet(
-                          product: meal,
-                          day: _day,
-                          intakeTypeEntity: intakeTypeEntity,
-                          selectedUnit: selectedUnit,
-                          usesImperialUnits: _usesImperialUnits,
-                          mealDetailBloc: _mealDetailBloc,
-                          quantityTextController: quantityTextController,
-                          onQuantityOrUnitChanged: onQuantityOrUnitChanged,
-                          logTray: _logTray,
-                        ),
+            child: BlocBuilder<MealDetailBloc, MealDetailState>(
+              bloc: _mealDetailBloc,
+              builder: (context, state) {
+                if (state is! MealDetailInitial) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: quantityTextController,
+                  builder: (context, input, _) {
+                    final raw = double.tryParse(input.text.replaceAll(',', '.'));
+                    final valid = raw != null && raw.isFinite && raw > 0 && raw <= 10000;
+                    return MealDetailBottomSheet(
+                      product: meal,
+                      day: _day,
+                      intakeTypeEntity: intakeTypeEntity,
+                      selectedUnit: state.selectedUnit,
+                      usesImperialUnits: _usesImperialUnits,
+                      mealDetailBloc: _mealDetailBloc,
+                      quantityTextController: quantityTextController,
+                      onQuantityOrUnitChanged: onQuantityOrUnitChanged,
+                      logTray: _logTray,
+                      header: _buildIdentity(context),
+                      details: _getLoadedContent(
+                        context,
+                        valid ? state.totalQuantityConverted : '',
+                        valid ? state.totalKcal : double.nan,
+                        valid ? state.totalCarbs : double.nan,
+                        valid ? state.totalFat : double.nan,
+                        valid ? state.totalProtein : double.nan,
+                        state.dayKcalConsumed,
+                        state.dayKcalGoal,
+                        state.isHydrating,
                       ),
-                    ),
-                  ),
-                ],
-              );
-            }),
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _getLoadedContent(
+  Widget _buildIdentity(BuildContext context) {
+    final imageUrl = meal.mainImageUrl?.trim();
+    return AppCard(
+      key: const ValueKey('meal-detail-identity'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: MealTitleExpanded(
+                    meal: meal, usesImperialUnits: _usesImperialUnits,
+                  )),
+                  if (imageUrl != null && imageUrl.isNotEmpty) ...[
+                    const SizedBox(width: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: GestureDetector(
+                        onTap: () => Navigator.of(context).pushNamed(
+                          NavigationOptions.imageFullScreenRoute,
+                          arguments: ImageFullScreenArguments(imageUrl),
+                        ),
+                        child: Hero(
+                          tag: ImageFullScreen.fullScreenHeroTag,
+                          child: CachedNetworkImage(
+                            width: 76,
+                            height: 76,
+                            cacheManager: locator<CacheManager>(),
+                            imageUrl: imageUrl,
+                            fit: BoxFit.cover,
+                            placeholder: (_, _) => const SizedBox.square(dimension: 76, child: MealPlaceholder()),
+                            errorWidget: (_, _, _) => const SizedBox.square(dimension: 76, child: MealPlaceholder()),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              UnsplashCreditLine(imageUrl: meal.mainImageUrl),
+
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _getLoadedContent(
     BuildContext context,
     String totalQuantity,
     double totalKcal,
@@ -352,7 +374,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   ) {
     final palette = AppPalette.of(context);
     final text = Theme.of(context).textTheme;
-    final imageUrl = meal.mainImageUrl?.trim();
     final amount = double.tryParse(totalQuantity.replaceAll(',', '.'));
 
     final s = S.of(context);
@@ -391,50 +412,13 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
         precision: 1,
       ),
     ];
-    return ListView(
-      primary: false,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      children: [
+    return [
         AppCard(
           key: const ValueKey('meal-detail-summary'),
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: MealTitleExpanded(
-                    meal: meal, usesImperialUnits: _usesImperialUnits,
-                  )),
-                  if (imageUrl != null && imageUrl.isNotEmpty) ...[
-                    const SizedBox(width: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(context).pushNamed(
-                          NavigationOptions.imageFullScreenRoute,
-                          arguments: ImageFullScreenArguments(imageUrl),
-                        ),
-                        child: Hero(
-                          tag: ImageFullScreen.fullScreenHeroTag,
-                          child: CachedNetworkImage(
-                            width: 76,
-                            height: 76,
-                            cacheManager: locator<CacheManager>(),
-                            imageUrl: imageUrl,
-                            fit: BoxFit.cover,
-                            placeholder: (_, _) => const SizedBox.square(dimension: 76, child: MealPlaceholder()),
-                            errorWidget: (_, _, _) => const SizedBox.square(dimension: 76, child: MealPlaceholder()),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              UnsplashCreditLine(imageUrl: meal.mainImageUrl),
-              const SizedBox(height: 16),
               Text(
                 meal.nutriments.energyKcal100 == null || !totalKcal.isFinite
                     ? missingNutrientPlaceholder
@@ -494,8 +478,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
           const SizedBox(height: 16),
           const OffDisclaimer(),
         ],
-      ],
-    );
+    ];
   }
 
   void onQuantityOrUnitChanged(String? quantityString, String? unit) {
