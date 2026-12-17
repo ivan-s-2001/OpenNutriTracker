@@ -27,4 +27,15 @@ jobs:
           test/unit_test/external_food_data_source_test.dart
           test/unit_test/search_products_usecase_test.dart
           test/unit_test/remote_search_cache_data_source_test.dart
-      - run: flutter build web
+      # Clean main is mobile-only. Verify the changed Dart integration
+      # without generating a web platform or changing the application UI.
+      - name: Analyze food API integration
+        run: >-
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          lib/features/add_meal/data/data_sources/external_food_data_source.dart
+          lib/features/add_meal/data/data_sources/sp_food_data_source.dart
+          lib/features/add_meal/data/repository/products_repository.dart
+          lib/features/add_meal/domain/usecase/search_products_usecase.dart
+          lib/features/scanner/domain/usecase/search_product_by_barcode_usecase.dart
+          lib/features/settings/presentation/widgets/food_sources_screen.dart
+          lib/core/utils/locator.dart
