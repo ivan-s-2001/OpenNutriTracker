@@ -46,7 +46,7 @@ class _MealSearchBarState extends State<MealSearchBar> {
     final accent = Theme.of(context).colorScheme.primary;
     final border = OutlineInputBorder(
       borderRadius: Dimens.borderRadiusL,
-      borderSide: BorderSide(color: palette.border, width: Dimens.hairline),
+      borderSide: BorderSide.none,
     );
     return Row(
       children: [
@@ -85,7 +85,7 @@ class _MealSearchBarState extends State<MealSearchBar> {
                 enabledBorder: border,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: Dimens.borderRadiusL,
-                  borderSide: BorderSide(color: accent, width: 1.5),
+                  borderSide: BorderSide.none,
                 ),
               ),
             ),

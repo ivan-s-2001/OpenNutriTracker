@@ -47,10 +47,7 @@ class DemoModeBanner extends StatelessWidget {
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.12),
                 borderRadius: Dimens.borderRadiusM,
-                border: Border.all(
-                  color: palette.border,
-                  width: Dimens.hairline,
-                ),
+
               ),
               child: Row(
                 children: [

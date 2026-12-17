@@ -33,7 +33,7 @@ ThemeData buildAppTheme(
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: design.cardRadius,
-        side: BorderSide(color: p.border, width: Dimens.hairline),
+        side: BorderSide.none,
       ),
       margin: EdgeInsets.zero,
     ),
@@ -82,6 +82,9 @@ ThemeData buildAppTheme(
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        backgroundColor: p.surfaceMuted,
+        foregroundColor: p.accent,
+        side: BorderSide.none,
         shape: buttonShape,
         minimumSize: Size(64, design.controlHeight),
         textStyle: text.labelLarge,
@@ -89,14 +92,22 @@ ThemeData buildAppTheme(
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: p.surfaceMuted,
+      fillColor: WidgetStateColor.resolveWith((states) {
+        if (states.contains(WidgetState.error)) {
+          return Color.alphaBlend(scheme.error.withValues(alpha: 0.12), p.surfaceMuted);
+        }
+        if (states.contains(WidgetState.focused)) {
+          return Color.alphaBlend(p.accent.withValues(alpha: 0.10), p.surfaceMuted);
+        }
+        return p.surfaceMuted;
+      }),
       contentPadding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing12),
       border: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: design.controlRadius,
-        borderSide: BorderSide(color: p.accent, width: 2),
-      ),
+      focusedBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
+      disabledBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
+      errorBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
+      focusedErrorBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
     ),
     chipTheme: ChipThemeData(
       shape: buttonShape,
@@ -108,19 +119,22 @@ ThemeData buildAppTheme(
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: design.cardRadius),
     ),
-    // An off switch's thumb and outline in the muted text colour, 3:1
-    // against the card (WCAG 1.4.11); the hairline `outline` it took before
-    // was about 1.2:1.
+    // Filled track and contrasting thumb replace the outline. The thumb
+    // position still provides a non-colour cue for the selected state.
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) || states.contains(WidgetState.disabled)
-            ? null
-            : p.textMuted,
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      trackOutlineWidth: const WidgetStatePropertyAll(0),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? p.textMuted.withValues(alpha: 0.24)
+            : states.contains(WidgetState.selected) ? p.accent : p.textMuted,
       ),
-      trackOutlineColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) || states.contains(WidgetState.disabled)
-            ? null
-            : p.textMuted,
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? p.surfaceMuted
+            : states.contains(WidgetState.selected)
+                ? p.onAccent
+                : AppPalette.readableOn(p.textMuted),
       ),
     ),
     // The chosen segment in the accent with its on-colour, so the choice
@@ -128,8 +142,11 @@ ThemeData buildAppTheme(
     // default, is about 1.1:1 against the rest.
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
+        side: const WidgetStatePropertyAll(BorderSide.none),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? scheme.primary : null,
+          (states) => states.contains(WidgetState.disabled)
+              ? p.surfaceMuted.withValues(alpha: 0.5)
+              : states.contains(WidgetState.selected) ? scheme.primary : p.surfaceMuted,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected) ? scheme.onPrimary : null,

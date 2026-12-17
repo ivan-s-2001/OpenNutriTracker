@@ -86,7 +86,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
   InputBorder _fieldBorder(AppPalette palette) {
     return OutlineInputBorder(
       borderRadius: Dimens.borderRadiusS,
-      borderSide: BorderSide(color: palette.border, width: Dimens.hairline),
+      borderSide: BorderSide.none,
     );
   }
 
@@ -261,7 +261,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: Dimens.spacing16),
-                  side: BorderSide(color: palette.border, width: Dimens.hairline),
+                  side: BorderSide.none,
                   shape: Dimens.shapeM,
                 ),
                 onPressed: () => _onAddIngredient(context),

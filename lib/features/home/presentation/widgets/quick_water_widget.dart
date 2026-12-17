@@ -52,7 +52,7 @@ class QuickWaterWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: Dimens.borderRadiusM,
-              border: Border.all(color: palette.border, width: Dimens.hairline),
+
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
