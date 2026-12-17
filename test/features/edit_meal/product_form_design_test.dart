@@ -76,7 +76,8 @@ void main() {
     final save = find.bySemanticsIdentifier('edit-meal-save');
     expect(save, findsOneWidget);
     expect(tester.getRect(list).bottom, lessThan(tester.getRect(save).top));
-    await tester.scrollUntilVisible(find.bySemanticsIdentifier('edit-meal-unit-selector'), 200);
+    await tester.scrollUntilVisible(find.bySemanticsIdentifier('edit-meal-unit-selector'), 200,
+      scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first);
     expect(find.bySemanticsIdentifier('edit-meal-unit-selector'), findsOneWidget);
     final fields = tester.widgetList<TextFormField>(find.byType(TextFormField));
     expect(fields.map((f) => f.controller?.text), contains('400'));
@@ -89,7 +90,8 @@ void main() {
     await pumpEditor(tester, MealEntity.empty());
     expect(find.bySemanticsIdentifier('edit-meal-mode-toggle'), findsOneWidget);
     final nutrition = find.byKey(const ValueKey('edit-meal-nutrition'));
-    await tester.scrollUntilVisible(nutrition, 200);
+    await tester.scrollUntilVisible(nutrition, 200,
+      scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     expect(find.descendant(of: nutrition, matching: find.byType(TextFormField)), findsNWidgets(4));
     expect(find.bySemanticsIdentifier('edit-meal-save'), findsOneWidget);
     expect(tester.takeException(), isNull);
