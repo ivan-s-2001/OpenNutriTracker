@@ -9,6 +9,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
   final String typeString;
   final double? value;
   final Color? color;
+  final Color? progressColor;
   final double? target;
   final bool compact;
   final String? compactLabel;
@@ -19,6 +20,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
     required this.typeString,
     required this.value,
     this.color,
+    this.progressColor,
     this.target,
     this.compact = false,
     this.compactLabel,
@@ -80,7 +82,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
                 value: (value! / target!).clamp(0.0, 1.0).toDouble(),
                 minHeight: 7,
                 borderRadius: BorderRadius.circular(4),
-                color: color ?? palette.accent,
+                color: progressColor ?? color ?? palette.accent,
                 backgroundColor: palette.surfaceMuted,
               ),
             ],
