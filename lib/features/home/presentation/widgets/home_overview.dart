@@ -42,9 +42,15 @@ class _HomeOverviewState extends State<HomeOverview> {
     final history = widget.history;
     final selectedDay = widget.selectedDay;
     final day = DateUtils.dateOnly(selectedDay ?? bloc.currentDay);
+    // HomeBloc refreshes temporarily unmount the overview. Keep expansion
+    // in the route's PageStorage, scoped to the displayed logical date.
+    final storage = PageStorage.maybeOf(context);
+    final storageId = 'food-expanded-meals-${day.toIso8601String()}';
     if (_visibleDay != day) {
       _visibleDay = day;
+      final saved = storage?.readState(context, identifier: storageId);
       _expanded.clear();
+      if (saved is List<AddMealType>) _expanded.addAll(saved);
     }
     final s = S.of(context);
     final meals = [
@@ -106,6 +112,7 @@ class _HomeOverviewState extends State<HomeOverview> {
                   expanded: _expanded.contains(type),
                   onOpen: () => setState(() {
                     if (!_expanded.remove(type)) _expanded.add(type);
+                    storage?.writeState(context, _expanded.toList(), identifier: storageId);
                   }),
                   onAdd: () => Navigator.of(context).pushNamed(
                     NavigationOptions.addMealRoute,
