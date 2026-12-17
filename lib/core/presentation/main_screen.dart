@@ -14,7 +14,6 @@ import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart'
 import 'package:opennutritracker/features/home/presentation/widgets/overview_link_card.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/quick_weight_widget.dart';
 import 'package:opennutritracker/app/navigation/module_registry.dart';
-import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/content_width.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/health_rationale_service.dart';
@@ -22,7 +21,7 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 /// App-level dashboard: shared measurements and registered module entries.
-/// The common daily data provider is reused without mounting Food.
+/// Show concise daily summaries, not a catalog of app launch tiles.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -105,7 +104,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: appHeader(context, title: s.homeLabel, showProfile: true),
       body: ContentWidth(
@@ -113,56 +111,40 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(vertical: Dimens.spacing16),
           children: [
             if (_isDemoData) const DemoModeBanner(),
-            // Wrap allows further modules without changing the route shell.
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16),
-              child: Wrap(
-              spacing: Dimens.spacing12,
-              runSpacing: Dimens.spacing12,
-              children: [
-                for (final module in appModules)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 192),
-                  child: Semantics(
-                    identifier: 'module-${module.id}',
-                    button: true,
-                    child: AppCard(
-                      width: double.infinity,
-                      onTap: () => Navigator.of(context).pushNamed(
-                        module.entryRoute,
-                      ),
-                      padding: const EdgeInsets.all(Dimens.spacing16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            module.icon,
-                            size: 32,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(height: Dimens.spacing24),
-                          Text(module.title(context), style: theme.textTheme.titleMedium),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              ),
-            ),
-            const SizedBox(height: Dimens.spacing16),
             BlocBuilder<HomeBloc, HomeState>(
               bloc: _homeBloc,
               builder: (context, state) {
                 if (state is! HomeLoadedState) {
-                  return const Center(child: CircularProgressIndicator());
+                  return Column(children: [
+                    for (final module in appModules)
+                      OverviewLinkCard(
+                        identifier: 'module-${module.id}',
+                        icon: module.icon,
+                        title: module.title(context),
+                        onTap: () => Navigator.of(context).pushNamed(module.entryRoute),
+                      ),
+                    const Padding(
+                      padding: EdgeInsets.all(Dimens.spacing16),
+                      child: CircularProgressIndicator(),
+                    ),
+                  ]);
                 }
                 final minutes = state.userActivityList.fold<double>(
                   0, (sum, entry) => sum + entry.duration,
                 );
                 return Column(
                   children: [
+                    for (final module in appModules)
+                      OverviewLinkCard(
+                        identifier: 'module-${module.id}',
+                        icon: module.icon,
+                        title: module.title(context),
+                        subtitle: module.id == 'food'
+                            ? '${EnergyDisplay.formatValue(context, state.totalKcalSupplied)} / '
+                                '${EnergyDisplay.formatWithUnit(context, state.totalKcalDaily)}'
+                            : null,
+                        onTap: () => Navigator.of(context).pushNamed(module.entryRoute),
+                      ),
                     QuickWeightWidget(
                       weightKg: state.userWeightKg,
                       bodyWeightUnit: state.bodyWeightUnit,
