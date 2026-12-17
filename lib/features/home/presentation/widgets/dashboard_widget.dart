@@ -109,8 +109,8 @@ class _WaterCircle extends StatelessWidget {
     int display(int ml) => imperial ? UnitCalc.mlToFlOz(ml.toDouble()).round() : ml;
     final currentText = amount == null ? '—' : '${display(amount)}';
     final targetText = amount != null && goal != null && goal > 0
-        ? '/ ${display(goal)} $unit'
-        : unit;
+        ? '/${display(goal)}'
+        : null;
     final progress = amount != null && goal != null && goal > 0
         ? (amount / goal).clamp(0.0, 1.0).toDouble() : 0.0;
     void open() => showDialog<void>(
@@ -120,7 +120,8 @@ class _WaterCircle extends StatelessWidget {
 
     return Semantics(
       identifier: 'home-water-chip',
-      label: '${s.trendsWaterLabel}: $currentText $targetText',
+      label: '${s.trendsWaterLabel}: $currentText${targetText ?? ''} $unit',
+      hint: editable ? s.logWaterDialogTitle : null,
       button: editable,
       onTap: editable ? open : null,
       excludeSemantics: true,
@@ -133,7 +134,7 @@ class _WaterCircle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox.square(
-                dimension: 68,
+                dimension: 72,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -148,34 +149,34 @@ class _WaterCircle extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.water_drop_rounded, size: 12, color: palette.protein),
-                            Text(currentText, style: text.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800, color: palette.textStrong,
+                      padding: const EdgeInsets.all(7),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(currentText, style: text.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700, color: palette.textStrong,
                             )),
-                            Text(targetText, style: text.labelSmall?.copyWith(
-                              color: palette.textMuted,
-                            )),
-                          ],
-                        ),
+                          ),
+                          if (targetText != null)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(targetText, style: text.labelSmall?.copyWith(
+                                color: palette.textMuted,
+                              )),
+                            ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 2),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(child: Text(s.trendsWaterLabel, textAlign: TextAlign.center,
-                    style: text.labelSmall?.copyWith(color: palette.textMuted))),
-                  if (editable) const Icon(Icons.add_rounded, size: 14),
-                ],
+              const SizedBox(height: 4),
+              Text(
+                '${s.trendsWaterLabel}, $unit',
+                textAlign: TextAlign.center,
+                style: text.bodySmall?.copyWith(color: palette.textMuted),
               ),
             ],
           ),
