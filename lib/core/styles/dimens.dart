@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Layout and motion tokens for the calm friendly-flat design.
 ///
-/// The look leans on generous spacing, soft-rounded corners and *subtle* depth
-/// (a hairline border and a barely-there shadow) rather than heavy elevation.
+/// The look leans on generous spacing, soft-rounded corners and filled
+/// surfaces. Hairlines are reserved for separators and meaningful graphics.
 abstract final class Dimens {
   static const double spacing4 = 4;
   static const double spacing8 = 8;

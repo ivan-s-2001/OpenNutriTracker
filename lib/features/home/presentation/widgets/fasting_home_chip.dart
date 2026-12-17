@@ -64,7 +64,6 @@ class _FastingHomeChipView extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.12),
                     borderRadius: Dimens.borderRadiusM,
-
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

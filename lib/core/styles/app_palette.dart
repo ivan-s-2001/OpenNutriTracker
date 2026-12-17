@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// The palette behind the calm friendly-flat redesign.
 ///
 /// A warm-neutral canvas with a gentle surface ladder carries the app; depth
-/// comes from hairline borders and soft shadows, not colour. A single vivid
+/// comes from surface contrast and soft shadows, not decorative outlines. A single vivid
 /// [accent] (a fresh leaf-green by default, nodding to the nutrition brand) is
 /// the only loud colour and is user-overridable via the accent picker / Material
 /// You. The macro trio (carbs amber, fat coral, protein teal) stays fixed so the
@@ -15,7 +15,7 @@ class AppPalette {
   final Color canvas; // scaffold background
   final Color surface; // cards / sheets
   final Color surfaceMuted; // secondary fills, track backgrounds
-  final Color border; // hairline outline
+  final Color border; // separator and meaningful graphic colour
   final Color shadow; // soft shadow colour
   final Color accent; // the one vivid colour (overridable)
   final Color onAccent;

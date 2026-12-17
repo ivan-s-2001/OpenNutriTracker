@@ -78,15 +78,14 @@ class _MealSearchBarState extends State<MealSearchBar> {
                       )
                     : null,
                 filled: true,
-                fillColor: palette.surfaceMuted,
                 contentPadding:
                     const EdgeInsets.symmetric(vertical: Dimens.spacing16, horizontal: Dimens.spacing16),
                 border: border,
                 enabledBorder: border,
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: Dimens.borderRadiusL,
-                  borderSide: BorderSide.none,
-                ),
+                focusedBorder: border,
+                errorBorder: border,
+                focusedErrorBorder: border,
+                disabledBorder: border,
               ),
             ),
           ),

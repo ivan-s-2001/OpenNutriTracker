@@ -96,9 +96,6 @@ class _LogTrayRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: const BorderRadius.all(Radius.circular(22)),
-
-          width: Dimens.hairline,
-        ),
       ),
       child: Row(
         children: [

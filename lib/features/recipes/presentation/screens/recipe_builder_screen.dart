@@ -83,7 +83,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     super.dispose();
   }
 
-  InputBorder _fieldBorder(AppPalette palette) {
+  InputBorder _fieldBorder() {
     return OutlineInputBorder(
       borderRadius: Dimens.borderRadiusS,
       borderSide: BorderSide.none,
@@ -94,7 +94,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
   Widget build(BuildContext context) {
 
     final palette = AppPalette.of(context);
-    final fieldBorder = _fieldBorder(palette);
+    final fieldBorder = _fieldBorder();
     return BlocConsumer<RecipeBuilderBloc, RecipeBuilderState>(
       bloc: _bloc,
       listener: (context, state) {
