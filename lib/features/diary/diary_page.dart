@@ -63,8 +63,10 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     _calendarDayBloc = locator<CalendarDayBloc>();
     _mealDetailBloc = locator<MealDetailBloc>();
     _activityDetailBloc = locator<ActivityDetailBloc>();
-    if (_diaryBloc.state is DiaryLoadedState) _loadedToday = _currentDate;
     super.initState();
+    // The diary is now a lazily opened route, not a permanently mounted tab.
+    // Refresh both its calendar and today's details when it is opened again.
+    _diaryBloc.add(const LoadDiaryYearEvent());
   }
 
   @override
@@ -81,9 +83,7 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
         if (state is DiaryLoadedState) _followToday();
       },
       builder: (context, state) {
-        if (state is DiaryInitial) {
-          _diaryBloc.add(const LoadDiaryYearEvent());
-        } else if (state is DiaryLoadingState) {
+        if (state is DiaryInitial || state is DiaryLoadingState) {
           return _getLoadingContent();
         } else if (state is DiaryLoadedState) {
           return _getLoadedContent(
@@ -390,7 +390,7 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     final today = _currentDate;
     final previous = _loadedToday;
     _loadedToday = today;
-    if (previous == null || DateUtils.isSameDay(previous, today)) return;
+    if (previous != null && DateUtils.isSameDay(previous, today)) return;
     if (_pickedDate != null) {
       // The picked day may be the new today; stop treating it as picked.
       if (DateUtils.isSameDay(_pickedDate, today)) _pickedDate = null;

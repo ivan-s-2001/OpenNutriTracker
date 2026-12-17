@@ -1,6 +1,9 @@
 class NavigationOptions {
   static const splashRoute = "splash";
   static const mainRoute = "main";
+  static const diaryRoute = "diary";
+  static const trendsRoute = "trends";
+  static const profileRoute = "profile";
   static const onboardingRoute = "onboarding";
   static const settingsRoute = "settings";
   static const addMealRoute = "addMeal";
