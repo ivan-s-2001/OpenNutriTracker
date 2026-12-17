@@ -66,10 +66,17 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
   /// a second tap would pass the duplicate check again and log the meal
   /// twice.
   bool _submitting = false;
+  late String _lastQuantityText;
+
+  bool get _hasValidQuantity {
+    final value = double.tryParse(widget.quantityTextController.text.replaceAll(',', '.'));
+    return value != null && value.isFinite && value > 0 && value <= 10000;
+  }
 
   @override
   void initState() {
     super.initState();
+    _lastQuantityText = widget.quantityTextController.text;
     widget.quantityTextController.addListener(_onQuantityChanged);
     _quantityFocusNode.addListener(_onQuantityFocusChanged);
     // "Add" or "Add to list" follows the list, which a food arriving from
@@ -113,10 +120,12 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
   }
 
   void _onQuantityChanged() {
-    widget.onQuantityOrUnitChanged(
-      widget.quantityTextController.text,
-      widget.selectedUnit,
-    );
+    final text = widget.quantityTextController.text;
+    // Selecting text moves the cursor but does not change the portion.
+    if (text == _lastQuantityText) return;
+    _lastQuantityText = text;
+    setState(() {});
+    widget.onQuantityOrUnitChanged(text, widget.selectedUnit);
   }
 
   void _onQuickServingSelected(QuickServingOption option) {
@@ -128,7 +137,9 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     // 100 servings) before landing on the right one.
     widget.quantityTextController.removeListener(_onQuantityChanged);
     widget.quantityTextController.text = quantityText;
+    _lastQuantityText = quantityText;
     widget.quantityTextController.addListener(_onQuantityChanged);
+    setState(() {});
     widget.onQuantityOrUnitChanged(quantityText, option.unit);
   }
 
@@ -144,7 +155,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     final productMissingRequiredInfo = _hasRequiredProductInfoMissing();
     final logTray = widget.logTray;
     final addsToList = _addsToList;
-    final canSubmit = !productMissingRequiredInfo && !_submitting;
+    final canSubmit = !productMissingRequiredInfo && !_submitting && _hasValidQuantity;
     final missingFieldsText = S.of(
       context,
     ).missingProductInfoFields(_missingRequiredProductInfo().join(', '));
@@ -185,7 +196,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                         children: [
                           Expanded(
                             child: TextFormField(
-                              enabled: !productMissingRequiredInfo,
+                              enabled: !productMissingRequiredInfo && !_submitting,
                               controller: widget.quantityTextController,
                               focusNode: _quantityFocusNode,
                               onTap: _selectAllQuantityText,
@@ -237,7 +248,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                                   ..._getLiquidUnitDropdownItems(context),
                                 ..._getOtherDropdownItems(context),
                               ],
-                              onChanged: (value) {
+                              onChanged: _submitting || productMissingRequiredInfo ? null : (value) {
                                 widget.onQuantityOrUnitChanged(
                                   widget.quantityTextController.text,
                                   value,
@@ -263,7 +274,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                                         'meal-detail-chip-${option.id}',
                                     child: ActionChip(
                                       label: Text(option.label),
-                                      onPressed: () =>
+                                      onPressed: _submitting ? null : () =>
                                           _onQuickServingSelected(option),
                                     ),
                                   ),
@@ -368,7 +379,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
   }) async {
     // Checked here, not only through the disabled button: a second tap
     // can land before the rebuild that disables it.
-    if (_submitting) return;
+    if (_submitting || !_hasValidQuantity || _hasRequiredProductInfoMissing()) return;
     setState(() => _submitting = true);
     try {
       await _submit(context, toList: toList);
