@@ -261,8 +261,15 @@ class RemoteSearchCacheDataSource {
   MealDBO? getDetailedByBarcode(String barcode) {
     if (!_readable()) return null;
     for (final meal in _cacheBox.values) {
-      if (meal.code == barcode && (meal.detailed ?? false)) return meal;
+      if (meal.source == MealSourceDBO.off && meal.code == barcode && (meal.detailed ?? false)) return meal;
     }
+    return null;
+  }
+
+  /// Separate from the OFF hydration lookup: a matching USDA barcode
+  /// must not silently replace the source of an OFF detail page.
+  MealDBO? getExternalDetailedByBarcode(String barcode) {
+    if (!_readable()) return null;
     final gtin = canonicalGtin(barcode);
     if (gtin != null) {
       for (final meal in _cacheBox.values) {
