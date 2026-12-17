@@ -38,6 +38,8 @@ jobs:
           test/features/home/presentation/widgets/dashboard_widget_test.dart
           test/features/add_meal/presentation/widgets/food_entry_design_test.dart
           test/features/meal_detail/meal_detail_design_test.dart
+          test/features/edit_meal/product_form_design_test.dart
+          test/unit_test/edit_meal_simple_mode_scale_test.dart
           test/core/presentation/main_screen_test.dart
       - run: flutter build web
       - uses: actions/upload-artifact@v4
