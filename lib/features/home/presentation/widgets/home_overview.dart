@@ -5,6 +5,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/calorie_goal_calc.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
+import 'package:opennutritracker/features/add_meal/presentation/add_meal_screen.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
@@ -19,7 +20,7 @@ import 'package:opennutritracker/generated/l10n.dart';
 
 /// The daily dashboard: status first, decisions/actions second, deeper
 /// information on its own route. Only this overview is a primary screen.
-class HomeOverview extends StatelessWidget {
+class HomeOverview extends StatefulWidget {
   final HomeBloc bloc;
   final HomeLoadedState state;
   final CalendarDayLoaded? history;
@@ -27,7 +28,24 @@ class HomeOverview extends StatelessWidget {
   const HomeOverview({super.key, required this.bloc, required this.state, this.history, this.selectedDay});
 
   @override
+  State<HomeOverview> createState() => _HomeOverviewState();
+}
+
+class _HomeOverviewState extends State<HomeOverview> {
+  final _expanded = <AddMealType>{};
+  DateTime? _visibleDay;
+
+  @override
   Widget build(BuildContext context) {
+    final bloc = widget.bloc;
+    final state = widget.state;
+    final history = widget.history;
+    final selectedDay = widget.selectedDay;
+    final day = DateUtils.dateOnly(selectedDay ?? bloc.currentDay);
+    if (_visibleDay != day) {
+      _visibleDay = day;
+      _expanded.clear();
+    }
     final s = S.of(context);
     final meals = [
       (AddMealType.breakfastType, history?.breakfastIntakeList ?? state.breakfastIntakeList, history?.breakfastKcalTarget ?? state.breakfastKcalTarget, history?.breakfastSharePct ?? state.breakfastSharePct),
@@ -77,15 +95,34 @@ class HomeOverview extends StatelessWidget {
         const SizedBox(height: Dimens.spacing12),
         for (final (type, intakes, target, share) in meals)
           if (IntakeVerticalList.isShown(sharePct: share, intakes: intakes))
-            MealSummaryCard(
-              type: type,
-              intakes: intakes,
-              targetKcal: target,
-              showMealMacros: state.showMealMacros,
-              onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                settings: const RouteSettings(name: NavigationOptions.homeMealRoute),
-                builder: (_) => HomeMealScreen(type: type, bloc: bloc, selectedDay: selectedDay),
-              )),
+            Column(
+              key: ValueKey(type),
+              children: [
+                MealSummaryCard(
+                  type: type,
+                  intakes: intakes,
+                  targetKcal: target,
+                  showMealMacros: state.showMealMacros,
+                  expanded: _expanded.contains(type),
+                  onOpen: () => setState(() {
+                    if (!_expanded.remove(type)) _expanded.add(type);
+                  }),
+                  onAdd: () => Navigator.of(context).pushNamed(
+                    NavigationOptions.addMealRoute,
+                    arguments: AddMealScreenArguments(
+                      type, selectedDay ?? DateTime.now(),
+                    ),
+                  ),
+                ),
+                if (_expanded.contains(type))
+                  HomeMealScreen(
+                    key: ValueKey((type, day)),
+                    type: type,
+                    bloc: bloc,
+                    selectedDay: selectedDay,
+                    embedded: true,
+                  ),
+              ],
             ),
         const SizedBox(height: Dimens.spacing12),
         if (isToday) Padding(
