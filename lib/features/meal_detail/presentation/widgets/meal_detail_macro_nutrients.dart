@@ -53,20 +53,20 @@ class MealDetailMacroNutrients extends StatelessWidget {
               compactLabel ?? typeString,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textTheme.bodySmall?.copyWith(color: palette.textStrong),
+              style: (hasTarget ? textTheme.bodyMedium : textTheme.bodySmall)?.copyWith(color: palette.textStrong),
             ),
             const SizedBox(height: 3),
             fit(Text.rich(
               TextSpan(
                 text: consumed,
-                style: textTheme.titleSmall?.copyWith(
+                style: (hasTarget ? textTheme.titleMedium : textTheme.titleSmall)?.copyWith(
                   color: !known ? palette.textMuted : hasTarget ? palette.textStrong : color ?? palette.textStrong,
                   fontWeight: FontWeight.w700,
                 ),
                 children: [
                   TextSpan(
                     text: suffix,
-                    style: textTheme.labelSmall?.copyWith(
+                    style: textTheme.bodySmall?.copyWith(
                       color: palette.textMuted,
                       fontWeight: FontWeight.w400,
                     ),
@@ -78,8 +78,8 @@ class MealDetailMacroNutrients extends StatelessWidget {
               const SizedBox(height: 4),
               LinearProgressIndicator(
                 value: (value! / target!).clamp(0.0, 1.0).toDouble(),
-                minHeight: 5,
-                borderRadius: BorderRadius.circular(3),
+                minHeight: 7,
+                borderRadius: BorderRadius.circular(4),
                 color: color ?? palette.accent,
                 backgroundColor: palette.surfaceMuted,
               ),
