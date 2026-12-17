@@ -8,6 +8,7 @@ import 'package:opennutritracker/core/presentation/widgets/delete_dialog.dart';
 import 'package:opennutritracker/core/presentation/widgets/edit_dialog.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
@@ -123,36 +124,54 @@ class _HomeMealScreenState extends State<HomeMealScreen> {
     );
   }
 
-  void _refresh(DateTime day) {
-    widget.bloc.add(const LoadItemsEvent());
+  void _refresh(HomeBloc bloc, CalendarDayBloc calendar) {
+    if (!bloc.isClosed) bloc.add(const LoadItemsEvent());
     locator<DiaryBloc>().add(const LoadDiaryYearEvent());
-    if (widget.selectedDay != null) {
-      _calendar.add(LoadCalendarDayEvent(day));
-    }
+    if (!calendar.isClosed) calendar.add(const RefreshCalendarDayEvent());
   }
 
   Future<void> _delete(IntakeEntity intake, DateTime day) async {
-    await _calendar.deleteIntakeItem(context, intake, day);
-    if (mounted) _refresh(day);
+    final bloc = widget.bloc;
+    final calendar = _calendar;
+    final stamp = ProfileStamp.now();
+    final screenContext = context;
+    await withTrackedDayLockOnProfile(() async {
+      await calendar.deleteIntakeItem(screenContext, intake, day);
+    }, startedOn: stamp);
+    if (stamp.isCurrent) _refresh(bloc, calendar);
   }
 
   Future<void> _confirmDelete(BuildContext context, IntakeEntity intake, DateTime day) async {
+    final bloc = widget.bloc;
+    final calendar = _calendar;
+    final stamp = ProfileStamp.now();
     final confirmed = await showDialog<bool>(
       context: context, builder: (_) => const DeleteDialog(),
     );
-    if (confirmed != true || !context.mounted) return;
-    await _delete(intake, day);
+    // A row or even its inline section may disappear when today advances.
+    // Confirmation belongs to the captured entry/day, not the live widget.
+    if (confirmed != true || !stamp.isCurrent) return;
+    await withTrackedDayLockOnProfile(() async {
+      await calendar.deleteIntakeItem(context, intake, day);
+    }, startedOn: stamp);
+    if (stamp.isCurrent) _refresh(bloc, calendar);
   }
 
   Future<void> _edit(BuildContext context, IntakeEntity intake, bool imperial, DateTime day) async {
+    final bloc = widget.bloc;
+    final calendar = _calendar;
+    final stamp = ProfileStamp.now();
     final amount = await showDialog<double>(
       context: context,
       builder: (_) => EditDialog(intakeEntity: intake, usesImperialUnits: imperial),
     );
-    if (amount == null || !context.mounted) return;
-    await _calendar.updateIntakeItem(intake.id, {'amount': amount}, day);
+    if (amount == null || !stamp.isCurrent) return;
+    await withTrackedDayLockOnProfile(() async {
+      await calendar.updateIntakeItem(intake.id, {'amount': amount}, day);
+    }, startedOn: stamp);
+    if (!stamp.isCurrent) return;
+    _refresh(bloc, calendar);
     if (!mounted) return;
-    _refresh(day);
     ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text(S.of(this.context).itemUpdatedSnackbar)));
   }
 
