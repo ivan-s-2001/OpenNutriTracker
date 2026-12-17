@@ -6,6 +6,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/log_water_dialog.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,9 @@ class DashboardWidget extends StatefulWidget {
   final double totalFatsGoal;
   final double totalProteinsGoal;
   final bool showGoalInfo;
+  final int? waterMl;
+  final int? waterGoalMl;
+  final bool usesImperialUnits;
 
   const DashboardWidget({
     super.key,
@@ -34,6 +38,9 @@ class DashboardWidget extends StatefulWidget {
     required this.totalFatsGoal,
     required this.totalProteinsGoal,
     this.showGoalInfo = true,
+    this.waterMl,
+    this.waterGoalMl,
+    this.usesImperialUnits = false,
   });
 
   @override
@@ -89,39 +96,16 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         ? Theme.of(context).colorScheme.error
         : Theme.of(context).colorScheme.primary;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Dimens.spacing16, Dimens.spacing8, Dimens.spacing16, Dimens.spacing4),
-      child: Column(
-        children: [
-          AppCard(
-            padding: const EdgeInsets.fromLTRB(Dimens.spacing24, Dimens.spacing20, Dimens.spacing24, Dimens.spacing24),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    // Food displays intake versus the actual dietary goal.
-                    // Activity expenditure is shown on the app dashboard.
-                    Expanded(
-                      child: _MiniStat(
-                        icon: Icons.arrow_downward_rounded,
-                        value: '${displaySupplied.round()}',
-                        label: S.of(context).suppliedLabel,
-                        color: palette.proteinColor,
-                      ),
-                    ),
-                    Expanded(
-                      child: _MiniStat(
-                        icon: Icons.flag_outlined,
-                        value: widget.totalKcalDaily > 0 ? '${displayGoal.round()}' : '—',
-                        label: S.of(context).goalLabel,
-                        color: palette.accent,
-                        trailing: true,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Dimens.spacing16),
-                Semantics(
+    final s = S.of(context);
+    final water = widget.waterMl;
+    final waterGoal = widget.waterGoalMl;
+    final waterText = water == null
+        ? '—'
+        : widget.usesImperialUnits
+            ? s.waterChipLabelFlOz(UnitCalc.mlToFlOz(water.toDouble()).round(),
+                UnitCalc.mlToFlOz((waterGoal ?? 0).toDouble()).round())
+            : s.waterChipLabel(water, waterGoal ?? 0);
+    final gauge = Semantics(
                   identifier: 'home-kcal-gauge',
                   label: '${displayValue.round()} $kcalLabelText',
                   hint: widget.showGoalInfo ? S.of(context).settingsKcalGoalInfoLabel : null,
@@ -141,8 +125,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                       behavior: HitTestBehavior.opaque,
                       onTap: widget.showGoalInfo ? _openKcalGoalInfoScreen : null,
                       child: CircularPercentIndicator(
-                        radius: 90,
-                        lineWidth: 16,
+                        radius: 64,
+                        lineWidth: 10,
                         percent: gaugeValue.clamp(0.0, 1.0),
                         animation: true,
                         // The dashboard's first-ever build of a session (a
@@ -166,21 +150,76 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                               duration: const Duration(milliseconds: 800),
                               curve: AppMotion.emphasized,
                               value: displayValue.round(),
-                              textStyle: textTheme.displaySmall?.copyWith(height: 1),
+                              textStyle: textTheme.headlineSmall?.copyWith(height: 1, fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 2),
-                            Text(kcalLabelText, style: textTheme.bodyMedium?.copyWith(color: palette.textMuted)),
+                            Text(kcalLabelText, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: palette.textMuted)),
                           ],
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                );
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _MiniStat(
+          icon: Icons.restaurant_rounded,
+          value: widget.totalKcalDaily > 0
+              ? '${displaySupplied.round()} / ${displayGoal.round()}'
+              : '${displaySupplied.round()}',
+          label: usesKilojoules ? s.kjLabel : s.kcalLabel,
+          color: palette.proteinColor,
+        ),
+        const SizedBox(height: Dimens.spacing8),
+        Semantics(
+          identifier: 'home-water-chip',
+          button: water != null,
+          child: InkWell(
+            borderRadius: Dimens.borderRadiusM,
+            onTap: water == null ? null : () => showDialog<void>(
+              context: context,
+              builder: (_) => LogWaterDialog(usesImperialUnits: widget.usesImperialUnits),
+            ),
+            child: _MiniStat(
+              icon: Icons.water_drop_rounded,
+              value: waterText,
+              label: s.trendsWaterLabel,
+              color: palette.accent,
+              action: water == null ? null : const Semantics(
+                identifier: 'home-water-edit',
+                child: Icon(Icons.add_rounded, size: 20),
+              ),
             ),
           ),
-          const SizedBox(height: Dimens.spacing12),
-          Row(
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Dimens.spacing16, Dimens.spacing4, Dimens.spacing16, Dimens.spacing4),
+      child: AppCard(
+        padding: const EdgeInsets.all(Dimens.spacing12),
+        child: Column(
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(14) > 20) {
+                  return Column(children: [
+                    gauge,
+                    const SizedBox(height: Dimens.spacing8),
+                    summary,
+                  ]);
+                }
+                return Row(children: [
+                  gauge,
+                  const SizedBox(width: Dimens.spacing12),
+                  Expanded(child: summary),
+                ]);
+              },
+            ),
+            const SizedBox(height: Dimens.spacing12),
+            Row(
             children: [
               Expanded(
                 child: _MacroTile(
@@ -191,7 +230,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                   palette: palette,
                 ),
               ),
-              const SizedBox(width: Dimens.spacing12),
+              const SizedBox(width: Dimens.spacing8),
               Expanded(
                 child: _MacroTile(
                   label: S.of(context).fatLabel,
@@ -201,7 +240,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                   palette: palette,
                 ),
               ),
-              const SizedBox(width: Dimens.spacing12),
+              const SizedBox(width: Dimens.spacing8),
               Expanded(
                 child: _MacroTile(
                   label: S.of(context).carbsLabel,
@@ -213,7 +252,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               ),
             ],
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -224,33 +264,35 @@ class _MiniStat extends StatelessWidget {
   final String value;
   final String label;
   final Color color;
-  final bool trailing;
+  final Widget? action;
 
   const _MiniStat({
     required this.icon,
     required this.value,
     required this.label,
     required this.color,
-    this.trailing = false,
+    this.action,
   });
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: trailing ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.16), shape: BoxShape.circle),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        const SizedBox(height: 6),
-        Text(value,
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: textTheme.titleMedium),
-        Text(label,
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: textTheme.labelSmall),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: Dimens.spacing8),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: textTheme.labelSmall),
+              Text(value, style: textTheme.titleSmall),
+            ],
+          )),
+          if (action != null) action!,
+        ],
+      ),
     );
   }
 }
@@ -274,9 +316,8 @@ class _MacroTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final pct = (goal <= 0) ? 0.0 : (intake / goal).clamp(0.0, 1.0);
-    return AppCard(
-      borderRadius: Dimens.radiusM,
-      padding: const EdgeInsets.fromLTRB(Dimens.spacing16, Dimens.spacing16, Dimens.spacing16, Dimens.spacing16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -287,17 +328,17 @@ class _MacroTile extends StatelessWidget {
               Flexible(child: Text(label, style: textTheme.labelMedium)),
             ],
           ),
-          const SizedBox(height: Dimens.spacing12),
+          const SizedBox(height: Dimens.spacing4),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: pct,
-              minHeight: 8,
+              minHeight: 5,
               backgroundColor: palette.surfaceMuted,
               valueColor: AlwaysStoppedAnimation(color),
             ),
           ),
-          const SizedBox(height: Dimens.spacing12),
+          const SizedBox(height: Dimens.spacing4),
           Text(
             goal > 0 ? '${intake.toInt()}/${goal.toInt()} g' : '${intake.toInt()} g',
             style: textTheme.bodySmall?.copyWith(color: palette.textStrong, fontWeight: FontWeight.w700),
