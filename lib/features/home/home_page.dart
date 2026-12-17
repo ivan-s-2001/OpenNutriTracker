@@ -69,6 +69,7 @@ class _HomePageState extends State<HomePage> {
             selected: selected,
             today: today,
             identifier: 'home-date-picker',
+            showWeek: true,
             onDateChanged: (day) => widget.onDateChanged?.call(day),
           ),
           Expanded(
