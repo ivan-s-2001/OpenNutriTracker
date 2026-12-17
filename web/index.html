@@ -11,6 +11,26 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="ont-boot" role="status" style="position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;background:#F7F4EF;color:#2B2A27;font:16px system-ui;pointer-events:none">
+    <strong>OpenNutriTracker</strong>
+    <span id="ont-boot-status">Loading Flutter…</span>
+  </div>
+  <script>
+    (() => {
+      const status = document.getElementById('ont-boot-status');
+      const report = (message) => { if (status.isConnected) status.textContent = message; };
+      window.addEventListener('error', (event) => {
+        report(event.message || ('Failed to load: ' + (event.target.src || 'resource')));
+      }, true);
+      window.addEventListener('unhandledrejection', () => report('Startup failed. See DevTools Console (F12).'));
+      window.addEventListener('flutter-first-frame', () => document.getElementById('ont-boot')?.remove(), {once:true});
+      setTimeout(() => {
+        if (status.isConnected && status.textContent === 'Loading Flutter…') {
+          report('Flutter has not rendered yet. Check DevTools Console (F12) and the terminal.');
+        }
+      }, 20000);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

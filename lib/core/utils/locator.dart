@@ -151,6 +151,7 @@ final locator = GetIt.instance;
 
 Future<void> initLocator() async {
   // Init secure storage and Hive database;
+  if (kIsWeb) debugPrint('[web] Opening secure storage and Hive');
   final secureAppStorageProvider = SecureAppStorageProvider();
   final hiveDBProvider = HiveDBProvider();
   await hiveDBProvider.initHiveDB(
@@ -158,6 +159,7 @@ Future<void> initLocator() async {
   );
   // Resolve the active profile and open its box-set (creating the default
   // profile on first run) before anything reads per-profile data.
+  if (kIsWeb) debugPrint('[web] Opening active profile');
   await bootstrapActiveProfile(hiveDBProvider, secureAppStorageProvider);
   locator.registerLazySingleton<SecureAppStorageProvider>(
     () => secureAppStorageProvider,
@@ -212,6 +214,7 @@ Future<void> initLocator() async {
   );
 
   // Backend
+  if (kIsWeb) debugPrint('[web] Initializing food backend');
   await Supabase.initialize(
     url: Env.supabaseProjectUrl,
     publishableKey: Env.supabaseProjectAnonKey,
@@ -736,6 +739,7 @@ Future<void> initLocator() async {
   final healthService = await createHealthService();
   locator.registerLazySingleton<HealthService>(() => healthService);
 
+  if (kIsWeb) debugPrint('[web] Loading configuration and checking stored data');
   await ensureConfigInitialized(locator());
   // Before any screen reads the intake log: brings Open Food Facts rows a
   // released build wrote in raw grams into the app's units (#1152).

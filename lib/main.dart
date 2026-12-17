@@ -70,7 +70,27 @@ Future<void> _refreshDailyReminder(Locale? locale) =>
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LoggerConfig.intiLogger();
-  await _bootstrapApp();
+  if (!kIsWeb) {
+    await _bootstrapApp();
+    return;
+  }
+  debugPrint('[web] Dart main started');
+  runApp(const MaterialApp(
+    debugShowCheckedModeBanner: false,
+    home: Scaffold(body: Center(child: CircularProgressIndicator())),
+  ));
+  try {
+    await _bootstrapApp();
+  } catch (error, stack) {
+    debugPrint('[web] Startup failed: $error\n$stack');
+    runApp(const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(body: Center(child: Padding(
+        padding: EdgeInsets.all(24),
+        child: Text('OpenNutriTracker could not start. See the browser Console (F12) or the Flutter terminal for the error.'),
+      ))),
+    ));
+  }
 }
 
 Future<void> _bootstrapApp() async {

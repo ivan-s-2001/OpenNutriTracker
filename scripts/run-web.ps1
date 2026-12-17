@@ -1,6 +1,8 @@
 param(
     [int]$Port = 8080,
-    [switch]$SkipSetup
+    [switch]$SkipSetup,
+    [ValidateSet('chrome', 'edge', 'web-server')][string]$Device = 'chrome',
+    [switch]$Release
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -28,4 +30,6 @@ if (-not $SkipSetup) {
     Invoke-Checked dart @('run', 'build_runner', 'build', '--delete-conflicting-outputs')
 }
 Write-Host "OpenNutriTracker preview: http://localhost:$Port"
-Invoke-Checked flutter @('run', '-d', 'chrome', '--web-hostname', 'localhost', '--web-port', "$Port")
+$flutterArgs = @('run', '-d', $Device, '--web-hostname', 'localhost', '--web-port', "$Port", '--no-web-resources-cdn')
+if ($Release) { $flutterArgs += '--release' }
+Invoke-Checked flutter $flutterArgs

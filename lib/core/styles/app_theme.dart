@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
@@ -41,7 +42,7 @@ ThemeData buildAppTheme(AppPalette p) {
     colorScheme: scheme,
     scaffoldBackgroundColor: p.canvas,
     textTheme: text,
-    splashFactory: InkSparkle.splashFactory,
+    splashFactory: kIsWeb ? InkRipple.splashFactory : InkSparkle.splashFactory,
     cardTheme: CardThemeData(
       color: p.surface,
       surfaceTintColor: Colors.transparent,
