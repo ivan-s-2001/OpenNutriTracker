@@ -21,9 +21,7 @@ class MutedBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved =
         palette ??
-        (Theme.of(context).brightness == Brightness.dark
-            ? AppPalette.dark
-            : AppPalette.light);
+        (AppPalette.of(context));
     final muted = resolved.textMuted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

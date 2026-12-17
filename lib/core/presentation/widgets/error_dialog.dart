@@ -21,8 +21,8 @@ class ErrorDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 64),
       child: Column(

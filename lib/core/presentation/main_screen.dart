@@ -118,8 +118,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     return Scaffold(
       appBar: _appbarPages[_selectedPageIndex],
       body: Column(

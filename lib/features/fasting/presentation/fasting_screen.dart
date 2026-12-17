@@ -61,7 +61,7 @@ class _FastingScreenState extends State<FastingScreen> {
   Widget build(BuildContext context) {
     final l10n = S.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     return Scaffold(
       backgroundColor: palette.canvas,
       appBar: AppBar(
@@ -111,7 +111,7 @@ class _FastingScreenState extends State<FastingScreen> {
 
   Widget _buildIdle(BuildContext context, S l10n) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.all(Dimens.spacing20),
@@ -231,7 +231,7 @@ class _FastingScreenState extends State<FastingScreen> {
   Widget _buildActive(BuildContext context, S l10n, FastingActive state) {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final elapsed = _formatDuration(state.elapsed);
     final remaining = _formatDuration(state.remaining);
@@ -337,7 +337,7 @@ class _FastingScreenState extends State<FastingScreen> {
   Widget _buildCompleted(BuildContext context, S l10n) {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.all(Dimens.spacing24),

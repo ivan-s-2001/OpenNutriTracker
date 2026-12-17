@@ -22,9 +22,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved =
         palette ??
-        (Theme.of(context).brightness == Brightness.dark
-            ? AppPalette.dark
-            : AppPalette.light);
+        (AppPalette.of(context));
     return Padding(
       padding: const EdgeInsets.only(left: Dimens.spacing4),
       child: Text(
@@ -51,9 +49,7 @@ class SectionGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved =
         palette ??
-        (Theme.of(context).brightness == Brightness.dark
-            ? AppPalette.dark
-            : AppPalette.light);
+        (AppPalette.of(context));
     final rows = <Widget>[];
     for (var i = 0; i < tiles.length; i++) {
       if (i > 0) {

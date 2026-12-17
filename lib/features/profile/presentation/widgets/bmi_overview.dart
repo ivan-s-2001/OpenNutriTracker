@@ -21,7 +21,7 @@ class BMIOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final ringColor = _ringColor(context, palette);
     final text = Theme.of(context).textTheme;
     return Column(

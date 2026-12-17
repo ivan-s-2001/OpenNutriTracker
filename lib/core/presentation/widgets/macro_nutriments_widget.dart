@@ -29,8 +29,8 @@ class MacroNutrientsView extends StatefulWidget {
 class _MacroNutrientsViewState extends State<MacroNutrientsView> {
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     // At a large font the rings stack, so their values are not cut off.
     final stack = MediaQuery.textScalerOf(context).scale(10) > 13;
     Widget fit(Widget ring) => stack ? ring : Expanded(child: ring);
