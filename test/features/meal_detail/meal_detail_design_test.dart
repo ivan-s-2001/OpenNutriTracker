@@ -154,15 +154,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('summary and editor use separate regions and update without a scroll jump', (tester) async {
+  testWidgets('portion precedes nutrition in one scroll area and actions stay fixed', (tester) async {
     await pumpDetail(tester);
     final summary = find.byKey(const ValueKey('meal-detail-summary'));
     final editor = find.byKey(const ValueKey('meal-detail-editor-scroll'));
     final amount = find.byKey(const ValueKey('meal-detail-base-amount'));
-    final viewport = find.byType(ListView).first;
+    final viewport = find.byKey(const ValueKey('meal-detail-content-scroll'));
+    final portion = find.byKey(const ValueKey('meal-detail-portion'));
+    final identity = find.byKey(const ValueKey('meal-detail-identity'));
     final s = S.of(tester.element(summary));
     expect(find.byType(MealDetailBottomSheet), findsOneWidget);
     expect(tester.getRect(viewport).bottom, lessThanOrEqualTo(tester.getRect(editor).top));
+    expect(tester.getRect(identity).bottom, lessThan(tester.getRect(portion).top));
+    expect(tester.getRect(portion).bottom, lessThan(tester.getRect(summary).top));
     expect(tester.widget<Text>(amount).data, '50 ${s.gramUnit}');
     expect(find.descendant(of: summary, matching: find.text('62 ${s.kcalLabel}')), findsOneWidget);
     expect(find.descendant(of: summary, matching: find.text('1.2 ${s.gramUnit}', findRichText: true)), findsOneWidget);
@@ -200,8 +204,11 @@ void main() {
   testWidgets('short dark viewport with large text remains scrollable', (tester) async {
     await pumpDetail(tester, size: const Size(320, 600), scale: 1.6, dark: true);
     final editor = find.byKey(const ValueKey('meal-detail-editor-scroll'));
+    final viewport = find.byKey(const ValueKey('meal-detail-content-scroll'));
+    final scroll = find.descendant(of: viewport, matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('meal-detail-summary')), 100, scrollable: scroll);
     expect(find.byType(MealDetailMacroNutrients), findsNWidgets(3));
-    expect(tester.getRect(find.byType(ListView).first).bottom, lessThanOrEqualTo(tester.getRect(editor).top));
+    expect(tester.getRect(viewport).bottom, lessThanOrEqualTo(tester.getRect(editor).top));
     await tester.ensureVisible(find.bySemanticsIdentifier('meal-detail-add'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
