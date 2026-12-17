@@ -63,8 +63,10 @@ class ExternalFoodDataSource {
 
   Future<bool> hasConfiguredSources() async {
     for (final source in ExternalFoodSource.values) {
-      if ((await _credentials.read(source))?.trim().isNotEmpty == true) {
-        return true;
+      try {
+        if ((await _credentials.read(source))?.trim().isNotEmpty == true) return true;
+      } catch (_) {
+        // Missing secure storage must never break the built-in OFF lookup.
       }
     }
     return false;
@@ -195,13 +197,21 @@ class ExternalFoodDataSource {
     final details = await Future.wait([
       for (final id in ids)
         () async {
-          final row = _object(await _json(() => _client.get(
-            Uri.https('yzapi.yazio.com', '/v22/products/$id'),
-            headers: searchHeaders)));
-          return parseYazio(row, id, barcode ? query : null);
+          try {
+            final row = _object(await _json(() => _client.get(
+              Uri.https('yzapi.yazio.com', '/v22/products/$id'),
+              headers: searchHeaders)));
+            return (meal: parseYazio(row, id, barcode ? query : null), failed: false);
+          } catch (_) {
+            return (meal: null as MealEntity?, failed: true);
+          }
         }(),
     ]);
-    return details.whereType<MealEntity>().toList();
+    final meals = details.map((result) => result.meal).whereType<MealEntity>().toList();
+    if (meals.isEmpty && details.any((result) => result.failed)) {
+      throw const ExternalFoodRequestException();
+    }
+    return meals;
   }
 
   static Map<String, dynamic> _object(dynamic value) {
