@@ -1,4 +1,14 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
+import 'package:opennutritracker/core/styles/app_theme.dart';
+import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
+import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
+import 'package:opennutritracker/features/home/food_screen.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -133,14 +143,14 @@ void main() {
     }
   }
 
-  Future<void> pumpDiary(WidgetTester tester) async {
+  Future<void> pumpDiary(WidgetTester tester, {ThemeData? theme, bool capture = false, List<IntakeEntity> breakfast = const []}) async {
     // Built inside the test body, not in setUp: a bloc made outside the
     // test's fake-async zone resolves its futures on the real clock, and
     // pump() never sees its load finish.
     config = _Config();
     diaryBloc = DiaryBloc(_NoTrackedDays(), config, _NoIntakes());
     calendarDayBloc = _RecordingCalendarDayBloc();
-    homeBloc = TestHomeBloc(_logicalToday, homeFixture());
+    homeBloc = TestHomeBloc(_logicalToday, homeFixture(breakfast: breakfast));
     DateTime? picked;
     locator
       ..registerSingleton<HomeBloc>(homeBloc)
@@ -155,6 +165,8 @@ void main() {
       ChangeNotifierProvider<EnergyUnitProvider>(
         create: (_) => EnergyUnitProvider(),
         child: MaterialApp(
+          theme: theme,
+          locale: capture ? const Locale('ru') : null,
           localizationsDelegates: const [
             S.delegate,
             GlobalMaterialLocalizations.delegate,
@@ -165,7 +177,7 @@ void main() {
           routes: {
             NavigationOptions.addMealRoute: (_) => const Scaffold(body: Text('Add meal route')),
           },
-          home: Scaffold(body: StatefulBuilder(
+          home: capture ? const RepaintBoundary(key: ValueKey('food-visual-preview'), child: FoodScreen()) : Scaffold(body: StatefulBuilder(
             builder: (context, setState) => HomePage(
               selectedDate: picked,
               onDateChanged: (day) => setState(() => picked = day),
@@ -270,4 +282,68 @@ void main() {
     expect(calendar(tester).selectedDate, DateTime(2026, 10, 3));
     expect(calendarDayBloc.loadedDays.length, loadsBefore);
   });
+  testWidgets('week strip selects a real previous day and disables future days', (tester) async {
+    await pumpDiary(tester);
+    final future = find.bySemanticsIdentifier('home-week-day-2026-10-11');
+    // A Sunday-start locale may put the following Sunday in the next week.
+    if (future.evaluate().isNotEmpty) {
+      expect(tester.widget<Semantics>(future).properties.enabled, isFalse);
+    }
+    await tester.tap(find.bySemanticsIdentifier('home-week-day-2026-10-9'));
+    await pumpFrames(tester);
+    expect(calendarDayBloc.loadedDays.last, DateTime(2026, 10, 9));
+  });
+
+  // Actual Flutter renderer, isolated fixture. Not a screenshot of a user's
+  // account and not an HTML reconstruction. Opt-in update mode exports PNGs
+  // without silently approving them as golden baselines.
+  if (const bool.fromEnvironment('CAPTURE_DESIGN'))
+    for (final dark in [false, true])
+      testWidgets('export food reference frame dark=$dark', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final loader = FontLoader('PreviewSans');
+        // Use the runner's installed sans-serif, not the test Ahem font.
+        // Device font rasterization will differ from this fixture.
+        for (final path in [
+          '/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf',
+          '/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf',
+          '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+          '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+        ]) {
+          final file = File(path);
+          if (file.existsSync()) {
+            loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+          }
+        }
+        await tester.runAsync(loader.load);
+        final palette = dark ? AppDesignTokens.custom.darkPalette : AppDesignTokens.custom.lightPalette;
+        final base = buildAppTheme(palette, variant: AppDesignVariant.custom);
+        final theme = base.copyWith(
+          textTheme: base.textTheme.apply(fontFamily: 'PreviewSans'),
+          appBarTheme: base.appBarTheme.copyWith(
+            titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(fontFamily: 'PreviewSans'),
+          ),
+        );
+        const meal = MealEntity(
+          code: 'visual-fixture', name: 'Овсяная каша с ягодами', brands: null,
+          url: null, mealQuantity: '100', mealUnit: 'g', servingQuantity: null,
+          servingUnit: null, servingSize: null, source: MealSourceEntity.custom,
+          nutriments: MealNutrimentsEntity(
+            energyKcal100: 150, carbohydrates100: 22, fat100: 4,
+            proteins100: 6, sugars100: null, saturatedFat100: null, fiber100: null,
+          ),
+        );
+        await pumpDiary(tester, theme: theme, capture: true, breakfast: [
+          IntakeEntity(id: 'visual', unit: 'g', amount: 300, type: IntakeTypeEntity.breakfast,
+            meal: meal, dateTime: _logicalToday),
+        ]);
+        expect(tester.takeException(), isNull);
+        await expectLater(
+          find.byKey(const ValueKey('food-visual-preview')),
+          matchesGoldenFile('visual/food-${dark ? 'dark' : 'light'}.png'),
+        );
+        await tester.pumpWidget(const SizedBox());
+      });
+
 }
