@@ -70,7 +70,7 @@ class _MealSearchBarState extends State<MealSearchBar> {
             child: IconButton(
               onPressed: _submit,
               tooltip: s.searchLabel,
-              icon: Icon(Icons.search_rounded, size: 22, color: palette.textMuted),
+              icon: Icon(Icons.search_rounded, size: 22, color: palette.accent),
             ),
           ),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -105,6 +105,9 @@ class _MealSearchBarState extends State<MealSearchBar> {
           ),
           filled: true,
           fillColor: palette.surface,
+          border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(28)), borderSide: BorderSide.none),
+          enabledBorder: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(28)), borderSide: BorderSide.none),
+          focusedBorder: OutlineInputBorder(borderRadius: const BorderRadius.all(Radius.circular(28)), borderSide: BorderSide(color: palette.accent, width: 2)),
           contentPadding: const EdgeInsets.symmetric(
             vertical: Dimens.spacing12,
             horizontal: Dimens.spacing12,
