@@ -12,6 +12,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
   final double? target;
   final bool compact;
   final String? compactLabel;
+  final int precision;
 
   const MealDetailMacroNutrients({
     super.key,
@@ -21,6 +22,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
     this.target,
     this.compact = false,
     this.compactLabel,
+    this.precision = 0,
   });
 
   @override
@@ -30,10 +32,12 @@ class MealDetailMacroNutrients extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     if (compact) {
       final unit = S.of(context).gramUnit;
-      final amount = value == null ? missingNutrientPlaceholder : '${value!.round()}';
+      final known = value != null && value!.isFinite;
+      final amount = !known ? missingNutrientPlaceholder : precision == 0
+          ? '${value!.round()}' : '${value!.roundToPrecision(precision)}';
       final hasTarget = target != null && target!.isFinite && target! > 0;
-      final consumed = value == null ? amount : '$amount $unit';
-      final suffix = value != null && hasTarget ? ' / ${target!.round()}' : '';
+      final consumed = !known ? amount : '$amount $unit';
+      final suffix = known && hasTarget ? ' / ${target!.round()}' : '';
       final fitCompact = MediaQuery.textScalerOf(context).scale(14) <= 18;
       Widget fit(Widget child) => fitCompact
           ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: child)
@@ -56,7 +60,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
               TextSpan(
                 text: consumed,
                 style: textTheme.titleSmall?.copyWith(
-                  color: value == null ? palette.textMuted : palette.textStrong,
+                  color: !known ? palette.textMuted : hasTarget ? palette.textStrong : color ?? palette.textStrong,
                   fontWeight: FontWeight.w700,
                 ),
                 children: [
@@ -70,7 +74,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
                 ],
               ),
             )),
-            if (value != null && hasTarget) ...[
+            if (known && hasTarget) ...[
               const SizedBox(height: 4),
               LinearProgressIndicator(
                 value: (value! / target!).clamp(0.0, 1.0).toDouble(),
