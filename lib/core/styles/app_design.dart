@@ -24,8 +24,8 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     if (isOriginal) return radius;
     if (radius == Dimens.radiusS) return 8;
     if (radius == Dimens.radiusM) return 12;
-    if (radius == Dimens.radiusL) return 16;
-    if (radius == Dimens.radiusXL) return 24;
+    if (radius == Dimens.radiusL) return 14;
+    if (radius == Dimens.radiusXL) return 20;
     return radius;
   }
 
@@ -33,10 +33,12 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
   BorderRadius get controlRadius => BorderRadius.circular(radiusFor(Dimens.radiusM));
   double get sheetRadius => radiusFor(Dimens.radiusXL);
   double get controlHeight => isOriginal ? Dimens.minTouchTarget : 48;
-  double get navigationHeight => isOriginal ? 72 : 68;
+  double get navigationHeight => isOriginal ? 72 : 64;
+  double get appBarHeight => isOriginal ? 56 : 56;
+  double get progressHeight => isOriginal ? 8 : 6;
   OutlinedBorder get buttonShape => isOriginal
       ? const StadiumBorder()
-      : RoundedRectangleBorder(borderRadius: controlRadius);
+      : const StadiumBorder();
 
   @override
   AppDesignTokens copyWith({AppDesignVariant? variant}) =>
@@ -47,37 +49,39 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
       other == null || t < 0.5 ? this : other;
 }
 
-// Own visual direction: neutral cool surfaces, a reserved blue action colour,
-// and separate, consistent nutrition roles. Both themes have their own
-// explicit foreground values; user accent overrides remain supported.
+// MyFitnessPal Today-inspired visual direction, not proprietary brand tokens.
+// A cool neutral canvas, white surfaces, blue actions and fixed macro roles.
+// Text variants are darkened for contrast; user accent overrides still work.
 const _customLight = AppPalette(
   brightness: Brightness.light,
-  canvas: Color(0xFFF5F6F8),
+  canvas: Color(0xFFE9EFF7),
   surface: Color(0xFFFFFFFF),
-  surfaceMuted: Color(0xFFEBEEF2),
-  border: Color(0xFFDCE1E8),
+  surfaceMuted: Color(0xFFF0F2F5),
+  border: Color(0xFFD9E0E9),
   shadow: Colors.transparent,
-  accent: Color(0xFF3955C6),
+  accent: Color(0xFF0066EE),
   onAccent: Colors.white,
-  carbsColor: Color(0xFF99660A),
-  fatColor: Color(0xFFB95240),
-  proteinColor: Color(0xFF087C69),
-  textStrong: Color(0xFF171A21),
-  textMuted: Color(0xFF606773),
+  carbsColor: Color(0xFF007D79),
+  fatColor: Color(0xFF7825A5),
+  proteinColor: Color(0xFF986009),
+  waterColor: Color(0xFF087DD1),
+  textStrong: Color(0xFF111318),
+  textMuted: Color(0xFF565C65),
 );
 
 const _customDark = AppPalette(
   brightness: Brightness.dark,
-  canvas: Color(0xFF141519),
-  surface: Color(0xFF1C1F25),
-  surfaceMuted: Color(0xFF272B33),
-  border: Color(0xFF363B45),
+  canvas: Color(0xFF11151C),
+  surface: Color(0xFF1C222C),
+  surfaceMuted: Color(0xFF29313D),
+  border: Color(0xFF394353),
   shadow: Colors.transparent,
-  accent: Color(0xFFA6B6FF),
-  onAccent: Color(0xFF171A21),
-  carbsColor: Color(0xFFE8B45C),
-  fatColor: Color(0xFFFF927B),
-  proteinColor: Color(0xFF5ACDB2),
+  accent: Color(0xFF82B7FF),
+  onAccent: Color(0xFF111318),
+  carbsColor: Color(0xFF54D4C9),
+  fatColor: Color(0xFFCF9BF5),
+  proteinColor: Color(0xFFFFC56A),
+  waterColor: Color(0xFF74C2FF),
   textStrong: Color(0xFFF1F3F6),
-  textMuted: Color(0xFFA9B0BD),
+  textMuted: Color(0xFFB4BDCA),
 );
