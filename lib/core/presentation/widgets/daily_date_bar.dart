@@ -13,6 +13,7 @@ class DailyDateBar extends StatelessWidget {
   final DateTime today;
   final ValueChanged<DateTime?> onDateChanged;
   final String identifier;
+  final bool showWeek;
 
   const DailyDateBar({
     super.key,
@@ -20,6 +21,7 @@ class DailyDateBar extends StatelessWidget {
     required this.today,
     required this.onDateChanged,
     required this.identifier,
+    this.showWeek = false,
   });
 
   void _selectDay(DateTime date, DateTime today) {
@@ -36,7 +38,7 @@ class DailyDateBar extends StatelessWidget {
     final dateText = selected.year == today.year
         ? local.formatMediumDate(selected)
         : local.formatCompactDate(selected);
-    return Padding(
+    final dayRow = Padding(
       padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing8),
       child: Row(
         children: [
@@ -82,6 +84,66 @@ class DailyDateBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!showWeek) return dayRow;
+    final startOffset = (selected.weekday % 7 - local.firstDayOfWeekIndex + 7) % 7;
+    final first = DateUtils.addDaysToDate(selected, -startOffset);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        dayRow,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+          child: Row(
+            children: [
+              for (var index = 0; index < 7; index++)
+                Expanded(child: Builder(builder: (context) {
+                  final day = DateUtils.addDaysToDate(first, index);
+                  final active = DateUtils.isSameDay(day, selected);
+                  final available = !day.isAfter(today) &&
+                      !day.isBefore(DateUtils.addDaysToDate(today, -365 * 5));
+                  return Semantics(
+                    identifier: 'home-week-day-${day.year}-${day.month}-${day.day}',
+                    label: local.formatFullDate(day),
+                    selected: active,
+                    button: true,
+                    enabled: available,
+                    excludeSemantics: true,
+                    onTap: available ? () => _selectDay(day, today) : null,
+                    child: InkWell(
+                      onTap: available ? () => _selectDay(day, today) : null,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(local.narrowWeekdays[day.weekday % 7],
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: palette.textMuted)),
+                            const SizedBox(height: 3),
+                            Container(
+                              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                              padding: const EdgeInsets.all(4),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: active ? palette.textStrong : Colors.transparent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(local.formatDecimal(day.day), style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                color: active ? palette.surface : available ? palette.textStrong : palette.textMuted.withValues(alpha: 0.6),
+                                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                              )),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                })),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
