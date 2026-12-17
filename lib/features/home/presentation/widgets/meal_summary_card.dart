@@ -40,6 +40,8 @@ class MealSummaryCard extends StatelessWidget {
     final fat = intakes.fold<double>(0, (sum, i) => sum + i.totalFatsGram);
     final carbs = intakes.fold<double>(0, (sum, i) => sum + i.totalCarbsGram);
     final name = type.getTypeName(context);
+    final foodNames = intakes.map((i) => i.meal.name?.trim()).whereType<String>().where((name) => name.isNotEmpty).toList();
+    final summary = foodNames.join(', ');
     final icon = switch (type) {
       AddMealType.breakfastType => Icons.free_breakfast_outlined,
       AddMealType.lunchType => Icons.lunch_dining_outlined,
@@ -78,6 +80,11 @@ class MealSummaryCard extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                                  if (!expanded && summary.isNotEmpty) ...[
+                                    const SizedBox(height: 4),
+                                    Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium?.copyWith(color: palette.textMuted)),
+                                  ],
                                   if (intakes.isNotEmpty || expanded) ...[
                                     const SizedBox(height: 4),
                                     Text(energy, style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted)),
@@ -108,7 +115,13 @@ class MealSummaryCard extends StatelessWidget {
                       container: true,
                       child: TextButton(
                         onPressed: onAdd,
-                        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          backgroundColor: palette.accent.withValues(alpha: 0.09),
+                          foregroundColor: palette.accent,
+                          shape: const StadiumBorder(),
+                        ),
                         child: Text(s.addLabel),
                       ),
                     ),
