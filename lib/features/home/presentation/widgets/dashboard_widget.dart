@@ -158,7 +158,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
           final available = constraints.maxWidth / scale;
           final cells = [calories, balance, hydration, ...macros];
-          if (available >= 690) return row(cells);
+          // ContentWidth caps the complete screen at 720 dp; allow one row
+          // inside that cap when the text still has enough space.
+          if (available >= 620) return row(cells);
           if (available < 245) {
             return Column(children: [
               for (var i = 0; i < cells.length; i += 2) ...[
