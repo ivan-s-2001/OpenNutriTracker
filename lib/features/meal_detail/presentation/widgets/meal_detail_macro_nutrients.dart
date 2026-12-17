@@ -40,18 +40,41 @@ class MealDetailMacroNutrients extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              compactLabel ?? typeString,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelSmall?.copyWith(color: palette.textMuted),
+            ),
+            const SizedBox(height: 3),
             Text.rich(
               TextSpan(
                 text: amount,
                 style: textTheme.titleSmall?.copyWith(
-                  color: value == null ? palette.textMuted : color ?? palette.textStrong,
+                  color: value == null ? palette.textMuted : palette.textStrong,
                   fontWeight: FontWeight.w700,
                 ),
-                children: [TextSpan(text: suffix, style: textTheme.bodySmall?.copyWith(color: palette.textMuted))],
+                children: [
+                  TextSpan(
+                    text: suffix,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: palette.textMuted,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 2),
-            Text(compactLabel ?? typeString, style: textTheme.bodySmall?.copyWith(color: palette.textMuted)),
+            if (value != null && hasTarget) ...[
+              const SizedBox(height: 4),
+              LinearProgressIndicator(
+                value: (value! / target!).clamp(0.0, 1.0).toDouble(),
+                minHeight: 3,
+                borderRadius: BorderRadius.circular(2),
+                color: color ?? palette.accent,
+                backgroundColor: palette.surfaceMuted,
+              ),
+            ],
           ],
         ),
       );
