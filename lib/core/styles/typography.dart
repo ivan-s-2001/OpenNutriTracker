@@ -37,11 +37,10 @@ TextTheme _originalTextTheme(AppPalette p) {
 
 
 TextTheme _customTextTheme(AppPalette p) {
-  // Bundled Nunito supports the existing translations without adding a remote
-  // font dependency. The hierarchy is intentionally calmer than the original.
+  // Native sans-serif rather than rounded display type. Flutter's Material
+  // typography supplies the platform font; no proprietary font is copied.
   TextStyle s(double size, FontWeight weight, {Color? color, double spacing = 0}) =>
       TextStyle(
-        fontFamily: 'Nunito',
         fontSize: size,
         fontWeight: weight,
         letterSpacing: spacing,
@@ -50,18 +49,18 @@ TextTheme _customTextTheme(AppPalette p) {
   return TextTheme(
     displayLarge: s(52, FontWeight.w700, spacing: -1),
     displayMedium: s(40, FontWeight.w700, spacing: -0.5),
-    displaySmall: s(32, FontWeight.w700),
-    headlineLarge: s(28, FontWeight.w700),
-    headlineMedium: s(24, FontWeight.w700),
-    headlineSmall: s(22, FontWeight.w700),
+    displaySmall: s(32, FontWeight.w700, spacing: -0.5),
+    headlineLarge: s(30, FontWeight.w700, spacing: -0.5),
+    headlineMedium: s(24, FontWeight.w700, spacing: -0.3),
+    headlineSmall: s(22, FontWeight.w600, spacing: -0.2),
     titleLarge: s(20, FontWeight.w600),
-    titleMedium: s(16, FontWeight.w600),
+    titleMedium: s(16, FontWeight.w500),
     titleSmall: s(14, FontWeight.w600),
     bodyLarge: s(16, FontWeight.w400),
     bodyMedium: s(14, FontWeight.w400),
-    bodySmall: s(13, FontWeight.w400, color: p.textMuted),
+    bodySmall: s(12, FontWeight.w400, color: p.textMuted),
     labelLarge: s(14, FontWeight.w600),
-    labelMedium: s(12, FontWeight.w600),
-    labelSmall: s(11, FontWeight.w600),
+    labelMedium: s(12, FontWeight.w500),
+    labelSmall: s(11, FontWeight.w500),
   );
 }
