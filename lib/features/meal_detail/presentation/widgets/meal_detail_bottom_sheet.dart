@@ -167,9 +167,6 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
               );
         return Container(
           decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: palette.border, width: Dimens.hairline),
-            ),
             color: palette.surface,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(Dimens.radiusL),
@@ -181,7 +178,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
             child: Wrap(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 32.0, 16.0, 8.0),
+                  padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 8.0),
                   child: Column(
                     children: [
                       Row(
@@ -201,9 +198,6 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                                 ),
                               ],
                               decoration: InputDecoration(
-                                border: const OutlineInputBorder(
-                                  borderRadius: Dimens.borderRadiusM,
-                                ),
                                 labelText: S.of(context).quantityLabel,
                               ),
                             ),
@@ -221,9 +215,6 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                               initialValue: widget.selectedUnit,
                               key: ValueKey(widget.selectedUnit),
                               decoration: InputDecoration(
-                                border: const OutlineInputBorder(
-                                  borderRadius: Dimens.borderRadiusM,
-                                ),
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 12,
                                   vertical: 4,
@@ -296,9 +287,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                               padding: const EdgeInsets.symmetric(
                                 vertical: Dimens.spacing16,
                               ),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: Dimens.borderRadiusM,
-                              ),
+                              shape: const StadiumBorder(),
                             ),
                             icon: const Icon(Icons.add_rounded),
                             label: Text(
@@ -327,9 +316,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                                   padding: const EdgeInsets.symmetric(
                                     vertical: Dimens.spacing12,
                                   ),
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: Dimens.borderRadiusM,
-                                  ),
+                                  shape: const StadiumBorder(),
                                 ),
                                 icon: const Icon(Icons.playlist_add_rounded),
                                 label: Text(S.of(context).addToListLabel),
@@ -400,7 +387,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     );
     final quantity = double.tryParse(quantityText);
 
-    if (quantity == null || quantity <= 0) {
+    if (quantity == null || !quantity.isFinite || quantity <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
