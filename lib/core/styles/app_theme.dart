@@ -44,11 +44,19 @@ ThemeData buildAppTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: text.headlineSmall,
+      titleTextStyle: design.isOriginal ? text.headlineSmall : text.headlineMedium,
+      toolbarHeight: design.appBarHeight,
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: p.surface,
-      indicatorColor: p.accent.withValues(alpha: 0.16),
+      indicatorColor: design.isOriginal ? p.accent.withValues(alpha: 0.16) : Colors.transparent,
+      iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+        color: states.contains(WidgetState.selected) ? p.accent : p.textMuted,
+        size: 24,
+      )),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) => text.labelMedium?.copyWith(
+        color: states.contains(WidgetState.selected) ? p.accent : p.textMuted,
+      )),
       elevation: 0,
       height: design.navigationHeight,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -61,7 +69,14 @@ ThemeData buildAppTheme(
       focusElevation: 0,
       hoverElevation: 0,
       highlightElevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: design.controlRadius),
+      shape: design.isOriginal ? RoundedRectangleBorder(borderRadius: design.controlRadius) : const StadiumBorder(),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: p.accent,
+      linearTrackColor: p.surfaceMuted,
+      circularTrackColor: p.surfaceMuted,
+      linearMinHeight: design.progressHeight,
+      borderRadius: BorderRadius.circular(design.progressHeight / 2),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
