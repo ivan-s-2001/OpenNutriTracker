@@ -115,32 +115,7 @@ class MealNutritionHeader extends StatelessWidget {
             ),
           );
 
-    return Padding(
-      padding: compact
-          ? const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4)
-          : const EdgeInsets.fromLTRB(
-              Dimens.spacing16, Dimens.spacing8, Dimens.spacing16, Dimens.spacing12,
-            ),
-      child: AppCard(
-        padding: EdgeInsets.all(compact ? Dimens.spacing12 : Dimens.spacing16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(child: energyAction),
-                if (compact) const SizedBox(width: Dimens.spacing12),
-                trailing,
-              ],
-            ),
-            if (!compact && hasTarget) ...[
-              const SizedBox(height: Dimens.spacing4),
-              progress,
-            ],
-            if (showMacros) ...[
-              SizedBox(height: compact ? Dimens.spacing8 : Dimens.spacing16),
-              LayoutBuilder(builder: (context, constraints) {
+    final macros = LayoutBuilder(builder: (context, constraints) {
                 final cells = [
                   MealDetailMacroNutrients(
                     typeString: s.proteinLabel,
@@ -164,7 +139,7 @@ class MealNutritionHeader extends StatelessWidget {
                     color: palette.carbs,
                   ),
                 ];
-                final stack = constraints.maxWidth < 220 ||
+                final stack = constraints.maxWidth < (compact ? 190 : 220) ||
                     MediaQuery.textScalerOf(context).scale(14) > 21;
                 if (stack) {
                   return Column(
@@ -184,10 +159,66 @@ class MealNutritionHeader extends StatelessWidget {
                     ],
                   ],
                 );
-              }),
-            ],
-          ],
-        ),
+              });
+
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(child: energyAction),
+        if (compact) const SizedBox(width: Dimens.spacing12),
+        trailing,
+      ],
+    );
+    final regularLayout = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        if (!compact && hasTarget) ...[
+          const SizedBox(height: Dimens.spacing4),
+          progress,
+        ],
+        if (showMacros) ...[
+          SizedBox(height: compact ? Dimens.spacing8 : Dimens.spacing16),
+          macros,
+        ],
+      ],
+    );
+
+    return Padding(
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4)
+          : const EdgeInsets.fromLTRB(
+              Dimens.spacing16, Dimens.spacing8, Dimens.spacing16, Dimens.spacing12,
+            ),
+      child: AppCard(
+        padding: EdgeInsets.all(compact ? Dimens.spacing12 : Dimens.spacing16),
+        child: compact
+            ? LayoutBuilder(builder: (context, constraints) {
+                final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                // Keep the entire nutrition summary left of the water ring
+                // on ordinary phone widths. Large text / very narrow screens
+                // retain the same header with macros on a separate line.
+                if (constraints.maxWidth / scale < 300) return regularLayout;
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        energyAction,
+                        if (showMacros) ...[
+                          const SizedBox(height: Dimens.spacing8),
+                          macros,
+                        ],
+                      ],
+                    )),
+                    const SizedBox(width: Dimens.spacing12),
+                    trailing,
+                  ],
+                );
+              })
+            : regularLayout,
       ),
     );
   }
