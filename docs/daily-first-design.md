@@ -1,6 +1,9 @@
 # Daily-first navigation and design system
 
 The app dashboard (`main`) currently contains only the Food module tile.
+It is generated from `app/navigation/module_registry.dart`; Food registers
+its route builders in `modules/food/food_module.dart`. The current route names
+are retained until navigation is migrated as a single verified change.
 The existing daily overview lives on `food`, with its existing contextual
 meal, activity, profile, library and trends destinations. Logging returns
 to the nearest food context instead of the module dashboard.

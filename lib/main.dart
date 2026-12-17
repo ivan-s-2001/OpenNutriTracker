@@ -11,9 +11,8 @@ import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/l10n/app_locales.dart';
 import 'package:opennutritracker/core/presentation/main_screen.dart';
-import 'package:opennutritracker/features/home/food_screen.dart';
+import 'package:opennutritracker/app/navigation/module_registry.dart';
 import 'package:opennutritracker/core/presentation/section_screen.dart';
-import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/core/presentation/splash_screen.dart';
 import 'package:opennutritracker/core/presentation/storage_recovery_app.dart';
@@ -37,22 +36,11 @@ import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/core/utils/locale_provider.dart';
 import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
 import 'package:opennutritracker/features/activity_detail/activity_detail_screen.dart';
-import 'package:opennutritracker/features/add_meal/presentation/add_meal_screen.dart';
-import 'package:opennutritracker/features/add_meal/presentation/screens/bulk_add_screen.dart';
 import 'package:opennutritracker/features/add_activity/presentation/add_activity_screen.dart';
-import 'package:opennutritracker/features/edit_meal/presentation/edit_meal_screen.dart';
 import 'package:opennutritracker/features/onboarding/onboarding_screen.dart';
-import 'package:opennutritracker/features/fasting/presentation/fasting_screen.dart';
 import 'package:opennutritracker/features/profile/presentation/screens/manage_profiles_screen.dart';
 import 'package:opennutritracker/features/profile/presentation/weight_history_screen.dart';
-import 'package:opennutritracker/features/recipes/presentation/screens/import_recipe_scanner_screen.dart';
-import 'package:opennutritracker/features/recipes/presentation/screens/recipe_builder_screen.dart';
-import 'package:opennutritracker/features/recipes/presentation/screens/recipe_detail_screen.dart';
-import 'package:opennutritracker/features/recipes/presentation/screens/recipes_page.dart';
 import 'package:opennutritracker/features/home/presentation/screens/import_activity_scanner_screen.dart';
-import 'package:opennutritracker/features/home/presentation/screens/import_meal_scanner_screen.dart';
-import 'package:opennutritracker/features/scanner/scanner_screen.dart';
-import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/tip_jar_cubit.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/accent_colour_screen.dart';
@@ -421,7 +409,7 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
                   ),
                   MaterialPageRoute<void>(
                     settings: const RouteSettings(name: NavigationOptions.foodRoute),
-                    builder: (_) => const FoodScreen(),
+                    builder: moduleRoutes[NavigationOptions.foodRoute]!,
                   ),
                 ]
               : <Route<dynamic>>[
@@ -435,11 +423,6 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
         NavigationOptions.splashRoute: (context) =>
             SplashScreen(userInitialized: widget.userInitialized),
         NavigationOptions.mainRoute: (context) => const MainScreen(),
-        NavigationOptions.foodRoute: (context) => const FoodScreen(),
-        NavigationOptions.trendsRoute: (context) => SectionScreen(
-          title: S.of(context).trendsLabel,
-          child: const TrendsPage(),
-        ),
         NavigationOptions.profileRoute: (context) => SectionScreen(
           title: S.of(context).youLabel,
           child: const ProfilePage(),
@@ -450,34 +433,20 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
         NavigationOptions.accentColourRoute: (context) =>
             const AccentColourScreen(),
         NavigationOptions.healthSyncRoute: (context) => const HealthSyncScreen(),
-        NavigationOptions.addMealRoute: (context) => const AddMealScreen(),
-        NavigationOptions.bulkAddRoute: (context) => const BulkAddScreen(),
-        NavigationOptions.scannerRoute: (context) => const ScannerScreen(),
-        NavigationOptions.mealDetailRoute: (context) =>
-            const MealDetailScreen(),
-        NavigationOptions.editMealRoute: (context) => const EditMealScreen(),
         NavigationOptions.addActivityRoute: (context) =>
             const AddActivityScreen(),
         NavigationOptions.activityDetailRoute: (context) =>
             const ActivityDetailScreen(),
         NavigationOptions.imageFullScreenRoute: (context) =>
             const ImageFullScreen(),
-        NavigationOptions.importMealScannerRoute: (context) =>
-            const ImportMealScannerScreen(),
         NavigationOptions.importActivityScannerRoute: (context) =>
             const ImportActivityScannerScreen(),
-        NavigationOptions.recipesRoute: (context) => const RecipesPage(),
-        NavigationOptions.recipeBuilderRoute: (context) =>
-            const RecipeBuilderScreen(),
-        NavigationOptions.recipeDetailRoute: (context) =>
-            const RecipeDetailScreen(),
-        NavigationOptions.importRecipeScannerRoute: (context) =>
-            const ImportRecipeScannerScreen(),
         NavigationOptions.weightHistoryRoute: (context) =>
             const WeightHistoryScreen(),
-        NavigationOptions.fastingRoute: (context) => const FastingScreen(),
         NavigationOptions.manageProfilesRoute: (context) =>
             const ManageProfilesScreen(),
+        ...moduleRoutes,
+
       },
     );
   }

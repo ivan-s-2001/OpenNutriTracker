@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/app/navigation/module_registry.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/content_width.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
@@ -72,15 +73,16 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               spacing: Dimens.spacing12,
               runSpacing: Dimens.spacing12,
               children: [
+                for (final module in appModules)
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 192),
                   child: Semantics(
-                    identifier: 'module-food',
+                    identifier: 'module-${module.id}',
                     button: true,
                     child: AppCard(
                       width: double.infinity,
                       onTap: () => Navigator.of(context).pushNamed(
-                        NavigationOptions.foodRoute,
+                        module.entryRoute,
                       ),
                       padding: const EdgeInsets.all(Dimens.spacing16),
                       child: Column(
@@ -88,12 +90,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
-                            Icons.restaurant_rounded,
+                            module.icon,
                             size: 32,
                             color: theme.colorScheme.primary,
                           ),
                           const SizedBox(height: Dimens.spacing24),
-                          Text(s.foodModuleLabel, style: theme.textTheme.titleMedium),
+                          Text(module.title(context), style: theme.textTheme.titleMedium),
                         ],
                       ),
                     ),
