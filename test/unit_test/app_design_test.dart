@@ -30,6 +30,36 @@ void main() {
     expect(AppDesignTokens.custom.controlHeight, 48);
   });
 
+  test('reference preset has independent hydration, blue actions and fixed macro roles', () {
+    for (final p in [AppDesignTokens.custom.lightPalette, AppDesignTokens.custom.darkPalette]) {
+      expect({p.protein, p.fat, p.carbs, p.water}.length, 4);
+      for (final role in [p.accent, p.protein, p.fat, p.carbs, p.water]) {
+        expect(contrast(role, p.surface), greaterThanOrEqualTo(4.5));
+      }
+      expect(contrast(p.accent, p.canvas), greaterThanOrEqualTo(4.5));
+      final overridden = p.withAccent(Colors.indigo);
+      expect(overridden.water, p.water);
+      expect(overridden.protein, p.protein);
+      expect(overridden.fat, p.fat);
+      expect(overridden.carbs, p.carbs);
+    }
+    expect(AppDesignTokens.custom.lightPalette.accent, const Color(0xFF005FE0));
+  });
+
+  test('reference components have filled resting surfaces and accessible focus', () {
+    final theme = buildAppTheme(
+      AppDesignTokens.custom.lightPalette, variant: AppDesignVariant.custom,
+    );
+    expect(theme.cardTheme.elevation, 0);
+    expect((theme.cardTheme.shape! as RoundedRectangleBorder).side, BorderSide.none);
+    expect((theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder).borderSide, BorderSide.none);
+    expect((theme.inputDecorationTheme.focusedBorder! as OutlineInputBorder).borderSide.width, 2);
+    expect(theme.chipTheme.side, BorderSide.none);
+    expect(theme.progressIndicatorTheme.linearMinHeight, 6);
+    expect(theme.filledButtonTheme.style!.shape!.resolve({}), isA<StadiumBorder>());
+    expect(theme.textTheme.titleMedium!.fontWeight, FontWeight.w500);
+  });
+
   testWidgets('the active palette includes the actual accent override', (tester) async {
     final palette = AppDesignTokens.custom.darkPalette.withAccent(Colors.indigo);
     await tester.pumpWidget(MaterialApp(
