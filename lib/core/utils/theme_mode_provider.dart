@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 
 class ThemeModeProvider extends ChangeNotifier {
@@ -10,14 +11,23 @@ class ThemeModeProvider extends ChangeNotifier {
   // #415 follow-up: custom accent colour packed as 32-bit ARGB; overrides
   // Material You when set. Null means "use the platform default".
   int? accentColor;
+  // Preview selection only; no persisted data migration.
+  AppDesignVariant designVariant;
 
   ThemeModeProvider({
     required this.appTheme,
     this.useMaterialYou = true,
     this.accentColor,
+    this.designVariant = AppDesignVariant.original,
   });
 
   ThemeMode get themeMode => appTheme.toThemeMode();
+
+  void updateDesignVariant(AppDesignVariant value) {
+    if (designVariant == value) return;
+    designVariant = value;
+    notifyListeners();
+  }
 
   void updateTheme(AppThemeEntity appTheme) {
     this.appTheme = appTheme;

@@ -41,6 +41,14 @@ class AppPalette {
     required this.textMuted,
   });
 
+  /// Resolve the actual theme, including the selected design and accent.
+  /// The original fallback keeps isolated widgets and tests usable.
+  static AppPalette of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<ActiveAppPalette>()?.palette ??
+        (theme.brightness == Brightness.dark ? dark : light);
+  }
+
   Color get carbs => carbsColor;
   Color get fat => fatColor;
   Color get protein => proteinColor;
@@ -154,4 +162,18 @@ class AppPalette {
         surfaceTint: Colors.transparent,
         shadow: shadow,
       );
+}
+
+@immutable
+class ActiveAppPalette extends ThemeExtension<ActiveAppPalette> {
+  final AppPalette palette;
+  const ActiveAppPalette(this.palette);
+
+  @override
+  ActiveAppPalette copyWith({AppPalette? palette}) =>
+      ActiveAppPalette(palette ?? this.palette);
+
+  @override
+  ActiveAppPalette lerp(covariant ActiveAppPalette? other, double t) =>
+      other == null || t < 0.5 ? this : other;
 }

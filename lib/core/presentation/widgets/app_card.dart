@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 
 /// The one card surface of the friendly-flat design: a rounded tile with a
@@ -32,9 +33,9 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
-    final radius = BorderRadius.circular(borderRadius);
+    final palette = AppPalette.of(context);
+    final design = AppDesignTokens.of(context);
+    final radius = BorderRadius.circular(design.radiusFor(borderRadius));
     final tile = Container(
       width: width,
       height: height,
@@ -42,9 +43,9 @@ class AppCard extends StatelessWidget {
         color: color ?? palette.surface,
         borderRadius: radius,
         border: bordered ? Border.all(color: palette.border, width: Dimens.hairline) : null,
-        boxShadow: [
+        boxShadow: design.isOriginal ? [
           BoxShadow(color: palette.shadow, blurRadius: 18, offset: const Offset(0, 6)),
-        ],
+        ] : const [],
       ),
       // A transparent Material directly below the colored decoration so any
       // descendant ListTile/InkWell paints on this ancestor rather than

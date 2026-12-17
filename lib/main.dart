@@ -16,6 +16,7 @@ import 'package:opennutritracker/core/presentation/storage_recovery_app.dart';
 import 'package:opennutritracker/core/presentation/widgets/image_full_screen.dart';
 import 'package:opennutritracker/core/presentation/widgets/keyboard_dismisser.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
 import 'package:opennutritracker/core/styles/app_theme.dart';
 import 'package:opennutritracker/core/utils/app_locale_service.dart';
 import 'package:opennutritracker/core/utils/app_locale_sync.dart';
@@ -365,8 +366,9 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
         // The friendly-flat canvas, surfaces and macro colours are fixed; only
         // the single vivid accent follows the user. Material You (when enabled)
         // or a picked accent drives that one role, otherwise the brand green.
-        AppPalette light = AppPalette.light;
-        AppPalette dark = AppPalette.dark;
+        final design = AppDesignTokens(themeProvider.designVariant);
+        AppPalette light = design.lightPalette;
+        AppPalette dark = design.darkPalette;
         if (useMaterialYou && lightDynamic != null && darkDynamic != null) {
           light = light.withAccent(lightDynamic.harmonized().primary);
           dark = dark.withAccent(darkDynamic.harmonized().primary);
@@ -388,8 +390,8 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
     return MaterialApp(
       onGenerateTitle: (context) => S.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(lightPalette),
-      darkTheme: buildAppTheme(darkPalette),
+      theme: buildAppTheme(lightPalette, variant: context.watch<ThemeModeProvider>().designVariant),
+      darkTheme: buildAppTheme(darkPalette, variant: context.watch<ThemeModeProvider>().designVariant),
       themeMode: Provider.of<ThemeModeProvider>(context).themeMode,
       locale: Provider.of<LocaleProvider>(context).locale,
       localizationsDelegates: const [
