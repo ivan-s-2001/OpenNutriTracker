@@ -4,7 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
-import 'package:opennutritracker/core/presentation/widgets/meal_value_unit_text.dart';
+import 'package:intl/intl.dart';
+import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_header.dart';
 import 'package:opennutritracker/core/presentation/widgets/content_width.dart';
@@ -253,7 +254,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
             Semantics(
               identifier: 'meal-detail-edit',
               child: IconButton(
-                tooltip: MaterialLocalizations.of(context).editButtonTooltip,
+                tooltip: S.of(context).editMealLabel,
                 onPressed: () => Navigator.of(context).pushNamed(
                   NavigationOptions.editMealRoute,
                   arguments: EditMealScreenArguments(
@@ -291,7 +292,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                           state.totalCarbs,
                           state.totalFat,
                           state.totalProtein,
-                          state.selectedUnit,
                           state.dayKcalConsumed,
                           state.dayKcalGoal,
                           state.isHydrating,
@@ -304,6 +304,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                       maxHeight: constraints.maxHeight * (keyboard ? 0.85 : 0.62),
                     ),
                     child: SingleChildScrollView(
+                      key: const ValueKey('meal-detail-editor-scroll'),
                       primary: false,
                       child: BlocSelector<MealDetailBloc, MealDetailState, String>(
                         bloc: _mealDetailBloc,
@@ -338,7 +339,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     double totalCarbs,
     double totalFat,
     double totalProtein,
-    String selectedUnit,
     double dayKcalConsumed,
     double dayKcalGoal,
     bool isHydrating,
@@ -349,6 +349,18 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     final amount = double.tryParse(totalQuantity.replaceAll(',', '.'));
 
     final s = S.of(context);
+    // The bloc returns grams/ml, not the raw input (servings or oz).
+    // Display the converted amount with a real, localized unit.
+    String amountLabel(double base) {
+      final imperial = _usesImperialUnits;
+      final liquid = meal.isLiquid;
+      final solid = meal.isSolid;
+      final displayed = imperial && liquid ? UnitCalc.mlToFlOz(base)
+          : imperial && solid ? UnitCalc.gToOz(base) : base;
+      final unit = liquid ? (imperial ? s.flOzUnit : s.milliliterUnit)
+          : solid ? (imperial ? s.ozUnit : s.gramUnit) : s.gramMilliliterUnit;
+      return '${NumberFormat('0.##', Localizations.localeOf(context).toString()).format(displayed)} $unit';
+    }
     final cells = [
       MealDetailMacroNutrients(
         typeString: s.proteinLabel,
@@ -377,6 +389,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       children: [
         AppCard(
+          key: const ValueKey('meal-detail-summary'),
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,14 +435,8 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                 style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               if (amount != null && amount.isFinite && amount >= 0)
-                MealValueUnitText(
-                  value: amount,
-                  meal: meal,
-                  displayUnit: selectedUnit == UnitDropdownItem.serving.toString()
-                      ? meal.servingUnit : selectedUnit,
-                  usesImperialUnits: _usesImperialUnits,
-                  textStyle: text.bodySmall?.copyWith(color: palette.textMuted),
-                ),
+                Text(amountLabel(amount), key: const ValueKey('meal-detail-base-amount'),
+                  style: text.bodySmall?.copyWith(color: palette.textMuted)),
               const SizedBox(height: 12),
               LayoutBuilder(builder: (context, constraints) {
                 if (constraints.maxWidth < 210 || MediaQuery.textScalerOf(context).scale(14) > 21) {
