@@ -34,11 +34,9 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
   double get sheetRadius => radiusFor(Dimens.radiusXL);
   double get controlHeight => isOriginal ? Dimens.minTouchTarget : 48;
   double get navigationHeight => isOriginal ? 72 : 64;
-  double get appBarHeight => isOriginal ? 56 : 56;
+  double get appBarHeight => 56;
   double get progressHeight => isOriginal ? 8 : 6;
-  OutlinedBorder get buttonShape => isOriginal
-      ? const StadiumBorder()
-      : const StadiumBorder();
+  OutlinedBorder get buttonShape => const StadiumBorder();
 
   @override
   AppDesignTokens copyWith({AppDesignVariant? variant}) =>
