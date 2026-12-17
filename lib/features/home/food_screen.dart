@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
+import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_header.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/content_width.dart';
@@ -35,9 +37,14 @@ class _FoodScreenState extends State<FoodScreen> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final palette = AppPalette.of(context);
+    final design = AppDesignTokens.of(context);
     return Scaffold(
-      appBar: appHeader(context, title: s.foodModuleLabel, showProfile: true),
-      body: Column(
+      appBar: appHeader(context, title: s.foodModuleLabel, showProfile: true,
+        backgroundColor: design.todayTop(palette)),
+      body: DecoratedBox(
+        decoration: BoxDecoration(gradient: design.todayGradient(palette)),
+        child: Column(
         children: [
           if (_isDemoData) const DemoModeBanner(),
           Expanded(child: ContentWidth(child: HomePage(
@@ -45,7 +52,7 @@ class _FoodScreenState extends State<FoodScreen> {
             onDateChanged: (day) => setState(() => _selectedDate = day),
           ))),
         ],
-      ),
+      )),
       floatingActionButton: Semantics(
         identifier: 'fab-add-item',
         child: FloatingActionButton.extended(
