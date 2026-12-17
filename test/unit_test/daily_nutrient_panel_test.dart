@@ -1,3 +1,6 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:opennutritracker/generated/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
@@ -67,6 +70,64 @@ IntakeEntity _intake({
 }
 
 void main() {
+  testWidgets('nutrient expansion never reads or overwrites the scroll offset',
+      (tester) async {
+    final bucket = PageStorageBucket();
+    const listKey = PageStorageKey<String>('home-overview-test');
+    const offset = 30.20390625;
+    final entries = [_intake(amountGrams: 100, meal: _meal(fiber: 4))];
+
+    Widget screen({required bool showPanel}) => MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: S.supportedLocales,
+      home: Scaffold(
+        body: PageStorage(
+          bucket: bucket,
+          child: KeyedSubtree(
+            key: listKey,
+            child: Builder(
+              builder: (_) => showPanel
+                  ? DailyNutrientPanel(intakes: entries)
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(screen(showPanel: false));
+    await tester.pumpAndSettle();
+    final listContext = tester.element(find.byKey(listKey));
+    // Same value and storage path as the parent scrollable in Food.
+    bucket.writeState(listContext, offset);
+    await tester.pumpWidget(screen(showPanel: true));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final tile = find.byType(ExpansionTile);
+    expect(tile, findsOneWidget);
+    expect(find.byType(SegmentedButton), findsNothing);
+    await tester.tap(find.text(S.of(tester.element(tile)).diaryNutrientPanelTitle));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SegmentedButton), findsOneWidget);
+    expect(bucket.readState(listContext), offset);
+
+    await tester.pumpWidget(screen(showPanel: false));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(screen(showPanel: true));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SegmentedButton), findsOneWidget);
+    expect(bucket.readState(listContext), offset);
+  });
+
+
   group('NutrientPanelTotals.fromIntakes — day view', () {
     test('aggregates three sample intakes for every surfaced nutrient', () {
       // Three foods, each carrying a slice of the nutrients we surface. The

@@ -442,6 +442,9 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
           // now sits inside.
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
+            // Never share the parent ListView's PageStorage slot: it stores
+            // a double scroll offset, whereas ExpansionTile stores a bool.
+            key: const PageStorageKey<String>('daily-nutrient-expansion'),
             shape: const RoundedRectangleBorder(borderRadius: Dimens.borderRadiusL),
             collapsedShape: const RoundedRectangleBorder(borderRadius: Dimens.borderRadiusL),
             tilePadding: const EdgeInsets.symmetric(horizontal: Dimens.spacing12),
