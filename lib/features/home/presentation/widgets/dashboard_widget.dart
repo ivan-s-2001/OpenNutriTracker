@@ -150,23 +150,20 @@ class _WaterCircle extends StatelessWidget {
                     ),
                     Padding(
                       padding: const EdgeInsets.all(7),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(currentText, style: text.titleMedium?.copyWith(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(currentText, style: text.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700, color: palette.textStrong,
                             )),
-                          ),
-                          if (targetText != null)
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(targetText, style: text.labelSmall?.copyWith(
+                            if (targetText != null)
+                              Text(targetText, style: text.labelSmall?.copyWith(
                                 color: palette.textMuted,
                               )),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],
