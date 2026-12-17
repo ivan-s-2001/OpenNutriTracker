@@ -33,9 +33,12 @@ ThemeData visualReviewTheme(bool dark) {
   final palette = dark ? AppDesignTokens.custom.darkPalette : AppDesignTokens.custom.lightPalette;
   final base = buildAppTheme(palette, variant: AppDesignVariant.custom);
   TextStyle? font(TextStyle? style) => style?.copyWith(fontFamily: 'PreviewSans');
-  ButtonStyle? button(ButtonStyle? style) => style?.copyWith(
-    textStyle: WidgetStateProperty.resolveWith((states) => font(style.textStyle?.resolve(states))),
-  );
+  ButtonStyle? button(ButtonStyle? style) {
+    if (style == null) return null;
+    return style.copyWith(
+      textStyle: WidgetStateProperty.resolveWith((states) => font(style.textStyle?.resolve(states))),
+    );
+  }
   return base.copyWith(
     textTheme: base.textTheme.apply(fontFamily: 'PreviewSans'),
     appBarTheme: base.appBarTheme.copyWith(titleTextStyle: font(base.appBarTheme.titleTextStyle)),
