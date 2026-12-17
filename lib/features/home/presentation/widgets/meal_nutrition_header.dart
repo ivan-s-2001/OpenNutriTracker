@@ -59,7 +59,10 @@ class MealNutritionHeader extends StatelessWidget {
 
     final energy = Text.rich(
       TextSpan(
-        style: theme.textTheme.headlineMedium?.copyWith(color: palette.textStrong),
+        style: (compact ? theme.textTheme.headlineSmall : theme.textTheme.headlineMedium)?.copyWith(
+          color: compact && exceeded ? theme.colorScheme.error : palette.textStrong,
+          fontWeight: compact ? FontWeight.w700 : null,
+        ),
         children: [
           TextSpan(text: EnergyDisplay.formatValue(context, consumed)),
           TextSpan(
@@ -75,7 +78,7 @@ class MealNutritionHeader extends StatelessWidget {
     final progress = LinearProgressIndicator(
       key: const ValueKey('nutrition-energy-progress'),
       value: hasTarget ? (consumed / target).clamp(0.0, 1.0).toDouble() : 0,
-      minHeight: 6,
+      minHeight: compact ? 4 : 6,
       borderRadius: BorderRadius.circular(3),
       backgroundColor: palette.surfaceMuted,
       color: energyColor,
@@ -89,7 +92,7 @@ class MealNutritionHeader extends StatelessWidget {
           const SizedBox(height: Dimens.spacing4),
           progress,
         ],
-        if (energyCaption != null) ...[
+        if (!compact && energyCaption != null) ...[
           const SizedBox(height: Dimens.spacing4),
           Text(energyCaption!, style: theme.textTheme.bodySmall?.copyWith(
             color: exceeded ? theme.colorScheme.error : palette.textMuted,
@@ -116,9 +119,11 @@ class MealNutritionHeader extends StatelessWidget {
           );
 
     final macros = LayoutBuilder(builder: (context, constraints) {
-                final cells = [
+      final shortLabels = compact && constraints.maxWidth < 205;
+      final cells = [
                   MealDetailMacroNutrients(
                     typeString: s.proteinLabel,
+                    compactLabel: shortLabels ? s.proteinLabelShort.toUpperCase() : null,
                     value: validGrams(protein),
                     target: proteinTarget,
                     compact: compact,
@@ -126,6 +131,7 @@ class MealNutritionHeader extends StatelessWidget {
                   ),
                   MealDetailMacroNutrients(
                     typeString: s.fatLabel,
+                    compactLabel: shortLabels ? s.fatLabelShort.toUpperCase() : null,
                     value: validGrams(fat),
                     target: fatTarget,
                     compact: compact,
@@ -133,13 +139,14 @@ class MealNutritionHeader extends StatelessWidget {
                   ),
                   MealDetailMacroNutrients(
                     typeString: s.carbsLabel,
+                    compactLabel: shortLabels ? s.carbsLabelShort.toUpperCase() : null,
                     value: validGrams(carbs),
                     target: carbsTarget,
                     compact: compact,
                     color: palette.carbs,
                   ),
                 ];
-                final stack = constraints.maxWidth < (compact ? 190 : 220) ||
+                final stack = constraints.maxWidth < (compact ? 140 : 220) ||
                     MediaQuery.textScalerOf(context).scale(14) > 21;
                 if (stack) {
                   return Column(
@@ -198,7 +205,7 @@ class MealNutritionHeader extends StatelessWidget {
                 // Keep the entire nutrition summary left of the water ring
                 // on ordinary phone widths. Large text / very narrow screens
                 // retain the same header with macros on a separate line.
-                if (constraints.maxWidth / scale < 300) return regularLayout;
+                if (constraints.maxWidth / scale < 252 || scale > 1.3) return regularLayout;
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -213,7 +220,7 @@ class MealNutritionHeader extends StatelessWidget {
                         ],
                       ],
                     )),
-                    const SizedBox(width: Dimens.spacing12),
+                    const SizedBox(width: Dimens.spacing8),
                     trailing,
                   ],
                 );
