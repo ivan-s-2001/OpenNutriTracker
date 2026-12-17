@@ -30,6 +30,11 @@ jobs:
           test/unit_test/app_design_test.dart
           test/core/utils/navigation_predicates_test.dart
           test/features/settings/presentation/widgets/health_sync_web_test.dart
+      - name: Test diary navigation and historical day isolation
+        run: >-
+          flutter test
+          test/features/home/home_date_picker_test.dart
+          test/features/home/home_detail_day_isolation_test.dart
       - run: flutter build web
       - uses: actions/upload-artifact@v4
         with:
