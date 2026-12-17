@@ -1,9 +1,5 @@
-import 'dart:io';
-import 'dart:typed_data';
-import 'package:flutter/services.dart';
+import '../../helpers/visual_review.dart';
 import 'package:flutter/material.dart';
-import 'package:opennutritracker/core/styles/app_design.dart';
-import 'package:opennutritracker/core/styles/app_theme.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
@@ -297,34 +293,13 @@ void main() {
   // Actual Flutter renderer, isolated fixture. Not a screenshot of a user's
   // account and not an HTML reconstruction. Opt-in update mode exports PNGs
   // without silently approving them as golden baselines.
-  if (const bool.fromEnvironment('CAPTURE_DESIGN'))
+  if (captureDesign)
     for (final dark in [false, true])
       testWidgets('export food reference frame dark=$dark', (tester) async {
         await tester.binding.setSurfaceSize(const Size(390, 844));
         addTearDown(() => tester.binding.setSurfaceSize(null));
-        final loader = FontLoader('PreviewSans');
-        // Use the runner's installed sans-serif, not the test Ahem font.
-        // Device font rasterization will differ from this fixture.
-        for (final path in [
-          '/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf',
-          '/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf',
-          '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
-          '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
-        ]) {
-          final file = File(path);
-          if (file.existsSync()) {
-            loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
-          }
-        }
-        await tester.runAsync(loader.load);
-        final palette = dark ? AppDesignTokens.custom.darkPalette : AppDesignTokens.custom.lightPalette;
-        final base = buildAppTheme(palette, variant: AppDesignVariant.custom);
-        final theme = base.copyWith(
-          textTheme: base.textTheme.apply(fontFamily: 'PreviewSans'),
-          appBarTheme: base.appBarTheme.copyWith(
-            titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(fontFamily: 'PreviewSans'),
-          ),
-        );
+        await loadVisualReviewFont(tester);
+        final theme = visualReviewTheme(dark);
         const meal = MealEntity(
           code: 'visual-fixture', name: 'Овсяная каша с ягодами', brands: null,
           url: null, mealQuantity: '100', mealUnit: 'g', servingQuantity: null,
