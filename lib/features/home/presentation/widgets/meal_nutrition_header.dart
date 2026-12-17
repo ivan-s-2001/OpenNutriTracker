@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
+import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_detail_macro_nutrients.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 /// Compact nutrition overview for a dedicated meal screen. The page title
@@ -39,10 +39,7 @@ class MealNutritionHeader extends StatelessWidget {
     final exceeded = hasTarget && consumed > target;
     final energyColor = exceeded ? theme.colorScheme.error : palette.accent;
     final unit = EnergyDisplay.unitLabel(context);
-    final gramFormat = NumberFormat('0.#', Localizations.localeOf(context).toString());
-    String grams(double value) => value.isFinite
-        ? '${gramFormat.format(value)} ${s.gramUnit}'
-        : '—';
+    double? validGrams(double value) => value.isFinite ? value : null;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -94,9 +91,21 @@ class MealNutritionHeader extends StatelessWidget {
               const SizedBox(height: Dimens.spacing16),
               LayoutBuilder(builder: (context, constraints) {
                 final cells = [
-                  _MacroCell(label: s.proteinLabel, value: grams(protein), color: palette.protein),
-                  _MacroCell(label: s.fatLabel, value: grams(fat), color: palette.fat),
-                  _MacroCell(label: s.carbsLabel, value: grams(carbs), color: palette.carbs),
+                  MealDetailMacroNutrients(
+                    typeString: s.proteinLabel,
+                    value: validGrams(protein),
+                    color: palette.protein,
+                  ),
+                  MealDetailMacroNutrients(
+                    typeString: s.fatLabel,
+                    value: validGrams(fat),
+                    color: palette.fat,
+                  ),
+                  MealDetailMacroNutrients(
+                    typeString: s.carbsLabel,
+                    value: validGrams(carbs),
+                    color: palette.carbs,
+                  ),
                 ];
                 final stack = constraints.maxWidth < 220 ||
                     MediaQuery.textScalerOf(context).scale(14) > 21;
@@ -123,35 +132,6 @@ class MealNutritionHeader extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MacroCell extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  const _MacroCell({required this.label, required this.value, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final palette = AppPalette.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value, style: text.titleMedium?.copyWith(color: palette.textStrong)),
-        const SizedBox(height: Dimens.spacing4),
-        Row(
-          children: [
-            Container(width: 6, height: 6, decoration: BoxDecoration(
-              color: color, shape: BoxShape.circle,
-            )),
-            const SizedBox(width: Dimens.spacing4),
-            Flexible(child: Text(label, style: text.bodySmall?.copyWith(color: palette.textMuted))),
-          ],
-        ),
-      ],
     );
   }
 }

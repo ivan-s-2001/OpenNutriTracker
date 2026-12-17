@@ -37,7 +37,10 @@ class MealDetailMacroNutrients extends StatelessWidget {
           value == null
               ? missingNutrientPlaceholder
               : '${value!.roundToPrecision(1)} g',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          style: textTheme.titleLarge?.copyWith(
+            color: value == null ? palette.textMuted : color ?? palette.textStrong,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         const SizedBox(height: Dimens.spacing4),
         Text(
