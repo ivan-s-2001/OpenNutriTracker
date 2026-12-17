@@ -444,21 +444,35 @@ class _AddMealScreenState extends State<AddMealScreen> {
   void _onSearchAllPressed() => _selectSource(_SearchSource.all);
 
   Widget _buildSourceChips(BuildContext context, AppPalette palette) {
-    Widget chip(_SearchSource source, String label) => Padding(
-      padding: const EdgeInsets.only(right: Dimens.spacing8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: _source == source,
-        showCheckmark: false,
-        side: BorderSide.none,
-        backgroundColor: palette.surface,
-        selectedColor: palette.accent,
-        labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: _source == source ? palette.onAccent : palette.textStrong,
+    Widget chip(_SearchSource source, String label) {
+      final selected = _source == source;
+      return Semantics(
+        selected: selected,
+        button: true,
+        child: InkWell(
+          onTap: () => _selectSource(source),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Center(child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                    color: palette.textStrong,
+                  ))),
+                ),
+                Container(height: 3, width: 22, decoration: BoxDecoration(
+                  color: selected ? palette.textStrong : Colors.transparent,
+                  borderRadius: BorderRadius.circular(2),
+                )),
+              ],
+            ),
+          ),
         ),
-        onSelected: (_) => _selectSource(source),
-      ),
-    );
+      );
+    }
     return Align(
       alignment: Alignment.centerLeft,
       child: SingleChildScrollView(
@@ -489,7 +503,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       S.of(context).searchResultsLabel,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.w700,
-        color: palette.textMuted,
+        color: palette.textStrong,
       ),
     ),
   );
