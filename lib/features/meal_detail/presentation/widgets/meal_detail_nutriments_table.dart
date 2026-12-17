@@ -77,6 +77,11 @@ class MealDetailNutrimentsTable extends StatelessWidget {
               textStyleNormal,
             ),
             _getNutrimentsTableRow(
+              S.of(context).proteinLabel,
+              _formatValue(n.proteins100, 'g'),
+              textStyleNormal,
+            ),
+            _getNutrimentsTableRow(
               S.of(context).fatLabel,
               _formatValue(n.fat100, 'g'),
               textStyleNormal,
@@ -99,11 +104,6 @@ class MealDetailNutrimentsTable extends StatelessWidget {
             _getNutrimentsTableRow(
               S.of(context).fiberLabel,
               _formatValue(n.fiber100, 'g'),
-              textStyleNormal,
-            ),
-            _getNutrimentsTableRow(
-              S.of(context).proteinLabel,
-              _formatValue(n.proteins100, 'g'),
               textStyleNormal,
             ),
             ],

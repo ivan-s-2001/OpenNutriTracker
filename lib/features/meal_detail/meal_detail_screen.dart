@@ -457,11 +457,11 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       MealDetailMacroNutrients(
-                        typeString: S.of(context).carbsLabel,
-                        value: meal.nutriments.carbohydrates100 == null
+                        typeString: S.of(context).proteinLabel,
+                        value: meal.nutriments.proteins100 == null
                             ? null
-                            : totalCarbs,
-                        color: palette.carbs,
+                            : totalProtein,
+                        color: palette.protein,
                       ),
                       MealDetailMacroNutrients(
                         typeString: S.of(context).fatLabel,
@@ -471,11 +471,11 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                         color: palette.fat,
                       ),
                       MealDetailMacroNutrients(
-                        typeString: S.of(context).proteinLabel,
-                        value: meal.nutriments.proteins100 == null
+                        typeString: S.of(context).carbsLabel,
+                        value: meal.nutriments.carbohydrates100 == null
                             ? null
-                            : totalProtein,
-                        color: palette.protein,
+                            : totalCarbs,
+                        color: palette.carbs,
                       ),
                     ],
                   ),

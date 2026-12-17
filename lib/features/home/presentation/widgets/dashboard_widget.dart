@@ -183,10 +183,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
             children: [
               Expanded(
                 child: _MacroTile(
-                  label: S.of(context).carbsLabel,
-                  intake: widget.totalCarbsIntake,
-                  goal: widget.totalCarbsGoal,
-                  color: palette.carbs,
+                  label: S.of(context).proteinLabel,
+                  intake: widget.totalProteinsIntake,
+                  goal: widget.totalProteinsGoal,
+                  color: palette.protein,
                   palette: palette,
                 ),
               ),
@@ -203,10 +203,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               const SizedBox(width: Dimens.spacing12),
               Expanded(
                 child: _MacroTile(
-                  label: S.of(context).proteinLabel,
-                  intake: widget.totalProteinsIntake,
-                  goal: widget.totalProteinsGoal,
-                  color: palette.protein,
+                  label: S.of(context).carbsLabel,
+                  intake: widget.totalCarbsIntake,
+                  goal: widget.totalCarbsGoal,
+                  color: palette.carbs,
                   palette: palette,
                 ),
               ),

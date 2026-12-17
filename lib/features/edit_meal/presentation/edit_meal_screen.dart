@@ -538,10 +538,10 @@ class _EditMealScreenState extends State<EditMealScreen> {
         ),
         const SizedBox(height: 16),
         TextFormField(
-          controller: _carbsTextController,
+          controller: _proteinTextController,
           inputFormatters: CustomTextInputFormatter.doubleOnly(),
           decoration: InputDecoration(
-              labelText: S.of(context).mealCarbsLabel,
+              labelText: S.of(context).mealProteinLabel,
               helperText: macroHelper,
               border: const OutlineInputBorder(borderRadius: Dimens.borderRadiusM)),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -558,10 +558,10 @@ class _EditMealScreenState extends State<EditMealScreen> {
         ),
         const SizedBox(height: 16),
         TextFormField(
-          controller: _proteinTextController,
+          controller: _carbsTextController,
           inputFormatters: CustomTextInputFormatter.doubleOnly(),
           decoration: InputDecoration(
-              labelText: S.of(context).mealProteinLabel,
+              labelText: S.of(context).mealCarbsLabel,
               helperText: macroHelper,
               border: const OutlineInputBorder(borderRadius: Dimens.borderRadiusM)),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),

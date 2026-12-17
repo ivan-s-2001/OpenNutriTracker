@@ -368,9 +368,9 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     final s = S.of(context);
     return [
       if (productNutriments.energyKcal100 == null) s.energyLabel,
-      if (productNutriments.carbohydrates100 == null) s.carbohydrateLabel,
-      if (productNutriments.fat100 == null) s.fatLabel,
       if (productNutriments.proteins100 == null) s.proteinLabel,
+      if (productNutriments.fat100 == null) s.fatLabel,
+      if (productNutriments.carbohydrates100 == null) s.carbohydrateLabel,
     ];
   }
 

@@ -63,9 +63,9 @@ class RecipeNutritionSummary extends StatelessWidget {
               ),
               Expanded(
                 child: _NutrientCell(
-                  value: _total(nutrimentsPer100.carbohydrates100),
-                  label: '${s.carbsLabel} g',
-                  color: palette.carbs,
+                  value: _total(nutrimentsPer100.proteins100),
+                  label: '${s.proteinLabel} g',
+                  color: palette.protein,
                   palette: palette,
                 ),
               ),
@@ -79,9 +79,9 @@ class RecipeNutritionSummary extends StatelessWidget {
               ),
               Expanded(
                 child: _NutrientCell(
-                  value: _total(nutrimentsPer100.proteins100),
-                  label: '${s.proteinLabel} g',
-                  color: palette.protein,
+                  value: _total(nutrimentsPer100.carbohydrates100),
+                  label: '${s.carbsLabel} g',
+                  color: palette.carbs,
                   palette: palette,
                 ),
               ),
@@ -91,9 +91,9 @@ class RecipeNutritionSummary extends StatelessWidget {
           Text(
             '${s.recipeNutritionPer100Label} · '
             '${energyPer100Display.toStringAsFixed(0)} $energyLabel · '
-            '${s.carbsLabelShort.toUpperCase()} ${(nutrimentsPer100.carbohydrates100 ?? 0).toStringAsFixed(1)}g · '
+            '${s.proteinLabelShort.toUpperCase()} ${(nutrimentsPer100.proteins100 ?? 0).toStringAsFixed(1)}g · '
             '${s.fatLabelShort.toUpperCase()} ${(nutrimentsPer100.fat100 ?? 0).toStringAsFixed(1)}g · '
-            '${s.proteinLabelShort.toUpperCase()} ${(nutrimentsPer100.proteins100 ?? 0).toStringAsFixed(1)}g',
+            '${s.carbsLabelShort.toUpperCase()} ${(nutrimentsPer100.carbohydrates100 ?? 0).toStringAsFixed(1)}g',
             style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted),
           ),
         ],

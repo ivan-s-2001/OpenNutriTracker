@@ -42,10 +42,10 @@ class _MacroNutrientsViewState extends State<MacroNutrientsView> {
       children: [
         fit(
           _MacroRing(
-            intake: widget.totalCarbsIntake,
-            goal: widget.totalCarbsGoal,
-            label: S.of(context).carbsLabel,
-            color: palette.carbs,
+            intake: widget.totalProteinsIntake,
+            goal: widget.totalProteinsGoal,
+            label: S.of(context).proteinLabel,
+            color: palette.protein,
             palette: palette,
           ),
         ),
@@ -60,10 +60,10 @@ class _MacroNutrientsViewState extends State<MacroNutrientsView> {
         ),
         fit(
           _MacroRing(
-            intake: widget.totalProteinsIntake,
-            goal: widget.totalProteinsGoal,
-            label: S.of(context).proteinLabel,
-            color: palette.protein,
+            intake: widget.totalCarbsIntake,
+            goal: widget.totalCarbsGoal,
+            label: S.of(context).carbsLabel,
+            color: palette.carbs,
             palette: palette,
           ),
         ),

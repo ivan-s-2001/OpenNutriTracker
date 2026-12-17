@@ -1431,8 +1431,8 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
         : '${label.toUpperCase()} ${_oneDecimal(per100 * base / 100)}';
     return [
       part(s.proteinLabelShort, n.proteins100),
-      part(s.carbsLabelShort, n.carbohydrates100),
       part(s.fatLabelShort, n.fat100),
+      part(s.carbsLabelShort, n.carbohydrates100),
     ].where((p) => p.isNotEmpty).join(' · ');
   }
 

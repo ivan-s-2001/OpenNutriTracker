@@ -150,9 +150,9 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
         : EnergyDisplay.formatWithUnit(context, totalKcal);
     if (widget.showMealMacros && totalKcal > 0) {
       return '$kcalLine\n'
-          '${totalCarbsGram.toInt()} ${S.of(context).carbsLabelShort}  '
-          '${totalFatsGram.toInt()} ${S.of(context).fatLabelShort}  '
-          '${totalProteinsGram.toInt()} ${S.of(context).proteinLabelShort}';
+          '${S.of(context).proteinLabelShort.toUpperCase()} ${totalProteinsGram.toInt()}  '
+          '${S.of(context).fatLabelShort.toUpperCase()} ${totalFatsGram.toInt()}  '
+          '${S.of(context).carbsLabelShort.toUpperCase()} ${totalCarbsGram.toInt()}';
     }
     return kcalLine;
   }
@@ -466,14 +466,14 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
             child: Text(S.of(context).diarySortByProtein),
           ),
           CheckedPopupMenuItem<DiarySortType>(
-            value: DiarySortType.carbs,
-            checked: current == DiarySortType.carbs,
-            child: Text(S.of(context).diarySortByCarbs),
-          ),
-          CheckedPopupMenuItem<DiarySortType>(
             value: DiarySortType.fat,
             checked: current == DiarySortType.fat,
             child: Text(S.of(context).diarySortByFat),
+          ),
+          CheckedPopupMenuItem<DiarySortType>(
+            value: DiarySortType.carbs,
+            checked: current == DiarySortType.carbs,
+            child: Text(S.of(context).diarySortByCarbs),
           ),
         ],
       ),
