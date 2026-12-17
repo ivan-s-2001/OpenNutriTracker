@@ -41,10 +41,11 @@ import 'package:opennutritracker/core/utils/extensions.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
-import 'package:opennutritracker/features/diary/diary_page.dart';
+import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
+import 'package:opennutritracker/features/home/presentation/screens/home_meal_screen.dart';
+import 'package:opennutritracker/features/home/presentation/screens/home_activity_screen.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
-import 'package:opennutritracker/features/diary/presentation/widgets/day_info_widget.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
@@ -54,22 +55,18 @@ import '../../fixture/physical_activity_entity_fixtures.dart';
 import '../../helpers/fake_hive_db_provider.dart';
 import '../../helpers/hive_test_setup.dart';
 import '../../helpers/test_l10n.dart';
+import '../../helpers/home_loaded_fixture.dart';
 
 /// #1317: deleting an entry from a past Diary day changes that day's row.
 ///
 /// The Diary's delete handlers used to fall back to `DateTime.now()` when
 /// the selected day had no tracked-day row, so deleting a past day's food
 /// debited today's row and deleting its activity lowered today's goal.
-/// These drive the delete through the page itself — swipe back a day,
-/// long-press the entry, confirm — and check which row changed.
+/// The replacement meal/activity detail routes must retain that property
+/// even if the current logical day advances while a dialog is open.
 class _FakeMealDetailBloc extends Fake implements MealDetailBloc {}
 
 class _FakeActivityDetailBloc extends Fake implements ActivityDetailBloc {}
-
-class _FakeHomeBloc extends Fake implements HomeBloc {
-  @override
-  void add(HomeEvent event) {}
-}
 
 class _FakeUpdateActivity extends Fake implements UpdateUserActivityUsecase {}
 
@@ -135,10 +132,12 @@ void main() {
   late Box<UserActivityDBO> activityBox;
   late DateTime today;
   late DateTime yesterday;
+  late TestHomeBloc homeBloc;
 
   setUpAll(registerHiveAdaptersOnce);
 
   tearDown(() async {
+    await homeBloc.close();
     await locator.reset();
   });
 
@@ -187,25 +186,27 @@ void main() {
     final configRepository = ConfigRepository(configDataSource);
     final trackedDayRepository = TrackedDayRepository(TrackedDayDataSource(db));
 
-    await intakeRepository.addIntake(
-      IntakeEntity(
+    final toast = IntakeEntity(
         id: 'toast',
         unit: 'g',
         amount: 100,
         type: IntakeTypeEntity.breakfast,
         meal: _meal,
         dateTime: entriesToday ? today : yesterday,
-      ),
-    );
-    await activityRepository.addUserActivity(
-      UserActivityEntity(
+      );
+    await intakeRepository.addIntake(toast);
+    final ride = UserActivityEntity(
         'ride',
         30,
         150,
         entriesToday ? today : yesterday,
         PhysicalActivityFixtures.moderateBicycling,
-      ),
-    );
+      );
+    await activityRepository.addUserActivity(ride);
+    homeBloc = TestHomeBloc(today, homeFixture(
+      breakfast: entriesToday ? [toast] : [],
+      activities: entriesToday ? [ride] : [],
+    ));
     await trackedDayBox.put(
       today.toParsedDay(),
       _row(today, goal: 2000, kcal: 500),
@@ -243,7 +244,8 @@ void main() {
       )
       ..registerFactory<MealDetailBloc>(_FakeMealDetailBloc.new)
       ..registerFactory<ActivityDetailBloc>(_FakeActivityDetailBloc.new)
-      ..registerSingleton<HomeBloc>(_FakeHomeBloc())
+      ..registerSingleton<HomeBloc>(homeBloc)
+      ..registerSingleton<GetConfigUsecase>(getConfig)
       ..registerFactory<GetProfilesUsecase>(_SingleProfile.new);
   }
 
@@ -253,44 +255,41 @@ void main() {
     }
   }
 
-  Future<void> pumpDiary(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 4000);
+  Future<void> pumpDetail(WidgetTester tester, {DateTime? selected, bool activity = false}) async {
+    tester.view.physicalSize = const Size(1080, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    if (selected != null) {
+      locator<CalendarDayBloc>().add(LoadCalendarDayEvent(selected));
+    }
     await tester.pumpWidget(
       ChangeNotifierProvider<EnergyUnitProvider>(
         create: (_) => EnergyUnitProvider(),
-        child: const MaterialApp(
-          localizationsDelegates: [
+        child: MaterialApp(
+          localizationsDelegates: const [
             S.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: S.supportedLocales,
-          home: Scaffold(body: DiaryPage()),
+          home: activity
+              ? HomeActivityScreen(bloc: homeBloc, selectedDay: selected)
+              : HomeMealScreen(type: AddMealType.breakfastType, bloc: homeBloc, selectedDay: selected),
         ),
       ),
     );
     await settle(tester);
   }
 
-  /// Pumps the Diary on today, then swipes the day's detail back to
-  /// yesterday, as a user would.
   Future<void> openYesterday(WidgetTester tester) async {
-    await pumpDiary(tester);
-    expect(find.text('Toast'), findsNothing, reason: 'today lists nothing');
-
-    await tester.fling(find.byType(DayInfoWidget), const Offset(400, 0), 1500);
-    await settle(tester);
+    await pumpDetail(tester, selected: yesterday);
     expect(find.text('Toast'), findsOneWidget);
   }
 
   Future<void> deleteToast(WidgetTester tester) async {
     await tester.ensureVisible(find.text('Toast'));
     await tester.longPress(find.text('Toast'));
-    await settle(tester);
-    await tester.tap(find.text(l10nEn.dialogDeleteLabel.toUpperCase()));
     await settle(tester);
     await tester.tap(find.text(l10nEn.dialogOKLabel));
     await settle(tester);
@@ -301,6 +300,8 @@ void main() {
     await tester.longPress(find.byType(ActivityCard));
     await settle(tester);
     await tester.tap(find.text(l10nEn.dialogDeleteLabel.toUpperCase()));
+    await settle(tester);
+    await tester.tap(find.text(l10nEn.dialogOKLabel));
     await settle(tester);
   }
 
@@ -317,6 +318,7 @@ void main() {
     expect(rowOf(yesterday)!.caloriesTracked, 0);
     expect(rowOf(today)!.caloriesTracked, 500);
 
+    await pumpDetail(tester, selected: yesterday, activity: true);
     await deleteRide(tester);
     expect(activityBox.isEmpty, isTrue);
     expect(rowOf(yesterday)!.calorieGoal, 2000);
@@ -333,22 +335,39 @@ void main() {
     expect(intakeBox.isEmpty, isTrue);
     expect(rowOf(today)!.caloriesTracked, 500, reason: 'was debited to 300');
 
+    await pumpDetail(tester, selected: yesterday, activity: true);
     await deleteRide(tester);
     expect(activityBox.isEmpty, isTrue);
     expect(rowOf(today)!.calorieGoal, 2000, reason: 'was lowered to 1850');
     expect(rowOf(yesterday), isNull);
   });
 
+  testWidgets('historical meal menu offers copy but today does not', (tester) async {
+    await setUpDiary(yesterdayHasRow: true);
+    await openYesterday(tester);
+    await tester.tap(find.bySemanticsIdentifier('intake-section-menu'));
+    await settle(tester);
+    expect(find.text(l10nEn.dialogCopyLabel), findsOneWidget);
+  });
+
+  testWidgets('current meal menu has no historical copy action', (tester) async {
+    await setUpDiary(yesterdayHasRow: false, entriesToday: true);
+    await pumpDetail(tester);
+    await tester.tap(find.bySemanticsIdentifier('intake-section-menu'));
+    await settle(tester);
+    expect(find.text(l10nEn.dialogCopyLabel), findsNothing);
+  });
+
   group('#1360: "today" moving on while a dialog is open', () {
     late DateTime tomorrow;
 
     /// Opens the Diary on today, which lists the toast and the ride.
-    Future<void> openToday(WidgetTester tester) async {
+    Future<void> openToday(WidgetTester tester, {bool activity = false}) async {
       await setUpDiary(yesterdayHasRow: false, entriesToday: true);
       tomorrow = DateUtils.addDaysToDate(today, 1);
       addTearDown(() => DayBoundaryCalc.clock = DateTime.now);
-      await pumpDiary(tester);
-      expect(find.text('Toast'), findsOneWidget);
+      await pumpDetail(tester, activity: activity);
+      expect(activity ? find.byType(ActivityCard) : find.text('Toast'), findsOneWidget);
     }
 
     /// Midnight passes and the Diary reloads, as a resume does: it
@@ -356,9 +375,8 @@ void main() {
     Future<void> passMidnight(WidgetTester tester) async {
       DayBoundaryCalc.clock = () =>
           DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 0, 30);
-      locator<DiaryBloc>().add(const LoadDiaryYearEvent());
+      homeBloc.showDay(tomorrow, homeFixture());
       await settle(tester);
-      expect(find.text('Toast'), findsNothing, reason: 'followed today');
     }
 
     testWidgets('an edit adjusts the row of the day the entry is on', (
@@ -397,7 +415,7 @@ void main() {
     testWidgets('an activity delete lowers the goal of its own day', (
       tester,
     ) async {
-      await openToday(tester);
+      await openToday(tester, activity: true);
 
       await tester.ensureVisible(find.byType(ActivityCard));
       await tester.longPress(find.byType(ActivityCard));

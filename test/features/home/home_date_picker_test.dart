@@ -10,7 +10,13 @@ import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
-import 'package:opennutritracker/features/diary/diary_page.dart';
+import 'package:opennutritracker/features/home/home_page.dart';
+import 'package:opennutritracker/core/domain/usecase/import_workouts_usecase.dart';
+import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
+import 'package:opennutritracker/features/fasting/presentation/bloc/fasting_bloc.dart';
+import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
+import 'package:provider/provider.dart';
+import '../../helpers/home_loaded_fixture.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/diary_table_calendar.dart';
@@ -79,11 +85,28 @@ class _FakeMealDetailBloc extends Fake implements MealDetailBloc {}
 
 class _FakeActivityDetailBloc extends Fake implements ActivityDetailBloc {}
 
+class _NoWorkouts extends Fake implements ImportWorkoutsUsecase {
+  @override
+  Future<int> importIfDue() async => 0;
+}
+
+class _IdleFasting extends Fake implements FastingBloc {
+  @override
+  FastingState get state => const FastingIdle();
+  @override
+  Stream<FastingState> get stream => const Stream.empty();
+  @override
+  void add(FastingEvent event) {}
+  @override
+  Future<void> close() async {}
+}
+
 void main() {
   final locator = GetIt.instance;
   late _Config config;
   late DiaryBloc diaryBloc;
   late _RecordingCalendarDayBloc calendarDayBloc;
+  late TestHomeBloc homeBloc;
 
   setUp(() {
     DayBoundaryCalc.clock = () => _now;
@@ -92,14 +115,15 @@ void main() {
   tearDown(() async {
     DayBoundaryCalc.clock = DateTime.now;
     await diaryBloc.close();
+    await homeBloc.close();
     await locator.reset();
   });
 
   // The day view shows a spinner while it loads, so pumpAndSettle would
   // never return; a few frames let the bloc's async load land.
   Future<void> pumpFrames(WidgetTester tester) async {
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 10));
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
     }
   }
 
@@ -110,25 +134,46 @@ void main() {
     config = _Config();
     diaryBloc = DiaryBloc(_NoTrackedDays(), config, _NoIntakes());
     calendarDayBloc = _RecordingCalendarDayBloc();
+    homeBloc = TestHomeBloc(_logicalToday, homeFixture());
+    DateTime? picked;
     locator
+      ..registerSingleton<HomeBloc>(homeBloc)
+      ..registerSingleton<ImportWorkoutsUsecase>(_NoWorkouts())
+      ..registerFactory<FastingBloc>(_IdleFasting.new)
       ..registerSingleton<DiaryBloc>(diaryBloc)
       ..registerSingleton<CalendarDayBloc>(calendarDayBloc)
       ..registerSingleton<MealDetailBloc>(_FakeMealDetailBloc())
       ..registerSingleton<ActivityDetailBloc>(_FakeActivityDetailBloc());
     await tester.pumpWidget(
-      const MaterialApp(
-        // The calendar now reads the app locale (#1442), so the intl date
-        // symbols the global delegates load have to be present.
-        localizationsDelegates: [
-          S.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: S.supportedLocales,
-        home: Scaffold(body: DiaryPage()),
+      ChangeNotifierProvider<EnergyUnitProvider>(
+        create: (_) => EnergyUnitProvider(),
+        child: MaterialApp(
+          localizationsDelegates: const [
+            S.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: S.supportedLocales,
+          home: Scaffold(body: StatefulBuilder(
+            builder: (context, setState) => HomePage(
+              selectedDate: picked,
+              onDateChanged: (day) => setState(() => picked = day),
+            ),
+          )),
+        ),
       ),
     );
+    await pumpFrames(tester);
+  }
+
+  Future<void> openCalendar(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsIdentifier('home-date-picker'));
+    await pumpFrames(tester);
+  }
+
+  Future<void> closeCalendar(WidgetTester tester) async {
+    Navigator.of(tester.element(find.byType(DiaryTableCalendar))).pop();
     await pumpFrames(tester);
   }
 
@@ -139,6 +184,7 @@ void main() {
     config.dayStartOffsetHours = hours;
     // What the day-boundary dialog does on save.
     diaryBloc.add(const LoadDiaryYearEvent());
+    homeBloc.showDay(DayBoundaryCalc.currentLogicalDay(hours), homeFixture());
     await pumpFrames(tester);
   }
 
@@ -146,6 +192,7 @@ void main() {
     tester,
   ) async {
     await pumpDiary(tester);
+    await openCalendar(tester);
 
     expect(calendar(tester).selectedDate, _logicalToday);
     expect(calendar(tester).currentDate, _logicalToday);
@@ -153,32 +200,37 @@ void main() {
       find.byWidgetPredicate((w) => w is TableCalendar),
     );
     expect(table.currentDay, _logicalToday);
-    expect(calendarDayBloc.loadedDays, [_logicalToday]);
+    expect(calendarDayBloc.loadedDays, isEmpty);
   });
 
   testWidgets('follows today when the boundary moves', (tester) async {
     await pumpDiary(tester);
+    await openCalendar(tester);
 
+    await closeCalendar(tester);
     await moveBoundaryTo(tester, 0);
+    await openCalendar(tester);
 
     expect(calendar(tester).currentDate, _calendarToday);
     expect(calendar(tester).selectedDate, _calendarToday);
-    expect(calendarDayBloc.loadedDays.last, _calendarToday);
+    expect(calendarDayBloc.loadedDays, isEmpty);
   });
 
   testWidgets('a picked day stays picked when the boundary moves', (
     tester,
   ) async {
     await pumpDiary(tester);
+    await openCalendar(tester);
     final picked = DateTime.utc(2026, 10, 3);
     calendar(tester).onDateSelected(picked, const {});
     await pumpFrames(tester);
     final loadsBefore = calendarDayBloc.loadedDays.length;
 
     await moveBoundaryTo(tester, 0);
+    await openCalendar(tester);
 
     expect(calendar(tester).currentDate, _calendarToday);
-    expect(calendar(tester).selectedDate, picked);
+    expect(calendar(tester).selectedDate, DateTime(2026, 10, 3));
     expect(calendarDayBloc.loadedDays.length, loadsBefore);
   });
 }
