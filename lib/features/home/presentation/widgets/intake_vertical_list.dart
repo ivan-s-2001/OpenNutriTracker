@@ -169,19 +169,7 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
     final sectionMenu = _buildSectionMenu(context);
     return Column(
       children: [
-        if (widget.compactHeader)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (widget.onSortTypeChanged != null && widget.intakeList.isNotEmpty)
-                  _buildSortMenu(context),
-                sectionMenu,
-              ],
-            ),
-          )
-        else if (widget.detailMode)
+        if (!widget.compactHeader && widget.detailMode)
           MealNutritionHeader(
             consumedKcal: totalKcal,
             targetKcal: widget.mealKcalTarget,
@@ -198,7 +186,7 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
               ],
             ),
           )
-        else
+        else if (!widget.compactHeader)
           Container(
             padding: const EdgeInsets.fromLTRB(
               Dimens.spacing16,
@@ -263,6 +251,7 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                     IntakeCard(
                       key: ValueKey(intakeEntity.id),
                       intake: intakeEntity,
+                      grouped: widget.compactHeader,
                       onItemTapped: widget.onItemTappedCallback,
                       onItemLongPressed: widget.onItemLongPressedCallback,
                       onDelete: widget.onItemLongPressedCallback == null ? null : () => widget.onItemLongPressedCallback?.call(context, intakeEntity),
@@ -311,10 +300,6 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                         decoration: BoxDecoration(
                           color: palette.surfaceMuted,
                           borderRadius: Dimens.borderRadiusM,
-                          border: Border.all(
-                            color: palette.border,
-                            width: Dimens.hairline,
-                          ),
                         ),
                       ),
                     ),
@@ -333,7 +318,7 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                       sortType: widget.sortType,
                     ),
                   ),
-                PlaceholderCard(
+                if (!widget.compactHeader) PlaceholderCard(
                   day: widget.day,
                   onTap: () => _onPlaceholderCardTapped(context),
                   firstListElement: true,
@@ -344,6 +329,18 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
             );
           },
         ),
+        if (widget.compactHeader)
+          Padding(
+            padding: const EdgeInsets.only(right: Dimens.spacing8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (widget.onSortTypeChanged != null && widget.intakeList.isNotEmpty)
+                  _buildSortMenu(context),
+                sectionMenu,
+              ],
+            ),
+          ),
       ],
     );
   }
