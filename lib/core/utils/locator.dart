@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/add_meal/data/data_sources/external_food_data_source.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:get_it/get_it.dart';
 import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
@@ -454,6 +455,10 @@ Future<void> initLocator() async {
       calorieWidgetStore: locator<CalorieWidgetStore>(),
     ),
   );
+  locator.registerLazySingleton<ExternalFoodCredentials>(ExternalFoodCredentials.new);
+  locator.registerLazySingleton<ExternalFoodDataSource>(
+    () => ExternalFoodDataSource(locator<http.Client>(), locator<ExternalFoodCredentials>()),
+  );
   locator.registerLazySingleton<SearchProductsUseCase>(
     () => SearchProductsUseCase(
       locator(),
@@ -462,6 +467,7 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator(),
+      externalFood: locator<ExternalFoodDataSource>(),
     ),
   );
   // Per-navigation, matching how the AddMeal / Products / Food blocs that
@@ -476,6 +482,7 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator<ToggleFavouriteMealUsecase>(),
+      externalFood: locator<ExternalFoodDataSource>(),
     ),
   );
   locator.registerLazySingleton<GetIntakeUsecase>(
