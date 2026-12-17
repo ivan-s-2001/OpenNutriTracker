@@ -42,6 +42,8 @@ class IntakeVerticalList extends StatefulWidget {
   /// A dedicated meal route has no other drop targets. Use normal row
   /// gestures there rather than intercepting long presses with dragging.
   final bool detailMode;
+  /// Inline sections already show their nutrition summary in the diary.
+  final bool compactHeader;
   final Function(IntakeEntity intake, TrackedDayEntity? trackedDayEntity)
   onDeleteIntakeCallback;
   final Function(BuildContext, IntakeEntity)? onItemLongPressedCallback;
@@ -77,6 +79,7 @@ class IntakeVerticalList extends StatefulWidget {
     required this.usesImperialUnits,
     this.showMealMacros = true,
     this.detailMode = false,
+    this.compactHeader = false,
     required this.onDeleteIntakeCallback,
     this.onItemLongPressedCallback,
     this.onItemDragCallback,
@@ -166,7 +169,19 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
     final sectionMenu = _buildSectionMenu(context);
     return Column(
       children: [
-        if (widget.detailMode)
+        if (widget.compactHeader)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (widget.onSortTypeChanged != null && widget.intakeList.isNotEmpty)
+                  _buildSortMenu(context),
+                sectionMenu,
+              ],
+            ),
+          )
+        else if (widget.detailMode)
           MealNutritionHeader(
             consumedKcal: totalKcal,
             targetKcal: widget.mealKcalTarget,
