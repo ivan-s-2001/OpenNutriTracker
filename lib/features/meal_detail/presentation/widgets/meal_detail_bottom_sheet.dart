@@ -41,6 +41,11 @@ class MealDetailBottomSheet extends StatefulWidget {
   /// instead (#1520). Once the list has items, the main button adds to it.
   final LogTray? logTray;
 
+  /// When supplied by the detail page, use one scrolling content area with
+  /// the product identity, portion fields, then nutrition. Keep actions fixed.
+  final Widget? header;
+  final List<Widget>? details;
+
   const MealDetailBottomSheet({
     super.key,
     required this.product,
@@ -52,6 +57,8 @@ class MealDetailBottomSheet extends StatefulWidget {
     required this.selectedUnit,
     this.usesImperialUnits = false,
     this.logTray,
+    this.header,
+    this.details,
   });
 
   @override
@@ -161,37 +168,12 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     ).missingProductInfoFields(_missingRequiredProductInfo().join(', '));
 
     final palette = AppPalette.of(context);
-    return BottomSheet(
-      elevation: 0,
-      onClosing: () {},
-      enableDrag: false,
-      builder: (context) {
-        // Quick-quantity presets — one tap to a common portion instead of
-        // typing. Uses the food's own serving when it has one and 100 g
-        // for solids. Computed once so the collection-if below can drop
-        // the row entirely when nothing applies (no orphan SizedBox).
-        final quickOptions = productMissingRequiredInfo
-            ? const <QuickServingOption>[]
-            : quickServingOptionsFor(
-                widget.product,
-                S.of(context).gramUnit,
-              );
-        return Container(
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(Dimens.radiusL),
-              topRight: Radius.circular(Dimens.radiusL),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Wrap(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 8.0),
-                  child: Column(
-                    children: [
+    final quickOptions = productMissingRequiredInfo
+        ? const <QuickServingOption>[]
+        : quickServingOptionsFor(widget.product, S.of(context).gramUnit);
+    final fields = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
                       Row(
                         children: [
                           Expanded(
@@ -282,6 +264,12 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                             ),
                           ),
                         ),
+
+      ],
+    );
+    final actions = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
                       const SizedBox(height: Dimens.spacing16),
                       Semantics(
                         identifier: 'meal-detail-add',
@@ -345,16 +333,64 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                                   ),
                             )
                           : const SizedBox(),
-                    ],
+
+      ],
+    );
+    if (widget.details != null) {
+      return LayoutBuilder(builder: (context, constraints) {
+        return Column(
+          children: [
+            Expanded(
+              child: ListView(
+                key: const ValueKey('meal-detail-content-scroll'),
+                primary: false,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                children: [
+                  if (widget.header != null) widget.header!,
+                  const SizedBox(height: 8),
+                  Material(
+                    key: const ValueKey('meal-detail-portion'),
+                    color: palette.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(padding: const EdgeInsets.all(16), child: fields),
+                  ),
+                  const SizedBox(height: 8),
+                  ...widget.details!,
+                ],
+              ),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.60),
+              child: SingleChildScrollView(
+                key: const ValueKey('meal-detail-editor-scroll'),
+                primary: false,
+                child: ColoredBox(
+                  color: palette.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: actions,
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         );
-      },
+      });
+    }
+    // Keep standalone callers compatible.
+    return Material(
+      color: palette.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [fields, actions]),
+        ),
+      ),
     );
   }
+
 
   bool _hasRequiredProductInfoMissing() =>
       _missingRequiredProductInfo().isNotEmpty;
