@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
+import 'package:archive/archive.dart';
 
 import 'package:opennutritracker/core/domain/entity/recipe_entity.dart';
 import 'package:opennutritracker/core/domain/entity/recipe_ingredient_entity.dart';
@@ -238,7 +238,7 @@ class SharedRecipePayload {
       String jsonString;
       try {
         final decompressed =
-            gzip.decode(base64Url.decode(base64Url.normalize(input)));
+            const GZipDecoder().decodeBytes(base64Url.decode(base64Url.normalize(input)));
         if (decompressed.length > _kMaxDecompressedBytes) {
           throw SharedRecipeParseException(
               'Payload too large to decode (>$_kMaxDecompressedBytes bytes)');
@@ -321,7 +321,7 @@ class SharedRecipePayload {
 
   String toJsonString() {
     final json = jsonEncode(toJsonArray());
-    return base64Url.encode(gzip.encode(utf8.encode(json)));
+    return base64Url.encode(const GZipEncoder().encodeBytes(utf8.encode(json)));
   }
 
   /// Whether the sender typed the total weight in rather than leaving it as

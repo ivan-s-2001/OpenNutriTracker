@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
+import 'package:archive/archive.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/data/repository/recipe_repository.dart';
@@ -259,7 +259,7 @@ void main() {
           array[4] = totalWeightG;
           final json = jsonEncode(array.sublist(0, 7));
           return SharedRecipePayload.fromJsonString(
-            base64Url.encode(gzip.encode(utf8.encode(json))),
+            base64Url.encode(const GZipEncoder().encodeBytes(utf8.encode(json))),
           );
         }
 
@@ -307,7 +307,7 @@ void main() {
       // past the 64 KiB cap. A malicious QR could in principle ship
       // something like this; the cap keeps the parse predictable.
       final blob = List<int>.filled(1024 * 1024, 0x42);
-      final compressed = gzip.encode(blob);
+      final compressed = const GZipEncoder().encodeBytes(blob);
       final raw = base64Url.encode(compressed);
       expect(
         () => SharedRecipePayload.fromJsonString(raw),

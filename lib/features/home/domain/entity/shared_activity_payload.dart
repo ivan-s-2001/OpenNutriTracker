@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
+import 'package:archive/archive.dart';
 
 import 'package:opennutritracker/core/domain/entity/user_activity_entity.dart';
 
@@ -65,7 +65,7 @@ class SharedActivityPayload {
       String jsonString;
       try {
         final decompressed =
-            gzip.decode(base64Url.decode(base64Url.normalize(input)));
+            const GZipDecoder().decodeBytes(base64Url.decode(base64Url.normalize(input)));
         if (decompressed.length > _kMaxDecompressedBytes) {
           throw SharedActivityParseException(
               'Payload too large to decode (>$_kMaxDecompressedBytes bytes)');
@@ -109,6 +109,6 @@ class SharedActivityPayload {
       version,
       items.map((i) => i.toArray()).toList(),
     ]);
-    return base64Url.encode(gzip.encode(utf8.encode(json)));
+    return base64Url.encode(const GZipEncoder().encodeBytes(utf8.encode(json)));
   }
 }

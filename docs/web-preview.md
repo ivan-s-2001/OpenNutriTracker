@@ -13,7 +13,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-web.ps1
 ```
 
 After the first successful setup, use `-SkipSetup` for subsequent runs.
-Keep port 8080 to retain the same browser origin. Use Flutter's hot reload
+Keep port 8080 to retain the same browser origin. Chrome launched by Flutter may use a temporary browser profile; do not assume storage survives restarting the development session. Use Flutter's hot reload
 or hot restart commands in its terminal. The phone viewport in Chrome
 DevTools helps test the mobile layout.
 
@@ -36,7 +36,8 @@ provided. Browser requests also depend on each API's CORS policy.
 - Web storage is browser-local and separate from the Android database.
   Do not use the development preview for irreplaceable personal records.
 - JSON file picks use browser bytes rather than native file paths.
-- Native photo storage, ZIP backup, QR payload compression and other
+- Existing QR payloads use the cross-platform archive GZip codec; the wire format is unchanged. The expanded lossless library format is separate work.
+- Native photo storage, ZIP backup and other
   platform-specific flows still require a web audit; the initial target is
   not a production PWA.
 - No changes to Android build commands or data schema are intended.

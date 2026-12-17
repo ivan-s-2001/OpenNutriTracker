@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
+import 'package:archive/archive.dart';
 
 import 'package:opennutritracker/core/data/repository/recipe_repository.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
@@ -318,7 +318,7 @@ class SharedMealPayload {
       String jsonString;
       try {
         final decompressed =
-            gzip.decode(base64Url.decode(base64Url.normalize(input)));
+            const GZipDecoder().decodeBytes(base64Url.decode(base64Url.normalize(input)));
         if (decompressed.length > _kMaxDecompressedBytes) {
           throw SharedMealParseException(
               'Payload too large to decode (>$_kMaxDecompressedBytes bytes)');
@@ -374,7 +374,7 @@ class SharedMealPayload {
       items.map((i) => i.toArray()).toList(),
       recipes.map((r) => r.toArray()).toList(),
     ]);
-    return base64Url.encode(gzip.encode(utf8.encode(json)));
+    return base64Url.encode(const GZipEncoder().encodeBytes(utf8.encode(json)));
   }
 
   List<MealEntity> toMealEntities() =>

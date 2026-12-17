@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
+import 'package:archive/archive.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
@@ -169,7 +169,7 @@ void main() {
     });
 
     test('unsupported version throws SharedMealParseException', () {
-      final raw = base64Url.encode(gzip.encode(utf8.encode('[99,[],[]]')));
+      final raw = base64Url.encode(const GZipEncoder().encodeBytes(utf8.encode('[99,[],[]]')));
       expect(
         () => SharedMealPayload.fromJsonString(raw),
         throwsA(isA<SharedMealParseException>()),
@@ -187,7 +187,7 @@ void main() {
     });
 
     test('malformed top-level shape throws SharedMealParseException', () {
-      final raw = base64Url.encode(gzip.encode(utf8.encode('{"bad":true}')));
+      final raw = base64Url.encode(const GZipEncoder().encodeBytes(utf8.encode('{"bad":true}')));
       expect(
         () => SharedMealPayload.fromJsonString(raw),
         throwsA(isA<SharedMealParseException>()),
@@ -206,7 +206,7 @@ void main() {
       // to ~1 KiB but expands well past the 64 KiB cap on decode. A
       // malicious QR could in principle ship something like this.
       final blob = List<int>.filled(1024 * 1024, 0x41);
-      final compressed = gzip.encode(blob);
+      final compressed = const GZipEncoder().encodeBytes(blob);
       final raw = base64Url.encode(compressed);
       expect(
         () => SharedMealPayload.fromJsonString(raw),
@@ -362,7 +362,7 @@ void main() {
           ],
         ]);
         final v1Encoded =
-            base64Url.encode(gzip.encode(utf8.encode(v1Json)));
+            base64Url.encode(const GZipEncoder().encodeBytes(utf8.encode(v1Json)));
         final decoded = SharedMealPayload.fromJsonString(v1Encoded);
 
         expect(decoded.version, 1);

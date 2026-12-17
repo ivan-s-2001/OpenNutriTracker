@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
+import 'package:archive/archive.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/domain/entity/physical_activity_entity.dart';
@@ -56,7 +56,7 @@ void main() {
       // past the 64 KiB cap on decode. A malicious QR could in
       // principle ship something like this.
       final blob = List<int>.filled(1024 * 1024, 0x43);
-      final compressed = gzip.encode(blob);
+      final compressed = const GZipEncoder().encodeBytes(blob);
       final raw = base64Url.encode(compressed);
       expect(
         () => SharedActivityPayload.fromJsonString(raw),
