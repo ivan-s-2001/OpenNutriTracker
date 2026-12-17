@@ -64,11 +64,11 @@ class MealNutritionHeader extends StatelessWidget {
           fontWeight: compact ? FontWeight.w700 : null,
         ),
         children: [
-          TextSpan(text: '${EnergyDisplay.formatValue(context, consumed)}${compact ? ' $unit' : ''}'),
+          TextSpan(text: EnergyDisplay.formatValue(context, consumed)),
           TextSpan(
             text: hasTarget
-                ? ' / ${EnergyDisplay.formatValue(context, target)}${compact ? '' : ' $unit'}'
-                : compact ? '' : ' $unit',
+                ? ' / ${EnergyDisplay.formatValue(context, target)} $unit'
+                : ' $unit',
             style: theme.textTheme.bodyMedium?.copyWith(color: palette.textMuted),
           ),
         ],
@@ -83,25 +83,29 @@ class MealNutritionHeader extends StatelessWidget {
       backgroundColor: palette.surfaceMuted,
       color: energyColor,
     );
+    final fitCompact = compact && MediaQuery.textScalerOf(context).scale(14) <= 18;
+    Widget fit(Widget child) => fitCompact
+        ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: child)
+        : child;
     final energyContent = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (compact) ...[
-          Text(unit == s.kcalLabel ? s.trendsCaloriesLabel : s.mealEnergyLabel,
-            style: theme.textTheme.bodyMedium?.copyWith(color: palette.textStrong)),
+          fit(Text(unit == s.kcalLabel ? s.trendsCaloriesLabel : s.mealEnergyLabel,
+            style: theme.textTheme.bodyMedium?.copyWith(color: palette.textStrong))),
           const SizedBox(height: Dimens.spacing4),
         ],
-        energy,
+        fit(energy),
         if (compact && hasTarget) ...[
           const SizedBox(height: Dimens.spacing4),
           progress,
         ],
         if (energyCaption != null) ...[
           const SizedBox(height: Dimens.spacing4),
-          Text(energyCaption!, style: theme.textTheme.bodySmall?.copyWith(
+          fit(Text(energyCaption!, style: theme.textTheme.bodySmall?.copyWith(
             color: exceeded ? theme.colorScheme.error : palette.textMuted,
-          )),
+          ))),
         ],
       ],
     );
