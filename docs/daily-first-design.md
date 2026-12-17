@@ -1,6 +1,10 @@
 # Daily-first navigation and design system
 
-One daily overview on main. The calendar date bar steps between days;
+The app dashboard (`main`) currently contains only the Food module tile.
+The existing daily overview lives on `food`, with its existing contextual
+meal, activity, profile, library and trends destinations. Logging returns
+to the nearest food context instead of the module dashboard.
+The calendar date bar steps between days;
 tapping its date opens the existing calendar picker with logged-day markers.
 There is no second diary route or compatibility alias.
 

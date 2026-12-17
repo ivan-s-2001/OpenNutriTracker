@@ -14,6 +14,7 @@ import 'package:opennutritracker/core/utils/logger_config.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/diary_table_calendar.dart';
 import 'package:opennutritracker/features/home/home_page.dart';
+import 'package:opennutritracker/features/home/food_screen.dart';
 import 'package:opennutritracker/features/home/presentation/screens/home_meal_screen.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
@@ -222,7 +223,12 @@ void main() {
             'would carry the demo banner (#1075)',
       );
 
-      // --- 1. Home: the calorie ring, macros, real logged data -------------
+      // Enter Food from the app-level module dashboard.
+      expect(find.byType(HomePage), findsNothing);
+      await _tapNav(tester, 'module-food');
+      expect(find.byType(FoodScreen), findsOneWidget);
+
+      // --- 1. Food: the calorie ring, macros, real logged data -------------
       await _shoot(tester, binding, outDir, '01-home', find.byType(HomePage));
 
       // The calendar is a picker over the sole daily overview.

@@ -23,11 +23,11 @@ RoutePredicate namedRouteOrFirst(String routeName) =>
 
 /// Stop at the nearest daily context rather than tearing down the entire
 /// navigation stack after saving. The first-route fallback also supports
-/// isolated tests and entry points without the normal home route.
+/// isolated tests and entry points without the normal food module route.
 bool logOriginOrFirst(Route<dynamic> route) =>
     route.isFirst ||
     const {
-      NavigationOptions.mainRoute,
+      NavigationOptions.foodRoute,
       NavigationOptions.homeMealRoute,
       NavigationOptions.homeActivityRoute,
     }.contains(route.settings.name);

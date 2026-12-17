@@ -1,6 +1,7 @@
 class NavigationOptions {
   static const splashRoute = "splash";
   static const mainRoute = "main";
+  static const foodRoute = "food";
   static const homeMealRoute = "homeMeal";
   static const homeActivityRoute = "homeActivity";
   static const trendsRoute = "trends";

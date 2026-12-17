@@ -11,6 +11,7 @@ import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/l10n/app_locales.dart';
 import 'package:opennutritracker/core/presentation/main_screen.dart';
+import 'package:opennutritracker/features/home/food_screen.dart';
 import 'package:opennutritracker/core/presentation/section_screen.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
@@ -408,10 +409,33 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
       builder: (context, child) =>
           KeyboardDismisser(child: child ?? const SizedBox.shrink()),
       initialRoute: NavigationOptions.splashRoute,
+      // Reloading a web module link must still have the dashboard beneath
+      // the module. An uninitialized profile goes through onboarding first.
+      onGenerateInitialRoutes: kIsWeb &&
+              const {'food', '/food'}.contains(Uri.base.fragment)
+          ? (_) => widget.userInitialized
+              ? <Route<dynamic>>[
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: NavigationOptions.mainRoute),
+                    builder: (_) => const MainScreen(),
+                  ),
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: NavigationOptions.foodRoute),
+                    builder: (_) => const FoodScreen(),
+                  ),
+                ]
+              : <Route<dynamic>>[
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: NavigationOptions.splashRoute),
+                    builder: (_) => const SplashScreen(userInitialized: false),
+                  ),
+                ]
+          : null,
       routes: {
         NavigationOptions.splashRoute: (context) =>
             SplashScreen(userInitialized: widget.userInitialized),
         NavigationOptions.mainRoute: (context) => const MainScreen(),
+        NavigationOptions.foodRoute: (context) => const FoodScreen(),
         NavigationOptions.trendsRoute: (context) => SectionScreen(
           title: S.of(context).trendsLabel,
           child: const TrendsPage(),

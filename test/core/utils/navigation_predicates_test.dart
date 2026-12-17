@@ -77,11 +77,17 @@ void main() {
   });
 
   group('logOriginOrFirst', () {
-    for (final origin in ['main', 'homeMeal', 'homeActivity']) {
+    testWidgets('falls back to the root when no food context exists', (tester) async {
+      final navigator = await pumpStack(tester, ['main', 'addMeal', 'mealDetail']);
+      navigator.popUntil(logOriginOrFirst);
+      await tester.pumpAndSettle();
+      expect(find.text('main'), findsOneWidget);
+    });
+    for (final origin in ['food', 'homeMeal', 'homeActivity']) {
       testWidgets('returns to $origin after logging', (tester) async {
-        final stack = origin == 'main'
-            ? ['main', 'addMeal', 'mealDetail']
-            : ['main', origin, 'addMeal', 'mealDetail'];
+        final stack = origin == 'food'
+            ? ['main', 'food', 'addMeal', 'mealDetail']
+            : ['main', 'food', origin, 'addMeal', 'mealDetail'];
         final navigator = await pumpStack(tester, stack);
         navigator.popUntil(logOriginOrFirst);
         await tester.pumpAndSettle();
