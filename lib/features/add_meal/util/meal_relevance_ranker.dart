@@ -64,136 +64,57 @@ List<MealEntity> rankMealsByRelevance(List<MealEntity> meals, String query) {
   return [for (final entry in decorated) entry.meal];
 }
 
-/// Combines the independently-searched OFF ([a]) and Supabase backend ([b])
-/// result lists shown by the "All" tab into one list.
-///
-/// Each input already carries its own local matches (custom meals, recipes,
-/// cached/recent history — see `SearchProductsUseCase._buildResult`) ahead
-/// of that source's fresh remote results, but since both lists are built
-/// independently: (1) the same custom meal or recipe appears in both — the
-/// local lookups aren't filtered by source — and (2) the two lists are
-/// simply concatenated by the caller, so results are ordered by source
-/// first rather than by relevance to [query]. This dedupes across sources,
-/// then keeps the user's own content (custom meals, recipes) as a tier
-/// above everything else, relevance-sorting within each tier rather than
-/// leaving the arbitrary per-source order.
-///
-/// Beyond exact-key duplicates, the same Open Food Facts product frequently
-/// exists as *separate* records (one product, several barcodes) — those
-/// have different codes, so the exact-key dedup above doesn't catch them.
-/// [_collapseNearDuplicates] handles that within the non-own tier only, and
-/// only for OFF products: your own custom meals/recipes are never merged
-/// away, even if a remote result happens to share a name, and backend
-/// (FDC/BLS/...) records are never merged with anything — see the note on
-/// [_nearDuplicateKey] for why (#1164).
+/// Combine source lists without collapsing different product variants.
 List<MealEntity> mergeAndRankMeals(List<MealEntity> a, List<MealEntity> b, String query) {
   final own = <MealEntity>[];
   final rest = <MealEntity>[];
-  for (final meal in _deduplicateAcrossSources([...a, ...b])) {
+  for (final meal in deduplicateIdenticalMeals([...a, ...b])) {
     final isOwn = meal.source == MealSourceEntity.custom || meal.source == MealSourceEntity.recipe;
     (isOwn ? own : rest).add(meal);
   }
-  final collapsedRest = _collapseNearDuplicates(rest, query);
-  return [...rankMealsByRelevance(own, query), ...rankMealsByRelevance(collapsedRest, query)];
+  return [...rankMealsByRelevance(own, query), ...rankMealsByRelevance(rest, query)];
 }
 
-/// Same dedup key as `SearchProductsUseCase._deduplicateMeals` (source +
-/// code, falling back to name) so a custom meal or recipe that independently
-/// surfaced in both the OFF and Food lists collapses to a single entry here.
-///
-/// With one departure: a backend record without a code is keyed on its
-/// identity, not its name. The name fallback would fold two codeless
-/// backend siblings that share a description into one entry *here*, before
-/// [_collapseNearDuplicates] ever saw them — and that function's rule is
-/// that a backend record is never collapsed into anything (#1164). A real
-/// backend row always carries its id as its code, so the fallback is never
-/// reached for one; keying the codeless case on identity — the same
-/// `identityHashCode` [_nearDuplicateKey] already uses for it — is what
-/// makes the guarantee exact rather than merely reachable. The same object
-/// listed twice still collapses, as it should: one object is one entry.
-List<MealEntity> _deduplicateAcrossSources(List<MealEntity> meals) {
-  final seenKeys = <String>{};
-  final uniqueMeals = <MealEntity>[];
+/// A shared name or barcode is not enough. Compare all available product
+/// data, including all 24 nutrition values, without rounding. A thin result
+/// is not proof of equivalence to a full result. Provider IDs are not GTINs:
+/// until stored separately, keep records from different providers separate.
+List<MealEntity> deduplicateIdenticalMeals(Iterable<MealEntity> meals) {
+  final keys = <List<Object?>>[];
+  const equality = DeepCollectionEquality();
+  final unique = <MealEntity>[];
+  final identities = Set<MealEntity>.identity();
   for (final meal in meals) {
-    final key = meal.source == MealSourceEntity.fdc
-        ? '${meal.source.name}:${meal.code ?? identityHashCode(meal)}'
-        : '${meal.source.name}:${meal.code ?? meal.name ?? ''}';
-    if (seenKeys.add(key)) uniqueMeals.add(meal);
-  }
-  return uniqueMeals;
-}
-
-/// Collapses Open Food Facts products that share a normalized name — and,
-/// when both sides declare one, the same normalized brand — keeping only
-/// the highest [scoreMealRelevance]d entry from each group (ties keep the
-/// first-seen one). That score already favors the more complete/trustworthy
-/// record (see the `detailed`/`machineTranslatedName` tie-breakers), so
-/// "highest score" and "best copy to keep" are the same thing here.
-///
-/// Matching is exact-normalized-text equality, not edit-distance/fuzzy
-/// similarity — deliberately conservative so two distinctly-named foods
-/// that merely look alike ("Chicken Breast" vs "Chicken Breast Grilled")
-/// are never silently merged. A branded entry only merges with another
-/// entry that names the *same* brand; an unbranded entry only merges with
-/// another unbranded entry — a bare "Milk" never absorbs a branded
-/// "Milk (Horizon)", since those aren't reliably the same product.
-///
-/// Only OFF products are grouped at all. This used to cover every non-own
-/// meal, on the theory that the same real-world food shows up as separate
-/// records in more than one database, but for the backend's FDC records
-/// that theory is wrong: survey records that share a name are *distinct
-/// foods*, not copies. 555 `short_title` groups cover 4,215 of the 5,432
-/// survey records (the largest holds 140), and while the app showed those
-/// records by their short title, "Egg, yolk only, raw" folded into "Egg"
-/// beside "Egg, whole, raw" and was gone from the list — the collapse was
-/// losing data rather than removing duplicates (#1164). Backend records now
-/// keep their full description (see `SpFoodDTO.displayName`), so two of
-/// them rarely share a name anyway, but the rule is not "distinct names
-/// don't collide" — it is that a backend record is never a duplicate of
-/// anything, so each is its own entry regardless of what it is called.
-List<MealEntity> _collapseNearDuplicates(List<MealEntity> meals, String query) {
-  final groupOrder = <String>[];
-  final groups = <String, List<MealEntity>>{};
-  for (final meal in meals) {
-    final key = _nearDuplicateKey(meal);
-    if (!groups.containsKey(key)) groupOrder.add(key);
-    groups.putIfAbsent(key, () => []).add(meal);
-  }
-  return [for (final key in groupOrder) _highestScoring(groups[key]!, query)];
-}
-
-String _nearDuplicateKey(MealEntity meal) {
-  // Anything that is not an OFF product is keyed on its own identity, so it
-  // can only ever be alone in its group. That is the whole of the "FDC
-  // records are never collapsed" rule from #1164 — the name-based key below
-  // is reserved for the one case it was built for. (source + code is unique
-  // here because [_deduplicateAcrossSources] already ran on the same key,
-  // identityHashCode fallback included — a codeless backend record is keyed
-  // on its identity in both places, as the nameless case below is.)
-  if (meal.source != MealSourceEntity.off) {
-    return 'single:${meal.source.name}:${meal.code ?? identityHashCode(meal)}';
-  }
-  final name = _normalize(meal.name);
-  // No name to match on — key on identity instead of an empty string, which
-  // would otherwise collapse every unrelated nameless meal into one.
-  // meal.code is nullable: fall back to identityHashCode so two distinct
-  // nameless meals without codes don't share the same key.
-  if (name.isEmpty) return 'noname:${meal.source.name}:${meal.code ?? identityHashCode(meal)}';
-  final brand = _normalize(meal.brands);
-  return brand.isEmpty ? name : '$name|$brand';
-}
-
-MealEntity _highestScoring(List<MealEntity> group, String query) {
-  var best = group.first;
-  var bestScore = scoreMealRelevance(best, query);
-  for (final meal in group.skip(1)) {
-    final score = scoreMealRelevance(meal, query);
-    if (score > bestScore) {
-      best = meal;
-      bestScore = score;
+    if (!identities.add(meal)) continue;
+    if (meal.code == null || meal.code!.isEmpty || _normalize(meal.name).isEmpty) {
+      unique.add(meal);
+      continue;
     }
+    final key = _exactMealKey(meal);
+    if (keys.any((previous) => equality.equals(previous, key))) continue;
+    keys.add(key);
+    unique.add(meal);
   }
-  return best;
+  return unique;
+}
+
+List<Object?> _exactMealKey(MealEntity m) {
+  final n = m.nutriments;
+  return [
+    m.source, m.backendSource, m.code,
+    m.name == null ? null : _normalize(m.name),
+    m.brands == null ? null : _normalize(m.brands),
+    m.mealQuantity, m.mealUnit, m.servingQuantity, m.servingUnit, m.servingSize,
+    m.thumbnailImageUrl, m.mainImageUrl, m.localImagePath, m.url,
+    m.detailed, m.machineTranslatedName, m.servingSizeIsLocalized,
+    m.portionsUnavailable, m.portions,
+    n.energyKcal100, n.carbohydrates100, n.fat100, n.proteins100,
+    n.sugars100, n.saturatedFat100, n.fiber100, n.monounsaturatedFat100,
+    n.polyunsaturatedFat100, n.transFat100, n.cholesterol100, n.sodium100,
+    n.potassium100, n.magnesium100, n.calcium100, n.iron100, n.zinc100,
+    n.phosphorus100, n.vitaminA100, n.vitaminC100, n.vitaminD100,
+    n.vitaminB6100, n.vitaminB12100, n.niacin100,
+  ];
 }
 
 /// [qualifiers] is a backend record's text past its title. Only the tokens

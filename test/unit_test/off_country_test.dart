@@ -9,6 +9,7 @@ void main() {
       expect(OffCountry.fromLocale('de_DE'), 'en:germany');
       expect(OffCountry.fromLocale('fr_FR'), 'en:france');
       expect(OffCountry.fromLocale('cs_CZ'), 'en:czech-republic');
+      expect(OffCountry.fromLocale('ru_RU'), 'en:russia');
     });
 
     test('accepts hyphen separators and trailing encodings', () {

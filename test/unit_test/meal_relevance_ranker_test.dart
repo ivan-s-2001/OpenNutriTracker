@@ -10,6 +10,7 @@ MealEntity _meal({
   MealSourceEntity source = MealSourceEntity.off,
   bool detailed = false,
   bool machineTranslatedName = false,
+  MealNutrimentsEntity? nutriments,
 }) {
   return MealEntity(
     code: code ?? name,
@@ -21,7 +22,7 @@ MealEntity _meal({
     servingQuantity: null,
     servingUnit: 'g',
     servingSize: null,
-    nutriments: MealNutrimentsEntity.empty(),
+    nutriments: nutriments ?? MealNutrimentsEntity.empty(),
     source: source,
     detailed: detailed,
     machineTranslatedName: machineTranslatedName,
@@ -259,6 +260,27 @@ void main() {
   });
 
   group('mergeAndRankMeals', () {
+    MealNutrimentsEntity nutrition(double? fiber) => MealNutrimentsEntity(
+      energyKcal100: 53, carbohydrates100: 4.7, fat100: 2.5,
+      proteins100: 3, sugars100: null, saturatedFat100: null,
+      fiber100: fiber,
+    );
+    test('collapses only identical copies with the same stable identity', () {
+      final a = _meal(name: 'Whole Milk', code: '123', nutriments: nutrition(0));
+      final b = _meal(name: ' whole   milk ', code: '123', nutriments: nutrition(0));
+      expect(mergeAndRankMeals([a], [b], 'milk'), hasLength(1));
+    });
+    test('keeps unknown and explicitly zero nutrients separate', () {
+      final a = _meal(name: 'Milk', code: '123', nutriments: nutrition(null));
+      final b = _meal(name: 'Milk', code: '123', nutriments: nutrition(0));
+      expect(mergeAndRankMeals([a], [b], 'milk'), hasLength(2));
+    });
+    test('keeps precise nutrient differences with the same barcode', () {
+      final a = _meal(name: 'Milk', code: '123', nutriments: nutrition(0.01));
+      final b = _meal(name: 'Milk', code: '123', nutriments: nutrition(0.02));
+      expect(mergeAndRankMeals([a], [b], 'milk'), hasLength(2));
+    });
+
     test('collapses a custom meal that independently surfaced in both source lists', () {
       final ownMilk = _meal(name: 'My Milk', source: MealSourceEntity.custom);
 
@@ -275,22 +297,22 @@ void main() {
       expect(merged, [recipe]);
     });
 
-    test('collapses the same OFF product surfaced under two barcodes', () {
+    test('keeps OFF products with different barcodes', () {
       final firstBarcode = _meal(name: 'Whole Milk', code: '4000000000001');
       final secondBarcode = _meal(name: 'Whole Milk', code: '4000000000002');
 
       final merged = mergeAndRankMeals([firstBarcode, secondBarcode], [], 'milk');
 
-      expect(merged, hasLength(1));
+      expect(merged, hasLength(2));
     });
 
-    test('keeps the higher-scoring copy when collapsing an OFF near-duplicate', () {
+    test('keeps both thin and detailed records when their identifiers differ', () {
       final thin = _meal(name: 'Whole Milk', code: 'thin', detailed: false);
       final detailed = _meal(name: 'Whole Milk', code: 'detailed', detailed: true);
 
       final merged = mergeAndRankMeals([thin, detailed], [], 'milk');
 
-      expect(merged, [detailed]);
+      expect(merged, [detailed, thin]);
     });
 
     // #1164: same-named backend records are distinct foods, not copies. 555
@@ -357,18 +379,13 @@ void main() {
       expect(merged, [record]);
     });
 
-    test('codeless OFF products still dedupe on their name, as before', () {
-      // The identity key is the backend's departure only. A codeless OFF
-      // product keeps the `source:name` fallback, which is blind to brand
-      // — two differently-branded copies are one entry here, before the
-      // brand-aware collapse could have kept them apart.
+    test('keeps codeless OFF products with different brands', () {
       final first = _codeless('Whole Milk', source: MealSourceEntity.off, brands: 'A');
       final second = _codeless('Whole Milk', source: MealSourceEntity.off, brands: 'B');
 
       final merged = mergeAndRankMeals([first], [second], 'milk');
 
-      expect(merged, hasLength(1));
-      expect(identical(merged.single, first), isTrue);
+      expect(merged, hasLength(2));
     });
 
     test('never collapses a backend record, even a lower-scoring one, into a detailed OFF copy', () {
@@ -383,13 +400,13 @@ void main() {
       expect(merged, [detailedOff, translatedFdc]);
     });
 
-    test('collapses same-name OFF products that also declare the same brand', () {
+    test('keeps same-name OFF products with different codes even if brands match', () {
       final firstBarcode = _meal(name: 'Whole Milk', brands: 'Horizon', code: 'a');
       final secondBarcode = _meal(name: 'Whole Milk', brands: 'Horizon', code: 'b');
 
       final merged = mergeAndRankMeals([firstBarcode, secondBarcode], [], 'milk');
 
-      expect(merged, hasLength(1));
+      expect(merged, hasLength(2));
     });
 
     test('does not collapse same-name OFF products that declare different brands', () {

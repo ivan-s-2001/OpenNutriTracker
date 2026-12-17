@@ -1,4 +1,5 @@
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/features/add_meal/util/meal_relevance_ranker.dart';
 import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
@@ -308,16 +309,6 @@ class SearchProductsUseCase {
   String _dedupKey(MealEntity meal) =>
       '${meal.source.name}:${meal.code ?? meal.name ?? ''}';
 
-  List<MealEntity> _deduplicateMeals(List<MealEntity> meals) {
-    final seenKeys = <String>{};
-    final uniqueMeals = <MealEntity>[];
-
-    for (final meal in meals) {
-      if (seenKeys.add(_dedupKey(meal))) {
-        uniqueMeals.add(meal);
-      }
-    }
-
-    return uniqueMeals;
-  }
+  List<MealEntity> _deduplicateMeals(List<MealEntity> meals) =>
+      deduplicateIdenticalMeals(meals);
 }

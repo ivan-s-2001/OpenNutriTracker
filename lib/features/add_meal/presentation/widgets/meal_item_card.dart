@@ -7,9 +7,7 @@ import 'package:opennutritracker/core/presentation/widgets/meal_value_unit_text.
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
-import 'package:opennutritracker/core/utils/off_const.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
-import 'package:opennutritracker/features/add_meal/data/dto/sp/sp_const.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/presentation/log_tray.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
@@ -172,19 +170,8 @@ class MealItemCard extends StatelessWidget {
       );
     }
 
-    // Remote foods carry their database of origin; show it as a muted chip
-    // (Open Food Facts, BLS, FDC SR Legacy...) so users can tell sources
-    // apart. OFF products may additionally have a package quantity — keep
-    // it visible next to the chip.
-    final sourceLabel = _sourceLabel();
-    final chip = sourceLabel != null
-        ? _labelChip(
-            context,
-            sourceLabel,
-            background: palette.textMuted.withValues(alpha: 0.12),
-            foreground: palette.textMuted,
-          )
-        : null;
+    // Do not show the provider name in everyday search results. The
+    // existing detail-page attribution and provider metadata stay intact.
     final quantity = mealEntity.mealQuantity != null
         ? MealValueUnitText(
             value: mealEntity.mealQuantity?.toLenientDoubleOrNull() ?? 0,
@@ -192,32 +179,7 @@ class MealItemCard extends StatelessWidget {
             usesImperialUnits: usesImperialUnits,
           )
         : null;
-
-    if (chip != null && quantity != null) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Flexible too: on a narrow phone the chip alone can be wider
-          // than the column the favourite star leaves it.
-          Flexible(child: chip),
-          const SizedBox(width: Dimens.spacing8),
-          Flexible(child: quantity),
-        ],
-      );
-    }
-    return chip ?? quantity ?? const SizedBox();
-  }
-
-  /// Database-of-origin label: the Supabase backend source (BLS, FDC SR
-  /// Legacy...) when known, Open Food Facts for OFF products, null for the
-  /// user's own custom meals.
-  String? _sourceLabel() {
-    final backendLabel = SPConst.foodSourceShortNames[mealEntity.backendSource];
-    if (backendLabel != null) return backendLabel;
-    if (mealEntity.source == MealSourceEntity.off) {
-      return OFFConst.offSourceName;
-    }
-    return null;
+    return quantity ?? const SizedBox();
   }
 
   Widget _labelChip(
