@@ -114,22 +114,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             BlocBuilder<HomeBloc, HomeState>(
               bloc: _homeBloc,
               builder: (context, state) {
-                if (state is! HomeLoadedState) {
-                  return Column(children: [
-                    for (final module in appModules)
-                      OverviewLinkCard(
-                        identifier: 'module-${module.id}',
-                        icon: module.icon,
-                        title: module.title(context),
-                        onTap: () => Navigator.of(context).pushNamed(module.entryRoute),
-                      ),
-                    const Padding(
-                      padding: EdgeInsets.all(Dimens.spacing16),
-                      child: CircularProgressIndicator(),
-                    ),
-                  ]);
-                }
-                final minutes = state.userActivityList.fold<double>(
+                final loaded = state is HomeLoadedState ? state : null;
+                final minutes = loaded?.userActivityList.fold<double>(
                   0, (sum, entry) => sum + entry.duration,
                 );
                 return Column(
@@ -139,28 +125,35 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         identifier: 'module-${module.id}',
                         icon: module.icon,
                         title: module.title(context),
-                        subtitle: module.id == 'food'
-                            ? '${EnergyDisplay.formatValue(context, state.totalKcalSupplied)} / '
-                                '${EnergyDisplay.formatWithUnit(context, state.totalKcalDaily)}'
+                        subtitle: module.id == 'food' && loaded != null
+                            ? '${EnergyDisplay.formatValue(context, loaded.totalKcalSupplied)} / '
+                                '${EnergyDisplay.formatWithUnit(context, loaded.totalKcalDaily)}'
                             : null,
                         onTap: () => Navigator.of(context).pushNamed(module.entryRoute),
                       ),
+                    if (loaded == null)
+                      const Padding(
+                        padding: EdgeInsets.all(Dimens.spacing16),
+                        child: CircularProgressIndicator(),
+                      )
+                    else ...[
                     QuickWeightWidget(
-                      weightKg: state.userWeightKg,
-                      bodyWeightUnit: state.bodyWeightUnit,
+                      weightKg: loaded.userWeightKg,
+                      bodyWeightUnit: loaded.bodyWeightUnit,
                       onOpenHistory: _openWeightHistory,
                     ),
-                    if (state.showActivityTracking)
+                    if (loaded.showActivityTracking)
                       OverviewLinkCard(
                         identifier: 'home-activity-summary',
                         icon: Icons.directions_run_outlined,
                         title: s.activityLabel,
-                        subtitle: '${minutes.round()} ${s.minuteShortLabel} · '
-                            '${EnergyDisplay.formatWithUnit(context, state.totalKcalBurned)}',
+                        subtitle: '${minutes!.round()} ${s.minuteShortLabel} · '
+                            '${EnergyDisplay.formatWithUnit(context, loaded.totalKcalBurned)}',
                         onTap: () => Navigator.of(context).pushNamed(
                           NavigationOptions.homeActivityRoute,
                         ),
                       ),
+                    ],
                   ],
                 );
               },
