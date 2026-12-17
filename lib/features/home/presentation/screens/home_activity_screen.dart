@@ -10,6 +10,7 @@ import 'package:opennutritracker/core/presentation/widgets/edit_activity_dialog.
 import 'package:opennutritracker/core/presentation/widgets/daily_date_bar.dart';
 import 'package:opennutritracker/core/utils/calc/met_calc.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
@@ -92,43 +93,57 @@ class _HomeActivityScreenState extends State<HomeActivityScreen> {
     );
   }
 
-  void _refresh(DateTime day) {
-    bloc.add(const LoadItemsEvent());
+  void _refresh(HomeBloc home, CalendarDayBloc calendar) {
+    if (!home.isClosed) home.add(const LoadItemsEvent());
     locator<DiaryBloc>().add(const LoadDiaryYearEvent());
-    if (_selectedDay != null) locator<CalendarDayBloc>().add(LoadCalendarDayEvent(_selectedDay!));
+    if (!calendar.isClosed) calendar.add(const RefreshCalendarDayEvent());
   }
 
   Future<void> _actions(BuildContext context, UserActivityEntity activity, DateTime day, bool historical) async {
+    final home = bloc;
+    final calendar = locator<CalendarDayBloc>();
+    final stamp = ProfileStamp.now();
+    final screenContext = this.context;
     if (historical) {
       final copy = await showDialog<bool>(
         context: context, builder: (_) => const CopyOrDeleteDialog(),
       );
-      if (!context.mounted || copy == null) return;
+      if (!mounted || !stamp.isCurrent || copy == null) return;
       if (copy) {
         await _copyToToday(activity);
         return;
       }
     }
+    if (!screenContext.mounted || !stamp.isCurrent) return;
     final confirmed = await showDialog<bool>(
-      context: context, builder: (_) => const DeleteDialog(),
+      context: screenContext, builder: (_) => const DeleteDialog(),
     );
-    if (confirmed != true || !context.mounted) return;
-    await locator<CalendarDayBloc>().deleteUserActivityItem(context, activity, day);
-    _refresh(day);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).itemDeletedSnackbar)));
+    if (confirmed != true || !stamp.isCurrent) return;
+    await withTrackedDayLockOnProfile(() async {
+      await calendar.deleteUserActivityItem(screenContext, activity, day);
+    }, startedOn: stamp);
+    if (!stamp.isCurrent) return;
+    _refresh(home, calendar);
+    if (mounted) {
+      ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text(S.of(this.context).itemDeletedSnackbar)));
     }
   }
 
   Future<void> _edit(BuildContext context, UserActivityEntity activity, DateTime day) async {
+    final home = bloc;
+    final calendar = locator<CalendarDayBloc>();
+    final stamp = ProfileStamp.now();
     final duration = await showDialog<double>(
       context: context, builder: (_) => EditActivityDialog(activityEntity: activity),
     );
-    if (duration == null || !context.mounted) return;
-    await locator<CalendarDayBloc>().updateUserActivityItem(activity, duration, day);
-    _refresh(day);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).itemUpdatedSnackbar)));
+    if (duration == null || !stamp.isCurrent) return;
+    await withTrackedDayLockOnProfile(() async {
+      await calendar.updateUserActivityItem(activity, duration, day);
+    }, startedOn: stamp);
+    if (!stamp.isCurrent) return;
+    _refresh(home, calendar);
+    if (mounted) {
+      ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text(S.of(this.context).itemUpdatedSnackbar)));
     }
   }
 
