@@ -104,10 +104,16 @@ ThemeData buildAppTheme(
       contentPadding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing12),
       border: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
-      focusedBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: design.controlRadius,
+        borderSide: BorderSide(color: p.accent, width: 2),
+      ),
       disabledBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
       errorBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
-      focusedErrorBorder: OutlineInputBorder(borderRadius: design.controlRadius, borderSide: BorderSide.none),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: design.controlRadius,
+        borderSide: BorderSide(color: scheme.error, width: 2),
+      ),
     ),
     chipTheme: ChipThemeData(
       shape: buttonShape,

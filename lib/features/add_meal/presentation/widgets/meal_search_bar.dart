@@ -44,10 +44,6 @@ class _MealSearchBarState extends State<MealSearchBar> {
 
     final palette = AppPalette.of(context);
     final accent = Theme.of(context).colorScheme.primary;
-    final border = OutlineInputBorder(
-      borderRadius: Dimens.borderRadiusL,
-      borderSide: BorderSide.none,
-    );
     return Row(
       children: [
         Flexible(
@@ -80,12 +76,6 @@ class _MealSearchBarState extends State<MealSearchBar> {
                 filled: true,
                 contentPadding:
                     const EdgeInsets.symmetric(vertical: Dimens.spacing16, horizontal: Dimens.spacing16),
-                border: border,
-                enabledBorder: border,
-                focusedBorder: border,
-                errorBorder: border,
-                focusedErrorBorder: border,
-                disabledBorder: border,
               ),
             ),
           ),

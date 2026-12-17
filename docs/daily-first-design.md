@@ -57,3 +57,14 @@ existing calorie-goal calculation according to the existing policy; it is not
 a separate input on the Food screen. Food's add sheet contains no activity.
 The shared HomeBloc and existing persistence are intentionally retained until
 the domain/DI split; global vs. Food settings still need separation.
+
+## Surface and focus rule
+
+Cards, list containers, inactive fields, chips, switches and resting buttons
+have no decorative perimeter stroke. Use semantic surface fills, spacing and
+text contrast for hierarchy. Active text entry may use a 2 logical-pixel
+accent outline; focused invalid fields use the semantic error colour. Unfocused
+invalid fields use the error label and tinted fill. Preserve visible keyboard
+focus and meaningful chart marks, separators and selection indicators. Product
+search and food/recipe forms inherit input styling from buildAppTheme rather
+than inventing per-screen border styles.

@@ -83,18 +83,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     super.dispose();
   }
 
-  InputBorder _fieldBorder() {
-    return OutlineInputBorder(
-      borderRadius: Dimens.borderRadiusS,
-      borderSide: BorderSide.none,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
 
     final palette = AppPalette.of(context);
-    final fieldBorder = _fieldBorder();
     return BlocConsumer<RecipeBuilderBloc, RecipeBuilderState>(
       bloc: _bloc,
       listener: (context, state) {
@@ -178,8 +170,6 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                 controller: _nameController,
                 decoration: InputDecoration(
                   labelText: S.of(context).recipeNameLabel,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
                 ),
                 onChanged: (v) => _bloc.add(UpdateNameEvent(v)),
               ),
@@ -189,8 +179,6 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                 maxLines: 2,
                 decoration: InputDecoration(
                   labelText: S.of(context).recipeDescriptionLabel,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
                 ),
                 onChanged: (v) => _bloc.add(UpdateDescriptionEvent(v)),
               ),
@@ -205,8 +193,6 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                   labelText: S.of(context).recipeServingsCountLabel,
                   helperText: S.of(context).recipeServingsCountHelper,
                   helperMaxLines: 2,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
                 ),
                 onChanged: (v) {
                   final parsed = v.trim().isEmpty ? null : int.tryParse(v);
@@ -220,8 +206,6 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                   labelText: S.of(context).recipeTagsLabel,
                   helperText: S.of(context).recipeTagsHelper,
                   helperMaxLines: 2,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
                 ),
                 onChanged: (v) {
                   final parsed = v
@@ -287,8 +271,6 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                       ? S.of(context).recipeTotalWeightManualHelper
                       : S.of(context).recipeTotalWeightCalculatedHelper,
                   helperMaxLines: 3,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
                 ),
                 onChanged: (v) {
                   final raw = v.replaceAll(',', '.');
