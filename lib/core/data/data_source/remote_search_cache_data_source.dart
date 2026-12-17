@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/add_meal/data/data_sources/external_food_data_source.dart';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
@@ -261,6 +262,12 @@ class RemoteSearchCacheDataSource {
     if (!_readable()) return null;
     for (final meal in _cacheBox.values) {
       if (meal.code == barcode && (meal.detailed ?? false)) return meal;
+    }
+    final gtin = canonicalGtin(barcode);
+    if (gtin != null) {
+      for (final meal in _cacheBox.values) {
+        if ((meal.detailed ?? false) && externalMealGtin(meal.code) == gtin) return meal;
+      }
     }
     return null;
   }
