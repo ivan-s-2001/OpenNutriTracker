@@ -171,6 +171,27 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('invalid quantity disables add until a valid amount is restored', (tester) async {
+    await pumpDetail(tester);
+    final field = find.byType(TextFormField);
+    final action = find.descendant(
+      of: find.bySemanticsIdentifier('meal-detail-add'),
+      matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+    );
+    bool enabled() => tester.widget<FilledButton>(action).onPressed != null;
+    expect(enabled(), isTrue);
+    for (final invalid in ['', '0', '10001']) {
+      await tester.enterText(field, invalid);
+      await tester.pumpAndSettle();
+      expect(enabled(), isFalse, reason: 'quantity: $invalid');
+    }
+    await tester.enterText(field, '1.5');
+    await tester.pumpAndSettle();
+    expect(enabled(), isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('short dark viewport with large text remains scrollable', (tester) async {
     await pumpDetail(tester, size: const Size(320, 600), scale: 1.6, dark: true);
     final editor = find.byKey(const ValueKey('meal-detail-editor-scroll'));
