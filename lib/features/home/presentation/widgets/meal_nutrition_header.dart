@@ -59,16 +59,16 @@ class MealNutritionHeader extends StatelessWidget {
 
     final energy = Text.rich(
       TextSpan(
-        style: (compact ? theme.textTheme.headlineSmall : theme.textTheme.headlineMedium)?.copyWith(
+        style: theme.textTheme.headlineMedium?.copyWith(
           color: compact && exceeded ? theme.colorScheme.error : palette.textStrong,
           fontWeight: compact ? FontWeight.w700 : null,
         ),
         children: [
-          TextSpan(text: EnergyDisplay.formatValue(context, consumed)),
+          TextSpan(text: '${EnergyDisplay.formatValue(context, consumed)}${compact ? ' $unit' : ''}'),
           TextSpan(
             text: hasTarget
-                ? ' / ${EnergyDisplay.formatValue(context, target)} $unit'
-                : ' $unit',
+                ? ' / ${EnergyDisplay.formatValue(context, target)}${compact ? '' : ' $unit'}'
+                : compact ? '' : ' $unit',
             style: theme.textTheme.bodyMedium?.copyWith(color: palette.textMuted),
           ),
         ],
@@ -88,7 +88,8 @@ class MealNutritionHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (compact) ...[
-          Text(s.kcalLabel, style: theme.textTheme.labelLarge?.copyWith(color: palette.textMuted)),
+          Text(unit == s.kcalLabel ? s.trendsCaloriesLabel : s.mealEnergyLabel,
+            style: theme.textTheme.bodyMedium?.copyWith(color: palette.textStrong)),
           const SizedBox(height: Dimens.spacing4),
         ],
         energy,
