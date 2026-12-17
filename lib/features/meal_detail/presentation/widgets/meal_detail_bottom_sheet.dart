@@ -148,8 +148,8 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     final missingFieldsText = S.of(
       context,
     ).missingProductInfoFields(_missingRequiredProductInfo().join(', '));
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     return BottomSheet(
       elevation: 0,
       onClosing: () {},

@@ -28,7 +28,7 @@ class MealSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final theme = Theme.of(context);
-    final palette = theme.brightness == Brightness.dark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final accent = theme.colorScheme.primary;
     final kcal = intakes.fold<double>(0, (sum, i) => sum + i.totalKcal);
     final protein = intakes.fold<double>(0, (sum, i) => sum + i.totalProteinsGram);

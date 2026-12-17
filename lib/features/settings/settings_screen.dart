@@ -9,6 +9,7 @@ import 'package:opennutritracker/core/presentation/sources_screen.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_banner_version.dart';
 import 'package:opennutritracker/core/presentation/ai_assist_summary.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/presentation/widgets/disclaimer_dialog.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecase.dart';
@@ -212,8 +213,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         } else if (state is SettingsLoadingState) {
           return const Center(child: CircularProgressIndicator());
         } else if (state is SettingsLoadedState) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
-          final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+          final palette = AppPalette.of(context);
           final error = Theme.of(context).colorScheme.error;
           // Built once, then wrapped in one of two shapes — because the
           // embedded form is not a scrollable and should not pretend to be.
@@ -470,6 +471,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.brightness_medium_rounded,
                     title: S.of(context).settingsThemeLabel,
                     onTap: () => _showThemeDialog(context, state.appTheme),
+                  ),
+                  SettingsTile(
+                    identifier: 'settings-design-preview',
+                    palette: palette,
+                    icon: Icons.design_services_outlined,
+                    title: S.of(context).settingsDesignPreviewLabel,
+                    subtitle: AppDesignTokens.of(context).isOriginal
+                        ? S.of(context).settingsDesignOriginalLabel
+                        : S.of(context).settingsDesignCustomLabel,
+                    onTap: () => _showDesignPreview(context),
                   ),
                   SettingsTile(
                     identifier: 'settings-accent-colour',
@@ -1216,6 +1227,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  Future<void> _showDesignPreview(BuildContext context) async {
+    final provider = context.read<ThemeModeProvider>();
+    final selected = await showDialog<AppDesignVariant>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(S.of(ctx).settingsDesignPreviewLabel),
+        children: [
+          for (final variant in AppDesignVariant.values)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, variant),
+              child: Row(
+                children: [
+                  Icon(provider.designVariant == variant
+                      ? Icons.radio_button_checked : Icons.radio_button_off),
+                  const SizedBox(width: Dimens.spacing12),
+                  Expanded(child: Text(variant == AppDesignVariant.original
+                      ? S.of(ctx).settingsDesignOriginalLabel
+                      : S.of(ctx).settingsDesignCustomLabel)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (selected != null && context.mounted) provider.updateDesignVariant(selected);
   }
 
   void _showThemeDialog(BuildContext context, AppThemeEntity currentAppTheme) {

@@ -18,7 +18,7 @@ class ThemeModeProvider extends ChangeNotifier {
     required this.appTheme,
     this.useMaterialYou = true,
     this.accentColor,
-    this.designVariant = AppDesignVariant.original,
+    this.designVariant = AppDesignVariant.custom,
   });
 
   ThemeMode get themeMode => appTheme.toThemeMode();

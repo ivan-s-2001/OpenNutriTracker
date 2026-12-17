@@ -1570,5 +1570,8 @@
   "removeIngredientLabel": "Remove ingredient",
   "@removeIngredientLabel": {
     "description": "Tooltip and screen reader label of the delete button on a recipe ingredient row."
-  }
+  },
+  "settingsDesignPreviewLabel": "Design preview",
+  "settingsDesignOriginalLabel": "Original",
+  "settingsDesignCustomLabel": "Custom"
 }
