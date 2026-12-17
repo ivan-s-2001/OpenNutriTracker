@@ -1,3 +1,5 @@
+import 'package:opennutritracker/features/add_meal/data/data_sources/external_food_data_source.dart';
+import 'package:opennutritracker/features/scanner/data/product_not_found_exception.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
@@ -33,13 +35,15 @@ class SearchProductByBarcodeUseCase {
   final CustomMealDataSource _customMealDataSource;
   final RemoteSearchCacheDataSource _cachedOffMealDataSource;
   final ToggleFavouriteMealUsecase _favourites;
+  final ExternalFoodDataSource? externalFood;
 
   SearchProductByBarcodeUseCase(
     this._productsRepository,
     this._customMealDataSource,
     this._cachedOffMealDataSource,
-    this._favourites,
-  );
+    this._favourites, {
+    this.externalFood,
+  });
 
   static final _log = Logger('SearchProductByBarcodeUseCase');
 
@@ -57,8 +61,10 @@ class SearchProductByBarcodeUseCase {
       return MealEntity.fromMealDBO(cachedMatch);
     }
 
-    final remote = await _productsRepository.getOFFProductByBarcode(barcode);
-    await _cachedOffMealDataSource.cache(MealDBO.fromMealEntity(remote));
+    final remote = await _lookupRemote(barcode);
+    if (remote.backendSource != ExternalFoodSource.yazio.code) {
+      await _cachedOffMealDataSource.cache(MealDBO.fromMealEntity(remote));
+    }
     // Best effort: a favourite that keeps its old snapshot must not cost
     // the user the scan.
     try {
@@ -72,4 +78,33 @@ class SearchProductByBarcodeUseCase {
     }
     return remote;
   }
+  Future<MealEntity> _lookupRemote(String barcode) async {
+    final external = externalFood;
+    if (external == null || !await external.hasConfiguredSources()) {
+      return _productsRepository.getOFFProductByBarcode(barcode);
+    }
+    // Existing OFF behavior remains preferred. Extra sources have their
+    // own deadline and never turn a network error into "not found".
+    final offFuture = () async {
+      try {
+        return (meal: await _productsRepository.getOFFProductByBarcode(barcode)
+            .timeout(ExternalFoodDataSource.timeout), failed: false);
+      } on ProductNotFoundException {
+        return (meal: null as MealEntity?, failed: false);
+      } catch (_) {
+        return (meal: null as MealEntity?, failed: true);
+      }
+    }();
+    final externalFuture = external.search(barcode, barcode: true);
+    final off = await offFuture;
+    if (off.meal != null && ExternalFoodDataSource.usable(off.meal!)) {
+      return off.meal!;
+    }
+    final result = await externalFuture;
+    if (result.meals.isNotEmpty) return result.meals.first;
+    if (off.meal != null) return off.meal!;
+    if (off.failed || result.failed) throw const ExternalFoodRequestException();
+    throw ProductNotFoundException();
+  }
+
 }
