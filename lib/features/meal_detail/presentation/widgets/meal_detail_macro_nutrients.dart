@@ -8,12 +8,16 @@ class MealDetailMacroNutrients extends StatelessWidget {
   final String typeString;
   final double? value;
   final Color? color;
+  final double? target;
+  final bool compact;
 
   const MealDetailMacroNutrients({
     super.key,
     required this.typeString,
     required this.value,
     this.color,
+    this.target,
+    this.compact = false,
   });
 
   @override
@@ -25,7 +29,7 @@ class MealDetailMacroNutrients extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (color != null) ...[
+        if (color != null && !compact) ...[
           Container(
             width: 8,
             height: 8,
@@ -36,16 +40,20 @@ class MealDetailMacroNutrients extends StatelessWidget {
         Text(
           value == null
               ? missingNutrientPlaceholder
-              : '${value!.roundToPrecision(1)} g',
-          style: textTheme.titleLarge?.copyWith(
+              : target != null && target!.isFinite && target! > 0
+                  ? '${value!.round()} / ${target!.round()} g'
+                  : '${value!.roundToPrecision(1)} g',
+          textAlign: TextAlign.center,
+          style: (compact ? textTheme.titleSmall : textTheme.titleLarge)?.copyWith(
             color: value == null ? palette.textMuted : color ?? palette.textStrong,
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: Dimens.spacing4),
+        SizedBox(height: compact ? 2 : Dimens.spacing4),
         Text(
           typeString,
-          style: textTheme.bodyMedium?.copyWith(color: palette.textMuted),
+          textAlign: TextAlign.center,
+          style: (compact ? textTheme.bodySmall : textTheme.bodyMedium)?.copyWith(color: palette.textMuted),
         ),
       ],
     );
