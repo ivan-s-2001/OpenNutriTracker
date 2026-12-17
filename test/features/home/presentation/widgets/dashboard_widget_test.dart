@@ -10,7 +10,7 @@ import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/dashboard_widget.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/log_water_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../fixture/user_entity_fixtures.dart';
@@ -56,9 +56,11 @@ void main() {
     GetIt.instance.reset();
   });
 
-  DashboardWidget dashboardWidget({required double totalKcalLeft}) {
+  DashboardWidget dashboardWidget({required double totalKcalLeft, int? waterMl = 750}) {
     return DashboardWidget(
-      totalKcalSupplied: 2800,
+      totalKcalSupplied: 2500 - totalKcalLeft,
+      waterMl: waterMl,
+      waterGoalMl: waterMl == null ? null : 2000,
       totalKcalDaily: 2500,
       totalKcalLeft: totalKcalLeft,
       totalCarbsIntake: 100,
@@ -76,11 +78,11 @@ void main() {
       await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: -300)));
       await tester.pumpAndSettle();
 
-      final gauge = tester.widget<CircularPercentIndicator>(
-        find.byType(CircularPercentIndicator),
+      final gauge = tester.widget<LinearProgressIndicator>(
+        find.descendant(of: find.byKey(const ValueKey('food-energy')), matching: find.byType(LinearProgressIndicator)),
       );
-
-      expect(gauge.progressColor, ThemeData().colorScheme.error);
+      expect(gauge.color, ThemeData().colorScheme.error);
+      expect(gauge.value, 1.0);
     },
   );
 
@@ -96,10 +98,10 @@ void main() {
       await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900)));
       await tester.pumpAndSettle();
 
-      final gauge = tester.widget<CircularPercentIndicator>(
-        find.byType(CircularPercentIndicator),
+      final gauge = tester.widget<LinearProgressIndicator>(
+        find.descendant(of: find.byKey(const ValueKey('food-energy')), matching: find.byType(LinearProgressIndicator)),
       );
-      expect(gauge.progressColor, ThemeData().colorScheme.primary);
+      expect(gauge.value, closeTo(600 / 2500, 0.0001));
 
       final gaugeFinder = find.byWidgetPredicate(
         (widget) =>
@@ -126,4 +128,25 @@ void main() {
       semanticsHandle.dispose();
     },
   );
+  testWidgets('water is part of the compact summary and opens the existing editor', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900)));
+    await tester.pumpAndSettle();
+    expect(find.text('750 / 2000'), findsOneWidget);
+    expect(find.bySemanticsIdentifier('home-water-chip'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.bySemanticsIdentifier('home-water-chip'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogWaterDialog), findsOneWidget);
+  });
+
+  testWidgets('unknown historical water is not editable', (tester) async {
+    await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900, waterMl: null)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsIdentifier('home-water-chip'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogWaterDialog), findsNothing);
+  });
+
 }
