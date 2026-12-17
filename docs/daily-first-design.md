@@ -68,3 +68,29 @@ invalid fields use the error label and tinted fill. Preserve visible keyboard
 focus and meaningful chart marks, separators and selection indicators. Product
 search and food/recipe forms inherit input styling from buildAppTheme rather
 than inventing per-screen border styles.
+
+
+## Active visual direction: MyFitnessPal Today-inspired
+
+Reference: https://support.myfitnesspal.com/hc/en-us/articles/39985611667341-Your-Today-tab
+The custom preset is the app-wide reference direction, not a copy of proprietary
+assets or a claim to have the original internal design tokens.
+
+- Cool blue-gray canvas, white surface, ink foreground, muted secondary text.
+- Light default action blue #005FE0; fixed nutrition roles: carbs #007572,
+  fat #7825A5, protein #986009, water #006FBF. Dark theme has independent
+  contrast-adjusted values. Explicit user accent and Material You overrides
+  remain valid; neither changes nutrition/hydration roles.
+- Native Material sans-serif typography in custom mode. Existing Nunito in
+  the original preview is retained. No new font assets or network dependencies.
+- Card radius 14 dp, smaller surfaces 12 dp, controls 48 dp, pill-shaped
+  buttons, app bar 56 dp. Borderless resting surfaces and no decorative shadow.
+- Ordinary section/meal icons are unboxed; text communicates structure.
+  Focused fields retain an accessible 2 dp accent outline.
+- Daily nutrition: calorie amount and target, linear energy progress, water
+  circle on the right, and three full-width macro columns beneath. No second
+  water card, no extra nutrition navigation, no fitness placeholders.
+
+This is a visual-system change. Existing routes, storage, user preferences,
+logging and data calculations stay unchanged. Screen-by-screen visual review
+is still needed for feature widgets with local styles.
