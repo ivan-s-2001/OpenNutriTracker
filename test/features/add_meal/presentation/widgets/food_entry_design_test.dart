@@ -5,6 +5,12 @@ import 'package:opennutritracker/core/styles/app_design.dart';
 import 'package:opennutritracker/core/styles/app_theme.dart';
 import 'package:opennutritracker/features/add_meal/presentation/widgets/add_food_methods.dart';
 import 'package:opennutritracker/features/add_meal/presentation/widgets/meal_search_bar.dart';
+import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
+import 'package:opennutritracker/features/add_meal/presentation/log_tray.dart';
+import 'package:opennutritracker/features/add_meal/presentation/widgets/log_tray_widgets.dart';
+import 'package:provider/provider.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 Widget wrap(Widget child, {bool dark = false, double scale = 1}) {
@@ -108,4 +114,45 @@ void main() {
     expect(find.bySemanticsIdentifier('add-meal-method-describe'), findsOneWidget);
     expect(find.text('AI'), findsNothing);
   });
+  testWidgets('pending foods share one review surface and the total tracks removals', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final tray = LogTray();
+    final energy = EnergyUnitProvider();
+    const food = MealEntity(
+      code: 'review-test', name: 'Тестовый продукт с длинным названием',
+      url: null, mealQuantity: '100', mealUnit: 'g', servingQuantity: null,
+      servingUnit: null, servingSize: null, source: MealSourceEntity.custom,
+      nutriments: MealNutrimentsEntity(
+        energyKcal100: 200, carbohydrates100: 20, fat100: 8,
+        proteins100: 12, sugars100: null, saturatedFat100: null, fiber100: null,
+      ),
+    );
+    tray.addAll(const [
+      LogTrayItem(meal: food, amount: 50, unit: 'g', amountLabel: '50 г'),
+      LogTrayItem(meal: food, amount: 100, unit: 'g', amountLabel: '100 г'),
+    ]);
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+      value: energy,
+      child: wrap(ListenableBuilder(listenable: tray, builder: (_, _) => LogTrayList(tray: tray))),
+    ));
+    await tester.pumpAndSettle();
+    final card = find.byKey(const ValueKey('log-tray-card'));
+    final total = find.byKey(const ValueKey('log-tray-total'));
+    final s = S.of(tester.element(total));
+    expect(card, findsOneWidget);
+    expect(tester.widget<Text>(total).data, '300 ${s.kcalLabel}');
+    await tester.tap(find.bySemanticsIdentifier('add-meal-tray-remove').first);
+    await tester.pumpAndSettle();
+    expect(tray.length, 1);
+    expect(tester.widget<Text>(total).data, '200 ${s.kcalLabel}');
+    await tester.tap(find.bySemanticsIdentifier('add-meal-tray-clear'));
+    await tester.pumpAndSettle();
+    expect(tray.isEmpty, isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    tray.dispose();
+    energy.dispose();
+  });
+
 }
