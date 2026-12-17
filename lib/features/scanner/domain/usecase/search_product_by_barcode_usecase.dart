@@ -57,8 +57,13 @@ class SearchProductByBarcodeUseCase {
     }
 
     final cachedMatch = _cachedOffMealDataSource.getDetailedByBarcode(barcode);
+    final cachedExternal = externalFood == null || cachedMatch != null ? null :
+        _cachedOffMealDataSource.getExternalDetailedByBarcode(barcode);
     if (cachedMatch != null) {
       return MealEntity.fromMealDBO(cachedMatch);
+    }
+    if (cachedExternal != null) {
+      return MealEntity.fromMealDBO(cachedExternal);
     }
 
     final remote = await _lookupRemote(barcode);
