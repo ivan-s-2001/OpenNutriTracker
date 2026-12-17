@@ -1,10 +1,11 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/meal_value_unit_text.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
+import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
@@ -49,6 +50,9 @@ class MealItemCard extends StatelessWidget {
     final palette = AppPalette.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final isRecipe = mealEntity.source == MealSourceEntity.recipe;
+    final compact = !AppDesignTokens.of(context).isOriginal;
+    final brand = mealEntity.brands?.trim();
+    final energy = mealEntity.nutriments.energyKcal100;
     // Colored emoji is reserved for FDC base-food items where the head
     // noun reliably identifies the food ("Milk, fluid, nonfat..." → milk).
     // OFF products are branded, so a head-noun match would often be
@@ -57,40 +61,44 @@ class MealItemCard extends StatelessWidget {
         ? resolveFoodEmoji(mealEntity.name)
         : null;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimens.spacing8),
+      padding: EdgeInsets.symmetric(vertical: compact ? 2 : Dimens.spacing8),
       child: AppCard(
         onTap: () => _onItemPressed(context),
-        padding: const EdgeInsets.all(Dimens.spacing12),
+        padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 12, vertical: compact ? 8 : 12),
         child: Row(
           children: [
-            _buildThumbnail(context, palette, accent, isRecipe, emoji),
-            const SizedBox(width: Dimens.spacing16),
+            _buildThumbnail(context, palette, accent, isRecipe, emoji, compact ? 40 : Dimens.mealThumb),
+            SizedBox(width: compact ? Dimens.spacing8 : Dimens.spacing16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AutoSizeText.rich(
-                    TextSpan(
-                      text: mealEntity.name ?? "?",
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: palette.textStrong,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: ' ${mealEntity.brands ?? ""}',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: palette.textMuted,
-                              ),
-                        ),
-                      ],
+                  Text(
+                    mealEntity.name ?? '?',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: palette.textStrong,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: Dimens.spacing4),
-                  _buildSubtitle(context, palette, accent, isRecipe),
+                  if (brand != null && brand.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(brand, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.textMuted)),
+                  ],
+                  if (energy != null && energy.isFinite && energy >= 0) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      '${EnergyDisplay.formatWithUnit(context, energy)} · ${S.of(context).per100gmlLabel}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.textMuted),
+                    ),
+                  ],
+                  if (isRecipe || mealEntity.mealQuantity != null) ...[
+                    const SizedBox(height: 2),
+                    _buildSubtitle(context, palette, accent, isRecipe),
+                  ],
                 ],
               ),
             ),
@@ -106,9 +114,9 @@ class MealItemCard extends StatelessWidget {
               identifier: 'meal-item-add',
               child: IconButton(
                 style: IconButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  backgroundColor: accent,
-                  shape: const RoundedRectangleBorder(borderRadius: Dimens.borderRadiusM),
+                  foregroundColor: compact ? accent : Theme.of(context).colorScheme.onPrimary,
+                  backgroundColor: compact ? accent.withValues(alpha: 0.10) : accent,
+                  shape: const CircleBorder(),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 24),
                 onPressed: onQuickAdd ?? () => _onItemPressed(context),
@@ -126,23 +134,24 @@ class MealItemCard extends StatelessWidget {
     Color accent,
     bool isRecipe,
     String? emoji,
+    double size,
   ) {
-    final radius = BorderRadius.circular(Dimens.radiusM);
+    final radius = BorderRadius.circular(AppDesignTokens.of(context).radiusFor(Dimens.radiusS));
     if (mealEntity.thumbnailImageUrl != null) {
       return ClipRRect(
         borderRadius: radius,
         child: CachedNetworkImage(
           cacheManager: locator<CacheManager>(),
           fit: BoxFit.cover,
-          width: Dimens.mealThumb,
-          height: Dimens.mealThumb,
+          width: size,
+          height: size,
           imageUrl: mealEntity.thumbnailImageUrl ?? "",
         ),
       );
     }
     return Container(
-      width: Dimens.mealThumb,
-      height: Dimens.mealThumb,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: radius,
