@@ -98,13 +98,17 @@ class _HomeOverviewState extends State<HomeOverview> {
               caloriesProfile: state.userCaloriesProfile,
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Text(s.diaryLabel, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        ),
         if (hasNoEntries)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(s.homeFirstMealHint,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppPalette.of(context).textMuted)),
           ),
-        const SizedBox(height: Dimens.spacing12),
+        const SizedBox(height: Dimens.spacing4),
         for (final (type, intakes, target, share) in meals)
           if (IntakeVerticalList.isShown(sharePct: share, intakes: intakes))
             MealSummaryCard(
