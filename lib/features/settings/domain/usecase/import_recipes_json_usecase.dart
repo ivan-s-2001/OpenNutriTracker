@@ -1,6 +1,4 @@
-import 'package:flutter/foundation.dart';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:opennutritracker/core/domain/usecase/save_recipe_usecase.dart';
@@ -23,7 +21,6 @@ class ImportRecipesJsonResult {
 Future<PlatformFile?> _pickJsonFile() => FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
-      withData: kIsWeb,
     );
 
 /// Picks a `.json` file from disk, validates the content via
@@ -47,13 +44,11 @@ class ImportRecipesJsonUsecase {
   /// Returns null when the user cancelled the file picker.
   Future<ImportRecipesJsonResult?> importFromPickedFile() async {
     final picked = await _pickFile();
-    if (picked == null || (kIsWeb ? picked.bytes == null : picked.path == null)) {
+    if (picked == null) {
       return null;
     }
 
-    final content = kIsWeb
-        ? utf8.decode(picked.bytes!)
-        : await File(picked.path!).readAsString(encoding: utf8);
+    final content = utf8.decode(await picked.readAsBytes());
 
     final parseResult = JsonRecipeImporter.parse(content);
 

@@ -1,6 +1,4 @@
-import 'package:flutter/foundation.dart';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
@@ -69,14 +67,11 @@ class ImportMealsJsonUsecase {
     final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
-      withData: kIsWeb,
     );
-    if (picked == null || (kIsWeb ? picked.bytes == null : picked.path == null)) {
+    if (picked == null) {
       return null;
     }
-    final content = kIsWeb
-        ? utf8.decode(picked.bytes!)
-        : await File(picked.path!).readAsString(encoding: utf8);
+    final content = utf8.decode(await picked.readAsBytes());
     return _importFromJsonString(content, startedOn);
   }
 
