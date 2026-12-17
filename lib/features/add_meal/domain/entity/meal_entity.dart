@@ -462,10 +462,11 @@ class MealEntity extends Equatable {
     );
   }
 
-  factory MealEntity.fromSpFood(SpFoodDTO foodItem) {
+  factory MealEntity.fromSpFood(SpFoodDTO foodItem, {String? scannedGtin}) {
     final defaultUnit = _spDefaultUnit(foodItem);
     return MealEntity(
-      code: foodItem.foodId?.toString(),
+      code: scannedGtin == null ? foodItem.foodId?.toString()
+          : ['ext', 'supabase', scannedGtin, foodItem.foodId.toString()].join(':'),
       name: foodItem.displayName,
       brands: foodItem.brands,
       // Only USDA FDC foods have a public detail page to link to; foods
@@ -488,6 +489,7 @@ class MealEntity extends Equatable {
       source: MealSourceEntity.fdc,
       backendSource: foodItem.source,
       machineTranslatedName: foodItem.displayNameIsMachineTranslated,
+      detailed: scannedGtin != null,
     );
   }
 
