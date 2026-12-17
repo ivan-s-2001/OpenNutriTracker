@@ -21,6 +21,7 @@ import 'package:opennutritracker/generated/l10n.dart';
 class UserImagePickerTile extends StatelessWidget {
   final UserImageKind kind;
   final String? imagePath;
+  final bool compact;
   final Future<void> Function() onPickFromGallery;
   final Future<void> Function() onTakePhoto;
   final Future<void> Function() onRemove;
@@ -29,6 +30,7 @@ class UserImagePickerTile extends StatelessWidget {
     super.key,
     required this.kind,
     required this.imagePath,
+    this.compact = false,
     required this.onPickFromGallery,
     required this.onTakePhoto,
     required this.onRemove,
@@ -78,6 +80,37 @@ class UserImagePickerTile extends StatelessWidget {
     final theme = Theme.of(context);
     final hasImage = imagePath != null;
     final strings = _stringsFor(context);
+    if (compact) {
+      return Semantics(
+        identifier: _semanticsIdentifier,
+        button: true,
+        child: InkWell(
+          borderRadius: Dimens.borderRadiusM,
+          onTap: () => _showActionSheet(context, strings, hasImage: hasImage),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: Dimens.borderRadiusM,
+                child: SizedBox.square(
+                  dimension: 56,
+                  child: hasImage ? FutureBuilder<String>(
+                    future: UserImageStorage.absolutePath(imagePath!),
+                    builder: (context, snapshot) => snapshot.hasData
+                        ? Image.file(File(snapshot.data!), fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => _compactPlaceholder(theme))
+                        : _compactPlaceholder(theme),
+                  ) : _compactPlaceholder(theme),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(hasImage ? strings.replace : strings.add,
+                style: theme.textTheme.bodyMedium)),
+              Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      );
+    }
     return Semantics(
       identifier: _semanticsIdentifier,
       child: InkWell(
@@ -150,6 +183,11 @@ class UserImagePickerTile extends StatelessWidget {
       ),
     );
   }
+
+  Widget _compactPlaceholder(ThemeData theme) => ColoredBox(
+    color: theme.colorScheme.surfaceContainerHighest,
+    child: Icon(Icons.camera_alt_outlined, color: theme.colorScheme.primary),
+  );
 
   Future<void> _showActionSheet(
     BuildContext context,
