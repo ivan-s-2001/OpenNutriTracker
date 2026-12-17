@@ -34,8 +34,8 @@ class MealNutritionHeader extends StatelessWidget {
     final palette = AppPalette.of(context);
     final theme = Theme.of(context);
     final consumed = consumedKcal.isFinite ? consumedKcal : 0.0;
-    final target = targetKcal;
-    final hasTarget = target != null && target.isFinite && target > 0;
+    final target = targetKcal ?? 0.0;
+    final hasTarget = target.isFinite && target > 0;
     final exceeded = hasTarget && consumed > target;
     final energyColor = exceeded ? theme.colorScheme.error : palette.accent;
     final unit = EnergyDisplay.unitLabel(context);
