@@ -39,8 +39,8 @@ class AddFoodMethodTiles extends StatelessWidget {
     final palette = AppPalette.of(context);
     final scheme = Theme.of(context).colorScheme;
     final s = S.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return IntrinsicHeight(child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: Semantics(
@@ -95,7 +95,7 @@ class AddFoodMethodTiles extends StatelessWidget {
           ),
         ),
       ],
-    );
+    ));
   }
 }
 
@@ -130,6 +130,7 @@ class _MethodTile extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         child: Stack(
+          alignment: Alignment.center,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -142,7 +143,16 @@ class _MethodTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(icon, size: 22, color: foreground),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 22, color: foreground),
+                      if (ai) ...[
+                        const SizedBox(width: 4),
+                        Text('AI', style: textTheme.labelSmall?.copyWith(color: foreground)),
+                      ],
+                    ],
+                  ),
                   const SizedBox(height: Dimens.spacing4),
                   // Wraps rather than ellipsizes: the labels are a word or
                   // two, and a clipped "Snap m…" names nothing.
@@ -157,46 +167,8 @@ class _MethodTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (ai)
-              PositionedDirectional(
-                top: 4,
-                end: 4,
-                child: _AiBadge(tileColor: background, textColor: foreground),
-              ),
+
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Marks the two methods a model reads. The word is not translated: it is the
-/// same two letters in every shipped language, and the experimental notice
-/// lives on the screens behind these tiles.
-class _AiBadge extends StatelessWidget {
-  final Color tileColor;
-  final Color textColor;
-
-  const _AiBadge({required this.tileColor, required this.textColor});
-
-  @override
-  Widget build(BuildContext context) {
-    // Inverted against whatever the tile is, so it reads on the accent tile
-    // and the muted one alike.
-    return ExcludeSemantics(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: BoxDecoration(
-          color: textColor,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          'AI',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: tileColor,
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-          ),
         ),
       ),
     );
