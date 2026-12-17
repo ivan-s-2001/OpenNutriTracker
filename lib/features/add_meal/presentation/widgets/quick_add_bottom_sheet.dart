@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/presentation/widgets/form_section.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/utils/custom_text_input_formatter.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
@@ -70,6 +71,9 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
     super.initState();
     _titleController.addListener(_onRequiredFieldChanged);
     _energyController.addListener(_onRequiredFieldChanged);
+    for (final controller in [_proteinController, _fatController, _carbsController]) {
+      controller.addListener(_onRequiredFieldChanged);
+    }
     // The button reads "Add" or "Add to list" from the list's state, which
     // a food arriving from a + changes while the sheet is open.
     widget.logTray?.addListener(_onTrayChanged);
@@ -103,7 +107,9 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
   bool get _canSubmit {
     final energy = _parsed(_energyController);
     final hasTitle = _titleController.text.trim().isNotEmpty;
-    return !_saving && hasTitle && energy != null && energy > 0;
+    final validMacros = [_proteinController, _fatController, _carbsController]
+        .every((field) => field.text.trim().isEmpty || _parsed(field) != null);
+    return !_saving && hasTitle && energy != null && energy > 0 && validMacros;
   }
 
   /// Whether the main button adds to the list rather than logging.
@@ -298,26 +304,16 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
               isRequired: true,
               numeric: true,
             ),
-            _field(
-              controller: _proteinController,
-              identifier: 'quick-add-protein',
-              label: s.quickAddProteinHint,
-              isRequired: false,
-              numeric: true,
-            ),
-            _field(
-              controller: _fatController,
-              identifier: 'quick-add-fat',
-              label: s.quickAddFatHint,
-              isRequired: false,
-              numeric: true,
-            ),
-            _field(
-              controller: _carbsController,
-              identifier: 'quick-add-carbs',
-              label: s.quickAddCarbsHint,
-              isRequired: false,
-              numeric: true,
+            ResponsiveFormFields(
+              minFieldWidth: 100,
+              children: [
+                _field(controller: _proteinController, identifier: 'quick-add-protein',
+                  label: s.quickAddProteinHint, isRequired: false, numeric: true),
+                _field(controller: _fatController, identifier: 'quick-add-fat',
+                  label: s.quickAddFatHint, isRequired: false, numeric: true),
+                _field(controller: _carbsController, identifier: 'quick-add-carbs',
+                  label: s.quickAddCarbsHint, isRequired: false, numeric: true),
+              ],
             ),
             const SizedBox(height: 16),
             Semantics(
@@ -367,6 +363,7 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
         identifier: identifier,
         child: TextField(
           controller: controller,
+          enabled: !_saving,
           autofocus: autofocus,
           keyboardType: numeric
               ? const TextInputType.numberWithOptions(decimal: true)
