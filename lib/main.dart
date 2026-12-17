@@ -11,6 +11,8 @@ import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/l10n/app_locales.dart';
 import 'package:opennutritracker/core/presentation/main_screen.dart';
+import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
+import 'package:opennutritracker/features/home/presentation/screens/home_activity_screen.dart';
 import 'package:opennutritracker/app/navigation/module_registry.dart';
 import 'package:opennutritracker/core/presentation/section_screen.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
@@ -433,6 +435,8 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
         NavigationOptions.accentColourRoute: (context) =>
             const AccentColourScreen(),
         NavigationOptions.healthSyncRoute: (context) => const HealthSyncScreen(),
+        NavigationOptions.homeActivityRoute: (context) =>
+            HomeActivityScreen(bloc: locator<HomeBloc>()),
         NavigationOptions.addActivityRoute: (context) =>
             const AddActivityScreen(),
         NavigationOptions.activityDetailRoute: (context) =>

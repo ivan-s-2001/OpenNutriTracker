@@ -10,6 +10,7 @@ class OverviewLinkCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final VoidCallback onTap;
+  final Widget? action;
 
   const OverviewLinkCard({
     super.key,
@@ -18,6 +19,7 @@ class OverviewLinkCard extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.onTap,
+    this.action,
   });
 
   @override
@@ -49,6 +51,7 @@ class OverviewLinkCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (action != null) action!,
               const SizedBox(width: Dimens.spacing8),
               Icon(Icons.chevron_right_rounded, color: palette.textMuted),
             ],

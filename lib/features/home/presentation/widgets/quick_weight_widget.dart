@@ -3,8 +3,7 @@ import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart
 import 'package:opennutritracker/core/domain/entity/weight_log_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/add_weight_log_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
-import 'package:opennutritracker/core/styles/app_palette.dart';
-import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/overview_link_card.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_display_format.dart';
@@ -19,11 +18,13 @@ import 'package:opennutritracker/generated/l10n.dart';
 class QuickWeightWidget extends StatelessWidget {
   final double weightKg;
   final BodyWeightUnit bodyWeightUnit;
+  final VoidCallback onOpenHistory;
 
   const QuickWeightWidget({
     super.key,
     required this.weightKg,
     required this.bodyWeightUnit,
+    required this.onOpenHistory,
   });
 
   @override
@@ -36,48 +37,18 @@ class QuickWeightWidget extends StatelessWidget {
       stLabel: S.of(context).stLabel,
     );
 
-    final palette = AppPalette.of(context);
-    final textTheme = Theme.of(context).textTheme;
-
-    return Semantics(
-      identifier: 'home-weight-chip',
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: Dimens.borderRadiusM,
-        child: InkWell(
-          borderRadius: Dimens.borderRadiusM,
-          onTap: () => _showWeightDialog(context),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimens.spacing12,
-              vertical: Dimens.spacing8,
-            ),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: Dimens.borderRadiusM,
-              border: Border.all(color: palette.border, width: Dimens.hairline),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.monitor_weight_rounded,
-                  size: 18,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(width: Dimens.spacing8),
-                Text(
-                  displayStr,
-                  style: textTheme.labelLarge?.copyWith(
-                    color: palette.textStrong,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: Dimens.spacing4),
-                Icon(Icons.edit_rounded, size: 15, color: palette.textMuted),
-              ],
-            ),
-          ),
+    return OverviewLinkCard(
+      identifier: 'home-weight-summary',
+      icon: Icons.monitor_weight_rounded,
+      title: S.of(context).weightLabel,
+      subtitle: displayStr,
+      onTap: onOpenHistory,
+      action: Semantics(
+        identifier: 'home-weight-chip',
+        child: IconButton(
+          tooltip: S.of(context).selectWeightDialogLabel,
+          icon: const Icon(Icons.edit_rounded),
+          onPressed: () => _showWeightDialog(context),
         ),
       ),
     );

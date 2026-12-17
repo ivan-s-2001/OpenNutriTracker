@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/presentation/widgets/app_header.dart';
 import 'package:opennutritracker/core/presentation/widgets/content_width.dart';
 
 /// A secondary destination with normal back navigation. The content is the
@@ -10,7 +11,7 @@ class SectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: appHeader(context, title: title),
     body: ContentWidth(child: child),
   );
 }

@@ -14,7 +14,6 @@ class DashboardWidget extends StatefulWidget {
   final double totalKcalDaily;
   final double totalKcalLeft;
   final double totalKcalSupplied;
-  final double totalKcalBurned;
   final double totalCarbsIntake;
   final double totalFatsIntake;
   final double totalProteinsIntake;
@@ -26,7 +25,6 @@ class DashboardWidget extends StatefulWidget {
   const DashboardWidget({
     super.key,
     required this.totalKcalSupplied,
-    required this.totalKcalBurned,
     required this.totalKcalDaily,
     required this.totalKcalLeft,
     required this.totalCarbsIntake,
@@ -81,9 +79,9 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     final displaySupplied = usesKilojoules
         ? UnitCalc.kcalToKj(widget.totalKcalSupplied)
         : widget.totalKcalSupplied;
-    final displayBurned = usesKilojoules
-        ? UnitCalc.kcalToKj(widget.totalKcalBurned)
-        : widget.totalKcalBurned;
+    final displayGoal = usesKilojoules
+        ? UnitCalc.kcalToKj(widget.totalKcalDaily)
+        : widget.totalKcalDaily;
 
     final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
@@ -101,10 +99,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               children: [
                 Row(
                   children: [
-                    // Two equal halves; each stat pins itself to its card
-                    // edge via its own cross-axis alignment. A Spacer next
-                    // to loose-fit Flexible children would leave the spare
-                    // width at the row end and pull "burned" off the edge.
+                    // Food displays intake versus the actual dietary goal.
+                    // Activity expenditure is shown on the app dashboard.
                     Expanded(
                       child: _MiniStat(
                         icon: Icons.arrow_downward_rounded,
@@ -115,10 +111,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                     ),
                     Expanded(
                       child: _MiniStat(
-                        icon: Icons.local_fire_department_rounded,
-                        value: '${displayBurned.round()}',
-                        label: S.of(context).burnedLabel,
-                        color: palette.carbsColor,
+                        icon: Icons.flag_outlined,
+                        value: widget.totalKcalDaily > 0 ? '${displayGoal.round()}' : '—',
+                        label: S.of(context).goalLabel,
+                        color: palette.accent,
                         trailing: true,
                       ),
                     ),

@@ -1,9 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:logging/logging.dart';
-import 'package:opennutritracker/core/domain/usecase/import_workouts_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/disclaimer_dialog.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
@@ -24,8 +20,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
-  final log = Logger('HomePage');
+class _HomePageState extends State<HomePage> {
   late final HomeBloc _homeBloc;
   late final CalendarDayBloc _calendarBloc;
   late final DiaryBloc _diaryBloc;
@@ -34,13 +29,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _homeBloc = locator<HomeBloc>();
     _calendarBloc = locator<CalendarDayBloc>();
     _diaryBloc = locator<DiaryBloc>();
     _loadSelectedDay();
     _homeBloc.add(const LoadItemsEvent());
-    unawaited(_importHealthWorkouts());
   }
 
   void _loadSelectedDay() {
@@ -52,23 +45,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void didUpdateWidget(covariant HomePage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selectedDate != widget.selectedDate) _loadSelectedDay();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-    if (state == AppLifecycleState.resumed) {
-      log.info('App resumed');
-      _homeBloc.add(const LoadItemsEvent());
-      _loadSelectedDay();
-      unawaited(_importHealthWorkouts());
-    }
   }
 
   @override
@@ -220,11 +196,4 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _importHealthWorkouts() async {
-    final imported = await locator<ImportWorkoutsUsecase>().importIfDue();
-    if (imported == 0 || !mounted) return;
-    _homeBloc.add(const LoadItemsEvent());
-    locator<DiaryBloc>().add(const LoadDiaryYearEvent());
-    locator<CalendarDayBloc>().add(RefreshCalendarDayEvent());
-  }
 }

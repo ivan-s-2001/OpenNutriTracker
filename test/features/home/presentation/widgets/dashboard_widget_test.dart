@@ -59,7 +59,6 @@ void main() {
   DashboardWidget dashboardWidget({required double totalKcalLeft}) {
     return DashboardWidget(
       totalKcalSupplied: 2800,
-      totalKcalBurned: 200,
       totalKcalDaily: 2500,
       totalKcalLeft: totalKcalLeft,
       totalCarbsIntake: 100,
