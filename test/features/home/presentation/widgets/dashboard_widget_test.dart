@@ -24,10 +24,15 @@ class _FakeBreakdownUsecase extends Fake implements GetKcalGoalBreakdownUsecase 
   Future<KcalGoalBreakdownEntity> getBreakdown() async => breakdown;
 }
 
-Widget _wrap(Widget child) {
+Widget _wrap(Widget child, {Locale locale = const Locale('en'), double scale = 1}) {
   return ChangeNotifierProvider(
     create: (_) => EnergyUnitProvider(usesKilojoules: false),
     child: MaterialApp(
+      locale: locale,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+        child: child!,
+      ),
       localizationsDelegates: const [
         S.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -134,13 +139,13 @@ void main() {
     await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900)));
     await tester.pumpAndSettle();
     expect(find.text('750'), findsOneWidget);
-    expect(find.text('/ 2000 ml'), findsOneWidget);
+    expect(find.text('/2000'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     final ring = tester.widget<CircularProgressIndicator>(find.byKey(const ValueKey('water-progress')));
     expect(ring.value, closeTo(750 / 2000, 0.0001));
     expect(tester.getCenter(find.byKey(const ValueKey('water-progress'))).dx,
         greaterThan(tester.getCenter(find.byKey(const ValueKey('meal-header-energy'))).dx));
-    expect(find.text('60 / 93 g'), findsOneWidget);
+    expect(find.text('60/93 g', findRichText: true), findsWidgets);
     expect(find.bySemanticsIdentifier('home-water-chip'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.bySemanticsIdentifier('home-water-chip'));
@@ -155,6 +160,37 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('home-water-chip'));
     await tester.pumpAndSettle();
     expect(find.byType(LogWaterDialog), findsNothing);
+  });
+
+  for (final width in [320.0, 360.0, 390.0]) {
+    testWidgets('Russian daily header stays compact at ${width.toInt()} dp', (tester) async {
+      await tester.binding.setSurfaceSize(Size(width, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_wrap(
+        dashboardWidget(totalKcalLeft: 1900),
+        locale: const Locale('ru'),
+      ));
+      await tester.pumpAndSettle();
+      final energy = tester.getRect(find.byKey(const ValueKey('meal-header-energy')));
+      final ring = tester.getRect(find.byKey(const ValueKey('water-progress')));
+      final protein = tester.getRect(find.text('60/93 г', findRichText: true).first);
+      expect(energy.right, lessThan(ring.left));
+      expect(protein.right, lessThan(ring.left));
+      expect(tester.getSize(find.byType(DashboardWidget)).height, lessThan(150));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('large text can reflow without overflow', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_wrap(
+      dashboardWidget(totalKcalLeft: 1900),
+      locale: const Locale('ru'),
+      scale: 2,
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
 }
