@@ -70,27 +70,30 @@ search and food/recipe forms inherit input styling from buildAppTheme rather
 than inventing per-screen border styles.
 
 
-## Active visual direction: MyFitnessPal Today-inspired
+## Active visual reference: MyFitnessPal Today (2026)
 
-Reference: https://support.myfitnesspal.com/hc/en-us/articles/39985611667341-Your-Today-tab
-The custom preset is the app-wide reference direction, not a copy of proprietary
-assets or a claim to have the original internal design tokens.
+Use the actual screenshots, not a generic card-based interpretation.
 
-- Cool blue-gray canvas, white surface, ink foreground, muted secondary text.
-- Light default action blue #005FE0; fixed nutrition roles: carbs #007572,
-  fat #7825A5, protein #986009, water #006FBF. Dark theme has independent
-  contrast-adjusted values. Explicit user accent and Material You overrides
-  remain valid; neither changes nutrition/hydration roles.
-- Native Material sans-serif typography in custom mode. Existing Nunito in
-  the original preview is retained. No new font assets or network dependencies.
-- Card radius 14 dp, smaller surfaces 12 dp, controls 48 dp, pill-shaped
-  buttons, app bar 56 dp. Borderless resting surfaces and no decorative shadow.
-- Ordinary section/meal icons are unboxed; text communicates structure.
-  Focused fields retain an accessible 2 dp accent outline.
-- Daily nutrition: calorie amount and target, linear energy progress, water
-  circle on the right, and three full-width macro columns beneath. No second
-  water card, no extra nutrition navigation, no fitness placeholders.
+- Today: https://support.myfitnesspal.com/hc/en-us/articles/39985611667341-Your-Today-tab
+- Food search: https://support.myfitnesspal.com/hc/article_attachments/38621827493389
+- Food detail: https://support.myfitnesspal.com/hc/article_attachments/38621827495949
 
-This is a visual-system change. Existing routes, storage, user preferences,
-logging and data calculations stay unchanged. Screen-by-screen visual review
-is still needed for feature widgets with local styles.
+The color values are approximations of the public images, not original
+MyFitnessPal design tokens. Today alone uses the light blue-to-neutral
+gradient; working screens use a neutral gray canvas. White overview cards
+use 16 dp rounding; compact result rows use 8 dp. Search is a white pill
+with a blue magnifier, and source filters are text tabs with a short active
+indicator, not filled chips. Meal headers have unboxed blue meal icons.
+Empty collapsed meals are one-line rows with the Add action.
+Food results prioritize name, energy basis and brand over illustrations.
+
+Explicit project differences: one daily nutrition card with water on the
+right; expand meal rows inline; retain the shared app header and module
+routing; no decorative outlines (a meaningful focus outline is allowed).
+Do not introduce a subscription flow, remove source filters, or copy
+features unrelated to the user's diary.
+
+The detail and product editor require a separate screen-by-screen visual
+comparison; passing layout and interaction tests is not visual approval.
+Keep the existing data validation and normalization fixes. Do not spread
+new local styling to recipes/settings until the reference screen matches.
