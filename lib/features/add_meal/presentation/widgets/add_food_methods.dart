@@ -50,8 +50,7 @@ class AddFoodMethodTiles extends StatelessWidget {
               icon: CustomIcons.barcode_scan,
               label: s.customMealBarcodeLabel,
               background: palette.surface,
-              foreground: palette.textStrong,
-              border: palette.border,
+              foreground: palette.accent,
               onPressed: onBarcodePressed,
             ),
           ),
@@ -65,8 +64,8 @@ class AddFoodMethodTiles extends StatelessWidget {
               child: _MethodTile(
                 icon: Icons.photo_camera_rounded,
                 label: s.addMealSnapMealLabel,
-                background: scheme.primary,
-                foreground: scheme.onPrimary,
+                background: palette.surface,
+                foreground: palette.accent,
                 ai: true,
                 onPressed: onSnapMealPressed,
               ),
@@ -88,11 +87,8 @@ class AddFoodMethodTiles extends StatelessWidget {
                       scheme.primary.withValues(alpha: 0.16),
                       palette.surfaceMuted,
                     )
-                  : palette.surfaceMuted,
-              foreground: palette.textStrong,
-              border: describeOpen
-                  ? scheme.primary
-                  : scheme.primary.withValues(alpha: 0.35),
+                  : palette.surface,
+              foreground: palette.accent,
               ai: showAi,
               onPressed: onDescribePressed,
             ),
@@ -108,7 +104,6 @@ class _MethodTile extends StatelessWidget {
   final String label;
   final Color background;
   final Color foreground;
-  final Color? border;
   final bool ai;
   final VoidCallback onPressed;
 
@@ -118,7 +113,6 @@ class _MethodTile extends StatelessWidget {
     required this.background,
     required this.foreground,
     required this.onPressed,
-    this.border,
     this.ai = false,
   });
 
@@ -127,9 +121,7 @@ class _MethodTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final shape = RoundedRectangleBorder(
       borderRadius: Dimens.borderRadiusM,
-      side: border == null
-          ? BorderSide.none
-          : BorderSide(color: border!, width: Dimens.hairline),
+      side: BorderSide.none,
     );
     return Material(
       color: background,
@@ -142,7 +134,7 @@ class _MethodTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 Dimens.spacing4,
-                Dimens.spacing16,
+                Dimens.spacing12,
                 Dimens.spacing4,
                 Dimens.spacing12,
               ),
@@ -150,16 +142,16 @@ class _MethodTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(icon, size: 26, color: foreground),
-                  const SizedBox(height: Dimens.spacing8),
+                  Icon(icon, size: 22, color: foreground),
+                  const SizedBox(height: Dimens.spacing4),
                   // Wraps rather than ellipsizes: the labels are a word or
                   // two, and a clipped "Snap m…" names nothing.
                   Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: textTheme.labelLarge?.copyWith(
-                      color: foreground,
-                      fontWeight: FontWeight.w800,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppPalette.of(context).textStrong,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
@@ -167,8 +159,8 @@ class _MethodTile extends StatelessWidget {
             ),
             if (ai)
               PositionedDirectional(
-                top: 7,
-                end: 8,
+                top: 4,
+                end: 4,
                 child: _AiBadge(tileColor: background, textColor: foreground),
               ),
           ],
