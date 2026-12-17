@@ -264,7 +264,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       child: SafeArea(
         child: Scaffold(
           backgroundColor:
-              (Theme.of(context).brightness == Brightness.dark ? AppPalette.dark : AppPalette.light).canvas,
+              (Theme.of(context).brightness == Brightness.AppPalette.of(context)).canvas,
           body: BlocBuilder<MealDetailBloc, MealDetailState>(
             bloc: _mealDetailBloc,
             builder: (context, state) {
@@ -319,8 +319,8 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     double dayKcalGoal,
     bool isHydrating,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     return CustomScrollView(
       controller: _scrollController,
       slivers: [

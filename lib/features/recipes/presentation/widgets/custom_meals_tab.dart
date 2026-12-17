@@ -53,7 +53,7 @@ class CustomMealsTab extends StatelessWidget {
         if (state is CustomMealsLoadedState) {
           if (state.meals.isEmpty) {
             final isDark = Theme.of(context).brightness == Brightness.dark;
-            final palette = isDark ? AppPalette.dark : AppPalette.light;
+            final palette = AppPalette.of(context);
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(Dimens.spacing32),
@@ -66,7 +66,7 @@ class CustomMealsTab extends StatelessWidget {
             );
           }
           final isDark = Theme.of(context).brightness == Brightness.dark;
-          final palette = isDark ? AppPalette.dark : AppPalette.light;
+          final palette = AppPalette.of(context);
           final textTheme = Theme.of(context).textTheme;
           return ListView.builder(
             padding: const EdgeInsets.symmetric(vertical: Dimens.spacing8),

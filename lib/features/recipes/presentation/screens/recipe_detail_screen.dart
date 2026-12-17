@@ -73,7 +73,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
   Widget _buildLoaded(BuildContext context, RecipeEntity recipe) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
@@ -258,7 +258,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   Future<IntakeTypeEntity?> _pickIntakeType(BuildContext context) {
     final s = S.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     return showModalBottomSheet<IntakeTypeEntity>(
       context: context,
       builder: (ctx) {

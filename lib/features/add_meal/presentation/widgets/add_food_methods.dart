@@ -36,9 +36,7 @@ class AddFoodMethodTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = Theme.of(context).brightness == Brightness.dark
-        ? AppPalette.dark
-        : AppPalette.light;
+    final palette = AppPalette.of(context);
     final scheme = Theme.of(context).colorScheme;
     final s = S.of(context);
     return Row(
@@ -246,9 +244,7 @@ class _DescribeMealPanelState extends State<DescribeMealPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = Theme.of(context).brightness == Brightness.dark
-        ? AppPalette.dark
-        : AppPalette.light;
+    final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(6),

@@ -76,7 +76,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     return SafeArea(
       child: Scaffold(
         backgroundColor: palette.canvas,
@@ -111,7 +111,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
 
   Widget getLoadedContent(double totalKcalBurned, UserEntity userEntity) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final text = Theme.of(context).textTheme;
     return CustomScrollView(

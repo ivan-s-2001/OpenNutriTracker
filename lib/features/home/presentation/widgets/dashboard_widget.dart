@@ -80,8 +80,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         ? UnitCalc.kcalToKj(widget.totalKcalBurned)
         : widget.totalKcalBurned;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
     final progressColor = widget.totalKcalLeft < 0
         ? Theme.of(context).colorScheme.error

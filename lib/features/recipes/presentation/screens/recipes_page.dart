@@ -214,7 +214,7 @@ class _RecipesPageState extends State<RecipesPage>
             return matchesQuery && matchesTag;
           }).toList();
           final isDark = Theme.of(context).brightness == Brightness.dark;
-          final palette = isDark ? AppPalette.dark : AppPalette.light;
+          final palette = AppPalette.of(context);
           return Column(
             children: [
               Padding(
@@ -416,7 +416,7 @@ class _RecipesPageState extends State<RecipesPage>
 
   Widget _buildEmptyState(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     return Center(
       child: Padding(

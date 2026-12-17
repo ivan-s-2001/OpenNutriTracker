@@ -123,9 +123,7 @@ class _SupportScreenState extends State<SupportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = S.of(context);
-    final palette = Theme.of(context).brightness == Brightness.dark
-        ? AppPalette.dark
-        : AppPalette.light;
+    final palette = AppPalette.of(context);
 
     SettingsTile way({
       Key? key,
