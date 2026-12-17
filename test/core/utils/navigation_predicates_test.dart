@@ -77,7 +77,7 @@ void main() {
   });
 
   group('logOriginOrFirst', () {
-    for (final origin in ['main', 'homeMeal', 'homeActivity', 'diary']) {
+    for (final origin in ['main', 'homeMeal', 'homeActivity']) {
       testWidgets('returns to $origin after logging', (tester) async {
         final stack = origin == 'main'
             ? ['main', 'addMeal', 'mealDetail']

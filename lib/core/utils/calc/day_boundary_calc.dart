@@ -183,7 +183,7 @@ class DayBoundaryCalc {
   ///
   ///  * adding from the diary stamps the calendar cell itself —
   ///    table_calendar hands out `DateTime.utc(y, m, d)`, which
-  ///    DayInfoWidget passes through AddMealScreenArguments into
+  ///    the meal detail screen passes through AddMealScreenArguments into
   ///    MealDetailBloc.addIntake as the intake's `dateTime`;
   ///  * JsonMealImporter dates an entry `DateTime(y, m, d)` — *local*
   ///    midnight — from the optional `date` field (or today's date when

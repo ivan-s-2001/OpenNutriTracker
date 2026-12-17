@@ -140,7 +140,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ),
           Expanded(
             child: Semantics(
-              identifier: 'nav-diary',
+              identifier: 'home-date-picker',
               child: TextButton(
                 onPressed: () => _pickDay(selected, today),
                 child: Row(

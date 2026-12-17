@@ -28,7 +28,6 @@ bool logOriginOrFirst(Route<dynamic> route) =>
     route.isFirst ||
     const {
       NavigationOptions.mainRoute,
-      NavigationOptions.diaryRoute,
       NavigationOptions.homeMealRoute,
       NavigationOptions.homeActivityRoute,
     }.contains(route.settings.name);

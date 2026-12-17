@@ -412,8 +412,6 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
         NavigationOptions.splashRoute: (context) =>
             SplashScreen(userInitialized: widget.userInitialized),
         NavigationOptions.mainRoute: (context) => const MainScreen(),
-        // Old browser links open the same daily screen, not a second diary.
-        NavigationOptions.diaryRoute: (context) => const MainScreen(),
         NavigationOptions.trendsRoute: (context) => SectionScreen(
           title: S.of(context).trendsLabel,
           child: const TrendsPage(),

@@ -30,7 +30,7 @@ gaps — checked in code, not assumed):
   `lib/features/meal_detail/presentation/bloc/meal_detail_bloc.dart:71`
   (#34, merged in #391)
 - Copy an entry to another day, defaulting to the matching meal type —
-  `lib/features/diary/presentation/widgets/day_info_widget.dart:273`
+  `lib/features/home/presentation/screens/home_meal_screen.dart`
   (#67, #227)
 - Multi-profile with per-profile data — `switch_profile_usecase.dart`
 - Recent-intake ranking in search — `search_products_usecase.dart:147`

@@ -2,8 +2,7 @@
 
 One daily overview on main. The calendar date bar steps between days;
 tapping its date opens the existing calendar picker with logged-day markers.
-The previous diary route is a legacy URL alias for MainScreen, not a second
-destination. The old DiaryPage is no longer mounted by the application.
+There is no second diary route or compatibility alias.
 
 Today uses HomeBloc for current goals and native widget publication. Historical
 days use CalendarDayBloc with explicit date labels, stored targets and the
@@ -14,9 +13,9 @@ action starts. Historical copies explicitly target today. The current-day
 water/weight/fasting controls are hidden for past days, rather than showing
 current figures or changing today's records from a historical view.
 
-Legacy diary widgets and their regression tests have not yet been removed.
-The underlying BLoCs, storage, QR formats, persisted sort preferences and
-calculation APIs remain compatible. No schema migration.
+The obsolete diary screen and day-list composition are removed. Calendar and
+historical-entry services are shared by the remaining daily screen. Storage,
+QR formats and persisted sort preferences are unchanged. No schema migration.
 
 Design tokens:
 - app_palette.dart: semantic colour roles and active palette ThemeExtension

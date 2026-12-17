@@ -20,7 +20,7 @@ import '../helpers/fake_hive_db_provider.dart';
 /// 2. Per-meal writes merge into the existing map instead of replacing it,
 ///    so picking a sort for lunch does not blow away the breakfast choice.
 /// 3. A config that pre-dates the field (its `diarySortPreferences` is
-///    null) reads back as null, which is what tells [DayInfoWidget] to fall
+///    null) reads back as null, which is what tells HomeMealScreen to fall
 ///    back to the time-added default.
 void main() {
   group('ConfigDataSource.diarySortPreferences round-trip', () {

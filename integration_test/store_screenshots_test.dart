@@ -11,10 +11,10 @@ import 'package:opennutritracker/core/presentation/widgets/demo_mode_banner.dart
 import 'package:opennutritracker/core/utils/demo/demo_seeder.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/logger_config.dart';
-import 'package:opennutritracker/features/diary/diary_page.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/diary_table_calendar.dart';
 import 'package:opennutritracker/features/home/home_page.dart';
+import 'package:opennutritracker/features/home/presentation/screens/home_meal_screen.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
@@ -225,16 +225,8 @@ void main() {
       // --- 1. Home: the calorie ring, macros, real logged data -------------
       await _shoot(tester, binding, outDir, '01-home', find.byType(HomePage));
 
-      // --- Diary: three of the six shots come off this one page ------------
-      await _tapNav(tester, 'nav-diary');
-      expect(
-        find.byType(DiaryPage),
-        findsOneWidget,
-        reason: 'tapping the diary nav item should show DiaryPage',
-      );
-
-      // 5. The calendar sits at the top of the diary's list, so it is already
-      //    in frame before any scrolling.
+      // The calendar is a picker over the sole daily overview.
+      await _tapNav(tester, 'home-date-picker');
       await _shoot(
         tester,
         binding,
@@ -242,27 +234,25 @@ void main() {
         '05-diary-calendar',
         find.byType(DiaryTableCalendar),
       );
+      Navigator.of(tester.element(find.byType(DiaryTableCalendar))).pop();
+      await tester.pumpAndSettle();
 
-      // 2. The day's logged meals with their photos and per-meal macros.
-      //
-      // Scoped to DiaryPage, not `find.byType(IntakeVerticalList).first`.
-      // `HomePage` uses the same widget and is `_bodyPages[0]` in
-      // `MainScreen`'s IndexedStack, which keeps every tab mounted — so the
-      // global `.first` resolves to Home's copy, offstage behind the diary,
-      // and the scroll would hunt the diary forever for a widget that is not
-      // in it.
-      final diaryMeals = find
-          .descendant(
-            of: find.byType(DiaryPage),
-            matching: find.byType(IntakeVerticalList),
-          )
-          .first;
-      await _scrollDiaryTo(tester, diaryMeals);
-      await _shoot(tester, binding, outDir, '02-diary-meals', diaryMeals);
+      // The meal list lives on its own detail route.
+      final breakfast = find.bySemanticsIdentifier('home-meal-breakfastType');
+      await _scrollHomeTo(tester, breakfast);
+      await tester.tap(breakfast);
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeMealScreen), findsOneWidget);
+      await _shoot(
+        tester, binding, outDir, '02-diary-meals',
+        find.byType(IntakeVerticalList),
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
       // 3. The micronutrient panel, expanded. It is an ExpansionTile that
       //    starts collapsed, so the shot needs the tap as well as the scroll.
-      await _scrollDiaryTo(tester, find.byType(DailyNutrientPanel));
+      await _scrollHomeTo(tester, find.byType(DailyNutrientPanel));
       await tester.tap(
         find.descendant(
           of: find.byType(DailyNutrientPanel),
@@ -270,7 +260,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _scrollDiaryTo(tester, find.byType(DailyNutrientPanel));
+      await _scrollHomeTo(tester, find.byType(DailyNutrientPanel));
       await _shoot(
         tester,
         binding,
@@ -280,6 +270,7 @@ void main() {
       );
 
       // --- 4. Trends: streak, calorie line, daily averages ------------------
+      await _scrollHomeTo(tester, find.bySemanticsIdentifier('nav-trends'));
       await _tapNav(tester, 'nav-trends');
       await _shoot(
         tester,
@@ -288,6 +279,9 @@ void main() {
         '04-trends',
         find.byType(TrendsPage),
       );
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
       // --- 6. Profile: goal, weight, BMI -----------------------------------
       await _tapNav(tester, 'nav-you');
@@ -322,16 +316,13 @@ void main() {
   );
 }
 
-/// Taps one of `MainScreen`'s bottom-navigation items by its
-/// `Semantics(identifier:)` — the same handles `tools/adb/adb-driver.sh`
-/// drives the app with, so the two drivers agree on what a nav item is
-/// called.
+/// Opens a daily overview destination by its semantic identifier.
 Future<void> _tapNav(WidgetTester tester, String identifier) async {
   final item = find.bySemanticsIdentifier(identifier);
   expect(
     item,
     findsOneWidget,
-    reason: 'no bottom-nav item with semantics identifier "$identifier"',
+    reason: 'no destination with semantics identifier "$identifier"',
   );
   await tester.tap(item);
   await tester.pumpAndSettle();
@@ -343,28 +334,12 @@ Future<void> _tapNav(WidgetTester tester, String identifier) async {
   await tester.pumpAndSettle();
 }
 
-/// Scrolls the diary's outer `ListView` until [target] is on screen.
-///
-/// The scrollable is addressed explicitly: `DiaryTableCalendar` contains a
-/// `PageView` of its own, so a bare `find.byType(Scrollable)` is ambiguous.
-/// The outer list is the first `Scrollable` under `DiaryPage` in depth-first
-/// order because the calendar is one of its children.
-Future<void> _scrollDiaryTo(WidgetTester tester, Finder target) async {
-  final scrollable = find
-      .descendant(
-        of: find.byType(DiaryPage),
-        matching: find.byType(Scrollable),
-      )
-      .first;
-
-  // Back to the top before searching. `scrollUntilVisible` only ever scrolls
-  // in the direction of its delta, so a positive one cannot find a target
-  // that is now *above* the viewport — and that is the normal case here:
-  // `DailyNutrientPanel` sits before the `IntakeVerticalList`s in
-  // `day_info_widget.dart`, so capturing the meals first leaves the panel
-  // behind us, and the next call would exhaust maxScrolls and throw.
-  // Resetting makes each call independent of whatever the last one left
-  // behind, rather than requiring the shot order to match the widget order.
+/// Scrolls the daily overview to a card, starting at its top.
+Future<void> _scrollHomeTo(WidgetTester tester, Finder target) async {
+  final scrollable = find.descendant(
+    of: find.byType(HomePage),
+    matching: find.byType(Scrollable),
+  ).first;
   tester.state<ScrollableState>(scrollable).position.jumpTo(0);
   await tester.pumpAndSettle();
 
@@ -398,10 +373,7 @@ Future<void> _shoot(
   await tester.pump(const Duration(seconds: 2));
   await tester.pumpAndSettle();
 
-  // hitTestable(), not the bare finder: `MainScreen` keeps every tab alive in
-  // an IndexedStack, so an inactive tab's widgets are still in the tree and a
-  // plain `findsWidgets` would pass for a screen that is not on screen —
-  // defeating the whole point of this guard.
+  // Only capture a subject that is actually on screen.
   expect(
     mustBeVisible.hitTestable(),
     findsWidgets,
