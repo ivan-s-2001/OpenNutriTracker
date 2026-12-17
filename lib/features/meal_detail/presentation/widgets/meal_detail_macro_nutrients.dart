@@ -32,9 +32,10 @@ class MealDetailMacroNutrients extends StatelessWidget {
       final unit = S.of(context).gramUnit;
       final amount = value == null ? missingNutrientPlaceholder : '${value!.round()}';
       final hasTarget = target != null && target!.isFinite && target! > 0;
-      final suffix = value == null ? '' : hasTarget ? '/${target!.round()} $unit' : ' $unit';
+      final consumed = value == null ? amount : '$amount $unit';
+      final suffix = value != null && hasTarget ? ' / ${target!.round()}' : '';
       return Semantics(
-        label: '$typeString: $amount$suffix',
+        label: '$typeString: $consumed$suffix',
         excludeSemantics: true,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -44,12 +45,12 @@ class MealDetailMacroNutrients extends StatelessWidget {
               compactLabel ?? typeString,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textTheme.labelSmall?.copyWith(color: palette.textMuted),
+              style: textTheme.bodySmall?.copyWith(color: palette.textStrong),
             ),
             const SizedBox(height: 3),
             Text.rich(
               TextSpan(
-                text: amount,
+                text: consumed,
                 style: textTheme.titleSmall?.copyWith(
                   color: value == null ? palette.textMuted : palette.textStrong,
                   fontWeight: FontWeight.w700,
@@ -69,8 +70,8 @@ class MealDetailMacroNutrients extends StatelessWidget {
               const SizedBox(height: 4),
               LinearProgressIndicator(
                 value: (value! / target!).clamp(0.0, 1.0).toDouble(),
-                minHeight: 3,
-                borderRadius: BorderRadius.circular(2),
+                minHeight: 5,
+                borderRadius: BorderRadius.circular(3),
                 color: color ?? palette.accent,
                 backgroundColor: palette.surfaceMuted,
               ),
