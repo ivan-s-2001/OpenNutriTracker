@@ -40,6 +40,12 @@ class MealSummaryCard extends StatelessWidget {
     final fat = intakes.fold<double>(0, (sum, i) => sum + i.totalFatsGram);
     final carbs = intakes.fold<double>(0, (sum, i) => sum + i.totalCarbsGram);
     final name = type.getTypeName(context);
+    final icon = switch (type) {
+      AddMealType.breakfastType => Icons.free_breakfast_outlined,
+      AddMealType.lunchType => Icons.lunch_dining_outlined,
+      AddMealType.dinnerType => Icons.dinner_dining_outlined,
+      AddMealType.snackType => Icons.cookie_outlined,
+    };
     final energy = targetKcal > 0
         ? '${EnergyDisplay.formatValue(context, kcal)} / ${EnergyDisplay.formatWithUnit(context, targetKcal)}'
         : EnergyDisplay.formatWithUnit(context, kcal);
@@ -64,14 +70,18 @@ class MealSummaryCard extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
                         child: Row(
                           children: [
+                            Icon(icon, size: 22, color: palette.accent),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                                  const SizedBox(height: 4),
-                                  Text(energy, style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted)),
+                                  if (intakes.isNotEmpty || expanded) ...[
+                                    const SizedBox(height: 4),
+                                    Text(energy, style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted)),
+                                  ],
                                   if (showMealMacros && intakes.isNotEmpty) ...[
                                     const SizedBox(height: 2),
                                     Text(
