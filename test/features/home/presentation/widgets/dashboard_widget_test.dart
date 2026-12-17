@@ -79,7 +79,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final gauge = tester.widget<LinearProgressIndicator>(
-        find.descendant(of: find.byKey(const ValueKey('food-energy')), matching: find.byType(LinearProgressIndicator)),
+        find.byKey(const ValueKey('nutrition-energy-progress')),
       );
       expect(gauge.color, ThemeData().colorScheme.error);
       expect(gauge.value, 1.0);
@@ -99,7 +99,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final gauge = tester.widget<LinearProgressIndicator>(
-        find.descendant(of: find.byKey(const ValueKey('food-energy')), matching: find.byType(LinearProgressIndicator)),
+        find.byKey(const ValueKey('nutrition-energy-progress')),
       );
       expect(gauge.value, closeTo(600 / 2500, 0.0001));
 
@@ -133,7 +133,14 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900)));
     await tester.pumpAndSettle();
-    expect(find.text('750 / 2000'), findsOneWidget);
+    expect(find.text('750'), findsOneWidget);
+    expect(find.text('/ 2000 ml'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    final ring = tester.widget<CircularProgressIndicator>(find.byKey(const ValueKey('water-progress')));
+    expect(ring.value, closeTo(750 / 2000, 0.0001));
+    expect(tester.getCenter(find.byKey(const ValueKey('water-progress'))).dx,
+        greaterThan(tester.getCenter(find.byKey(const ValueKey('meal-header-energy'))).dx));
+    expect(find.text('60 / 93 g'), findsOneWidget);
     expect(find.bySemanticsIdentifier('home-water-chip'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.bySemanticsIdentifier('home-water-chip'));
@@ -144,6 +151,7 @@ void main() {
   testWidgets('unknown historical water is not editable', (tester) async {
     await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900, waterMl: null)));
     await tester.pumpAndSettle();
+    expect(find.text('—'), findsOneWidget);
     await tester.tap(find.bySemanticsIdentifier('home-water-chip'));
     await tester.pumpAndSettle();
     expect(find.byType(LogWaterDialog), findsNothing);
