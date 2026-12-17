@@ -9,6 +9,11 @@ import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
+import 'package:opennutritracker/core/utils/navigation_options.dart';
+import 'package:opennutritracker/features/add_meal/presentation/add_meal_screen.dart';
+import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
+import 'package:opennutritracker/features/home/presentation/screens/home_meal_screen.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/features/home/home_page.dart';
 import 'package:opennutritracker/core/domain/usecase/import_workouts_usecase.dart';
@@ -138,6 +143,7 @@ void main() {
     DateTime? picked;
     locator
       ..registerSingleton<HomeBloc>(homeBloc)
+      ..registerSingleton<GetConfigUsecase>(config)
       ..registerSingleton<ImportWorkoutsUsecase>(_NoWorkouts())
       ..registerFactory<FastingBloc>(_IdleFasting.new)
       ..registerSingleton<DiaryBloc>(diaryBloc)
@@ -155,6 +161,9 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: S.supportedLocales,
+          routes: {
+            NavigationOptions.addMealRoute: (_) => const Scaffold(body: Text('Add meal route')),
+          },
           home: Scaffold(body: StatefulBuilder(
             builder: (context, setState) => HomePage(
               selectedDate: picked,
@@ -187,6 +196,29 @@ void main() {
     homeBloc.showDay(DayBoundaryCalc.currentLogicalDay(hours), homeFixture());
     await pumpFrames(tester);
   }
+
+  testWidgets('meal expands in the diary and plus opens the selected meal directly', (tester) async {
+    await pumpDiary(tester);
+    final breakfast = find.bySemanticsIdentifier('home-meal-breakfastType');
+    final scroll = find.descendant(of: find.byType(HomePage), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(breakfast, 200, scrollable: scroll);
+    await tester.tap(breakfast);
+    await pumpFrames(tester);
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(tester.widget<HomeMealScreen>(find.byType(HomeMealScreen)).embedded, isTrue);
+    expect(find.byType(IntakeVerticalList), findsOneWidget);
+    await tester.ensureVisible(breakfast);
+    await tester.tap(breakfast);
+    await pumpFrames(tester);
+    expect(find.byType(HomeMealScreen), findsNothing);
+    final add = find.bySemanticsIdentifier('home-meal-add-breakfastType');
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await pumpFrames(tester);
+    final routeContext = tester.element(find.text('Add meal route'));
+    final args = ModalRoute.of(routeContext)!.settings.arguments as AddMealScreenArguments;
+    expect(args.mealType, AddMealType.breakfastType);
+  });
 
   testWidgets('opens on the logical day, with the today marker on it', (
     tester,
