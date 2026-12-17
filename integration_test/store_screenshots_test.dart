@@ -243,18 +243,23 @@ void main() {
       Navigator.of(tester.element(find.byType(DiaryTableCalendar))).pop();
       await tester.pumpAndSettle();
 
-      // The meal list lives on its own detail route.
+      // Expand the meal in place; no additional route is required.
       final breakfast = find.bySemanticsIdentifier('home-meal-breakfastType');
       await _scrollHomeTo(tester, breakfast);
       await tester.tap(breakfast);
       await tester.pumpAndSettle();
+      expect(find.byType(HomePage), findsOneWidget);
       expect(find.byType(HomeMealScreen), findsOneWidget);
+      expect(tester.widget<HomeMealScreen>(find.byType(HomeMealScreen)).embedded, isTrue);
+      await _scrollHomeTo(tester, find.byType(IntakeVerticalList));
       await _shoot(
         tester, binding, outDir, '02-diary-meals',
         find.byType(IntakeVerticalList),
       );
-      await tester.pageBack();
+      await _scrollHomeTo(tester, breakfast);
+      await tester.tap(breakfast);
       await tester.pumpAndSettle();
+      expect(find.byType(HomeMealScreen), findsNothing);
 
       // 3. The micronutrient panel, expanded. It is an ExpansionTile that
       //    starts collapsed, so the shot needs the tap as well as the scroll.
