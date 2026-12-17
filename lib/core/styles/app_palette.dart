@@ -22,6 +22,7 @@ class AppPalette {
   final Color carbsColor;
   final Color fatColor;
   final Color proteinColor;
+  final Color waterColor;
   final Color textStrong;
   final Color textMuted;
 
@@ -37,6 +38,7 @@ class AppPalette {
     required this.carbsColor,
     required this.fatColor,
     required this.proteinColor,
+    this.waterColor = const Color(0xFF087DD1),
     required this.textStrong,
     required this.textMuted,
   });
@@ -52,6 +54,7 @@ class AppPalette {
   Color get carbs => carbsColor;
   Color get fat => fatColor;
   Color get protein => proteinColor;
+  Color get water => waterColor;
 
   static const light = AppPalette(
     brightness: Brightness.light,
@@ -84,6 +87,7 @@ class AppPalette {
     carbsColor: Color(0xFFF2B45A),
     fatColor: Color(0xFFFF937B),
     proteinColor: Color(0xFF49C9B8),
+    waterColor: Color(0xFF74C2FF),
     textStrong: Color(0xFFECE8E1),
     textMuted: Color(0xFFA39E94),
   );
@@ -106,6 +110,7 @@ class AppPalette {
       carbsColor: carbsColor,
       fatColor: fatColor,
       proteinColor: proteinColor,
+      waterColor: waterColor,
       textStrong: textStrong,
       textMuted: textMuted,
     );
