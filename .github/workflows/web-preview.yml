@@ -36,6 +36,7 @@ jobs:
           test/features/home/home_date_picker_test.dart
           test/features/home/home_detail_day_isolation_test.dart
           test/features/home/presentation/widgets/dashboard_widget_test.dart
+          test/features/add_meal/presentation/widgets/food_entry_design_test.dart
           test/core/presentation/main_screen_test.dart
       - run: flutter build web
       - uses: actions/upload-artifact@v4
