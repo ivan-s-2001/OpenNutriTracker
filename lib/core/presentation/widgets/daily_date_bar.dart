@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
@@ -31,6 +32,10 @@ class DailyDateBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final local = MaterialLocalizations.of(context);
+    final palette = AppPalette.of(context);
+    final dateText = selected.year == today.year
+        ? local.formatMediumDate(selected)
+        : local.formatCompactDate(selected);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing8),
       child: Row(
@@ -45,14 +50,18 @@ class DailyDateBar extends StatelessWidget {
           Expanded(
             child: Semantics(
               identifier: identifier,
+              container: true,
+              label: local.formatFullDate(selected),
               child: TextButton(
                 onPressed: () => _pickDay(context, selected, today),
+                style: TextButton.styleFrom(foregroundColor: palette.textStrong),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.calendar_today_outlined, size: 18),
-                    const SizedBox(width: Dimens.spacing8),
-                    Flexible(child: Text(local.formatFullDate(selected), textAlign: TextAlign.center)),
+                    Flexible(child: Text(dateText, textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium)),
+                    const SizedBox(width: Dimens.spacing4),
+                    Icon(Icons.expand_more_rounded, size: 20, color: palette.textMuted),
                   ],
                 ),
               ),
