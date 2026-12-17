@@ -96,7 +96,7 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
     final raw = c.text.trim().replaceAll(',', '.');
     if (raw.isEmpty) return null;
     final value = double.tryParse(raw);
-    if (value == null || value < 0) return null;
+    if (value == null || !value.isFinite || value < 0) return null;
     return value;
   }
 
@@ -374,7 +374,6 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
           inputFormatters: numeric ? CustomTextInputFormatter.doubleOnly() : null,
           decoration: InputDecoration(
             labelText: isRequired ? '$label *' : label,
-            border: const OutlineInputBorder(),
           ),
         ),
       ),
