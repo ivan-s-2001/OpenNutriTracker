@@ -64,11 +64,11 @@ class MealNutritionHeader extends StatelessWidget {
           fontWeight: compact ? FontWeight.w700 : null,
         ),
         children: [
-          TextSpan(text: EnergyDisplay.formatValue(context, consumed)),
+          TextSpan(text: '${EnergyDisplay.formatValue(context, consumed)}${compact ? ' $unit' : ''}'),
           TextSpan(
             text: hasTarget
-                ? ' / ${EnergyDisplay.formatValue(context, target)} $unit'
-                : ' $unit',
+                ? ' / ${EnergyDisplay.formatValue(context, target)}${compact ? '' : ' $unit'}'
+                : compact ? '' : ' $unit',
             style: theme.textTheme.bodyMedium?.copyWith(color: palette.textMuted),
           ),
         ],
@@ -93,7 +93,7 @@ class MealNutritionHeader extends StatelessWidget {
       children: [
         if (compact) ...[
           fit(Text(unit == s.kcalLabel ? s.trendsCaloriesLabel : s.mealEnergyLabel,
-            style: theme.textTheme.bodyMedium?.copyWith(color: palette.textStrong))),
+            style: theme.textTheme.bodyMedium?.copyWith(color: palette.textStrong, fontWeight: FontWeight.w600))),
           const SizedBox(height: Dimens.spacing4),
         ],
         fit(energy),
@@ -137,6 +137,7 @@ class MealNutritionHeader extends StatelessWidget {
                     target: proteinTarget,
                     compact: compact,
                     color: palette.protein,
+                    progressColor: palette.proteinProgress,
                   ),
                   MealDetailMacroNutrients(
                     typeString: s.fatLabel,
@@ -145,6 +146,7 @@ class MealNutritionHeader extends StatelessWidget {
                     target: fatTarget,
                     compact: compact,
                     color: palette.fat,
+                    progressColor: palette.fatProgress,
                   ),
                   MealDetailMacroNutrients(
                     typeString: s.carbsLabel,
@@ -153,6 +155,7 @@ class MealNutritionHeader extends StatelessWidget {
                     target: carbsTarget,
                     compact: compact,
                     color: palette.carbs,
+                    progressColor: palette.carbsProgress,
                   ),
                 ];
                 final stack = constraints.maxWidth < (compact ? 140 : 220) ||
