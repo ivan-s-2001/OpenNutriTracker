@@ -35,8 +35,8 @@ class QuickWeightWidget extends StatelessWidget {
       lbLabel: S.of(context).lbsLabel,
       stLabel: S.of(context).stLabel,
     );
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return Semantics(

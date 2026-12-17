@@ -100,7 +100,7 @@ class _ScannerScreenState extends State<ScannerScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     return BlocBuilder<ScannerBloc, ScannerState>(
       bloc: _scannerBloc,
       builder: (context, state) {
@@ -165,7 +165,7 @@ class _ScannerScreenState extends State<ScannerScreen>
 
   Scaffold _getScannerContent(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     return Scaffold(
       backgroundColor: palette.canvas,
       appBar: AppBar(

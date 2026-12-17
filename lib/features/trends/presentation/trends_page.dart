@@ -53,8 +53,8 @@ class _TrendsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     return BlocBuilder<TrendsBloc, TrendsState>(
       builder: (context, state) {
         if (state is! TrendsLoaded) {

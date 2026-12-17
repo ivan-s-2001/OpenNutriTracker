@@ -7,8 +7,8 @@ class OffDisclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     return Text(
       S.of(context).offDisclaimer,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
