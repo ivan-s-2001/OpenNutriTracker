@@ -125,45 +125,6 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/calorie_widget_row_carbs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="end"
-                android:orientation="horizontal">
-
-                <!-- Takes the width the figures leave, and ellipsizes a long
-                     translated name rather than pushing them out. -->
-                <TextView
-                    android:id="@+id/calorie_widget_carbs_name"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:textColor="@color/calorie_widget_carbs"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/calorie_widget_carbs_value"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:textColor="@color/calorie_widget_text"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/calorie_widget_carbs_pct"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="44dp"
-                    android:gravity="end"
-                    android:textColor="@color/calorie_widget_text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/calorie_widget_row_fat"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -194,6 +155,45 @@
 
                 <TextView
                     android:id="@+id/calorie_widget_fat_pct"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="44dp"
+                    android:gravity="end"
+                    android:textColor="@color/calorie_widget_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/calorie_widget_row_carbs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="end"
+                android:orientation="horizontal">
+
+                <!-- Takes the width the figures leave, and ellipsizes a long
+                     translated name rather than pushing them out. -->
+                <TextView
+                    android:id="@+id/calorie_widget_carbs_name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="@color/calorie_widget_carbs"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/calorie_widget_carbs_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:textColor="@color/calorie_widget_text"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/calorie_widget_carbs_pct"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="44dp"

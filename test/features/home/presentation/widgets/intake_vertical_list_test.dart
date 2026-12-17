@@ -188,9 +188,9 @@ void main() {
 
   String headerWithMacros() =>
       '200 ${l10nEn.kcalLabel}\n'
-      '20 ${l10nEn.carbsLabelShort}  '
-      '10 ${l10nEn.fatLabelShort}  '
-      '5 ${l10nEn.proteinLabelShort}';
+      '${l10nEn.proteinLabelShort.toUpperCase()} 5  '
+      '${l10nEn.fatLabelShort.toUpperCase()} 10  '
+      '${l10nEn.carbsLabelShort.toUpperCase()} 20';
 
   String headerKcalOnly() => '200 ${l10nEn.kcalLabel}';
 

@@ -442,17 +442,17 @@ class _MacroCard extends StatelessWidget {
         ),
         const SizedBox(height: Dimens.spacing12),
         _FormulaText.raw(
-          text: '${l10n.carbsLabel}: '
-              '${_macroLine(goalKcal, breakdown.carbsFractionGoal, MacroCalc.carbsKcalPerGram, breakdown.carbsGoalGrams)}\n'
+          text: '${l10n.proteinLabel}: '
+              '${_macroLine(goalKcal, breakdown.proteinsFractionGoal, MacroCalc.proteinKcalPerGram, breakdown.proteinsGoalGrams)}\n'
               '${l10n.fatLabel}: '
               '${_macroLine(goalKcal, breakdown.fatsFractionGoal, MacroCalc.fatKcalPerGram, breakdown.fatsGoalGrams)}\n'
-              '${l10n.proteinLabel}: '
-              '${_macroLine(goalKcal, breakdown.proteinsFractionGoal, MacroCalc.proteinKcalPerGram, breakdown.proteinsGoalGrams)}',
+              '${l10n.carbsLabel}: '
+              '${_macroLine(goalKcal, breakdown.carbsFractionGoal, MacroCalc.carbsKcalPerGram, breakdown.carbsGoalGrams)}',
         ),
         const Divider(height: Dimens.spacing20),
         _ValueRow(
-          label: l10n.carbsLabel,
-          value: '${breakdown.carbsGoalGrams.toInt()} g',
+          label: l10n.proteinLabel,
+          value: '${breakdown.proteinsGoalGrams.toInt()} g',
           emphasized: true,
         ),
         _ValueRow(
@@ -461,8 +461,8 @@ class _MacroCard extends StatelessWidget {
           emphasized: true,
         ),
         _ValueRow(
-          label: l10n.proteinLabel,
-          value: '${breakdown.proteinsGoalGrams.toInt()} g',
+          label: l10n.carbsLabel,
+          value: '${breakdown.carbsGoalGrams.toInt()} g',
           emphasized: true,
         ),
       ],

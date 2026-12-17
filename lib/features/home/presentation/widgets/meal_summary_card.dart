@@ -64,7 +64,7 @@ class MealSummaryCard extends StatelessWidget {
                     Text(energy, style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted)),
                     if (showMealMacros && intakes.isNotEmpty)
                       Text(
-                        '${s.proteinLabelShort} ${protein.round()}  ${s.fatLabelShort} ${fat.round()}  ${s.carbsLabelShort} ${carbs.round()}',
+                        '${s.proteinLabelShort.toUpperCase()} ${protein.round()}  ${s.fatLabelShort.toUpperCase()} ${fat.round()}  ${s.carbsLabelShort.toUpperCase()} ${carbs.round()}',
                         style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted),
                         maxLines: 1, overflow: TextOverflow.ellipsis,
                       ),

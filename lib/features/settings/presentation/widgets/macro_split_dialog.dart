@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/utils/reload_diary_and_trends.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
@@ -352,7 +353,7 @@ class _MacroSplitDialogState extends State<MacroSplitDialog> {
                   _MacroRow(
                     label: s.proteinLabel,
                     value: _proteinPct,
-                    color: Colors.blue,
+                    color: AppPalette.of(context).protein,
                     controller: _proteinController,
                     focusNode: _focusNodes[_MacroField.protein]!,
                     semanticIdentifier: 'macro-split-protein',
@@ -374,7 +375,7 @@ class _MacroSplitDialogState extends State<MacroSplitDialog> {
                   _MacroRow(
                     label: s.fatLabel,
                     value: _fatPct,
-                    color: Colors.green,
+                    color: AppPalette.of(context).fat,
                     controller: _fatController,
                     focusNode: _focusNodes[_MacroField.fat]!,
                     semanticIdentifier: 'macro-split-fat',
@@ -396,7 +397,7 @@ class _MacroSplitDialogState extends State<MacroSplitDialog> {
                   _MacroRow(
                     label: s.carbsLabel,
                     value: _carbsPct,
-                    color: Colors.orange,
+                    color: AppPalette.of(context).carbs,
                     controller: _carbsController,
                     focusNode: _focusNodes[_MacroField.carbs]!,
                     semanticIdentifier: 'macro-split-carbs',

@@ -136,11 +136,11 @@ class OnboardingOverviewPageBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildMacroRow(context, s.carbsLabel, carbsGoalString),
+          _buildMacroRow(context, s.proteinLabel, proteinGoalString),
           const SizedBox(height: 4.0),
           _buildMacroRow(context, s.fatLabel, fatGoalString),
           const SizedBox(height: 4.0),
-          _buildMacroRow(context, s.proteinLabel, proteinGoalString),
+          _buildMacroRow(context, s.carbsLabel, carbsGoalString),
           const SizedBox(height: 8.0),
           Text(
             s.onboardingMacrosChangeLaterHint(

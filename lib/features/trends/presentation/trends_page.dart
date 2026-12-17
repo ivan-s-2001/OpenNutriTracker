@@ -486,12 +486,12 @@ class _MacrosTrendCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final rows = [
-      (S.of(context).carbsLabel, _avg(days.map((d) => d.carbsTracked)),
-          _avg(days.map((d) => d.carbsGoal)), palette.carbs),
-      (S.of(context).fatLabel, _avg(days.map((d) => d.fatTracked)),
-          _avg(days.map((d) => d.fatGoal)), palette.fat),
       (S.of(context).proteinLabel, _avg(days.map((d) => d.proteinTracked)),
           _avg(days.map((d) => d.proteinGoal)), palette.protein),
+      (S.of(context).fatLabel, _avg(days.map((d) => d.fatTracked)),
+          _avg(days.map((d) => d.fatGoal)), palette.fat),
+      (S.of(context).carbsLabel, _avg(days.map((d) => d.carbsTracked)),
+          _avg(days.map((d) => d.carbsGoal)), palette.carbs),
     ];
     return AppCard(
       padding: const EdgeInsets.all(Dimens.spacing20),
