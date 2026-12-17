@@ -3,6 +3,7 @@ import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/presentation/widgets/empty_hint.dart';
 import 'package:opennutritracker/core/presentation/widgets/error_dialog.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/presentation/widgets/app_header.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_source.dart';
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
@@ -162,8 +163,8 @@ class _AddMealScreenState extends State<AddMealScreen> {
       // In landscape the space above the keyboard is shorter than the pinned
       // search bar + tab bar, which otherwise overflows (issue #165 testing).
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        title: Text(_mealType.getTypeName(context)),
+      appBar: appHeader(context,
+        title: _mealType.getTypeName(context),
         actions: [
           Semantics(
             identifier: 'add-meal-quick-add',
@@ -226,7 +227,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                           onSearchChanged: _onSearchChanged,
                           onBarcodePressed: null,
                         ),
-                        const SizedBox(height: Dimens.spacing12),
+                        const SizedBox(height: Dimens.spacing8),
                         AddFoodMethodTiles(
                           onBarcodePressed: _onBarcodeIconPressed,
                           onSnapMealPressed: () =>
@@ -251,9 +252,9 @@ class _AddMealScreenState extends State<AddMealScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: Dimens.spacing12),
+                const SizedBox(height: Dimens.spacing8),
                 _buildSourceChips(context, palette),
-                const SizedBox(height: Dimens.spacing12),
+                const SizedBox(height: Dimens.spacing8),
                 // Rebuild on every keystroke so the empty-state logic can tell
                 // "no results for this query" apart from "a newer query is
                 // still debouncing/searching" — the latter shows a spinner.
@@ -449,6 +450,12 @@ class _AddMealScreenState extends State<AddMealScreen> {
         label: Text(label),
         selected: _source == source,
         showCheckmark: false,
+        side: BorderSide.none,
+        backgroundColor: palette.surface,
+        selectedColor: palette.accent,
+        labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: _source == source ? palette.onAccent : palette.textStrong,
+        ),
         onSelected: (_) => _selectSource(source),
       ),
     );
