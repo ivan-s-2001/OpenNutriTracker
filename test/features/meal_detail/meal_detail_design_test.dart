@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../helpers/visual_review.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,6 +113,7 @@ void main() {
     Size size = const Size(360, 800),
     double scale = 1,
     bool dark = false,
+    bool capture = false,
   }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -123,7 +126,7 @@ void main() {
       create: (_) => EnergyUnitProvider(),
       child: MaterialApp(
         locale: const Locale('ru'),
-        theme: buildAppTheme(
+        theme: capture ? visualReviewTheme(dark) : buildAppTheme(
           dark ? AppDesignTokens.custom.darkPalette : AppDesignTokens.custom.lightPalette,
           variant: AppDesignVariant.custom,
         ),
@@ -142,7 +145,9 @@ void main() {
           settings: RouteSettings(arguments: MealDetailScreenArguments(
             food, IntakeTypeEntity.breakfast, DateTime(2026, 12, 17), false,
           )),
-          builder: (_) => const MealDetailScreen(),
+          builder: (_) => capture
+              ? const RepaintBoundary(key: ValueKey('product-visual-preview'), child: MealDetailScreen())
+              : const MealDetailScreen(),
         ),
       ),
     ));
@@ -202,4 +207,17 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+  if (captureDesign)
+    for (final dark in [false, true])
+      testWidgets('export product reference frame dark=$dark', (tester) async {
+        await loadVisualReviewFont(tester);
+        await pumpDetail(tester, size: const Size(390, 844), dark: dark, capture: true);
+        expect(tester.takeException(), isNull);
+        await expectLater(
+          find.byKey(const ValueKey('product-visual-preview')),
+          matchesGoldenFile('visual/product-${dark ? 'dark' : 'light'}.png'),
+        );
+        await tester.pumpWidget(const SizedBox());
+      });
+
 }
