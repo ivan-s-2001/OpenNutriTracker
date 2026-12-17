@@ -24,7 +24,7 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     if (isOriginal) return radius;
     if (radius == Dimens.radiusS) return 8;
     if (radius == Dimens.radiusM) return 12;
-    if (radius == Dimens.radiusL) return 14;
+    if (radius == Dimens.radiusL) return 16;
     if (radius == Dimens.radiusXL) return 20;
     return radius;
   }
@@ -36,6 +36,16 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
   double get navigationHeight => isOriginal ? 72 : 64;
   double get appBarHeight => 56;
   double get progressHeight => isOriginal ? 8 : 6;
+
+  /// Today is the only tinted overview; ordinary screens use neutral canvas.
+  Color todayTop(AppPalette palette) => !isOriginal && palette.brightness == Brightness.light
+      ? const Color(0xFFE2F2FB) : palette.canvas;
+  LinearGradient todayGradient(AppPalette palette) => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [todayTop(palette), palette.canvas, palette.canvas],
+    stops: const [0, 0.78, 1],
+  );
   OutlinedBorder get buttonShape => const StadiumBorder();
 
   @override
@@ -52,9 +62,9 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
 // Text variants are darkened for contrast; user accent overrides still work.
 const _customLight = AppPalette(
   brightness: Brightness.light,
-  canvas: Color(0xFFE9EFF7),
+  canvas: Color(0xFFECEBEF),
   surface: Color(0xFFFFFFFF),
-  surfaceMuted: Color(0xFFF0F2F5),
+  surfaceMuted: Color(0xFFE9E9ED),
   border: Color(0xFFD9E0E9),
   shadow: Colors.transparent,
   accent: Color(0xFF005FE0),
