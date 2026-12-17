@@ -98,8 +98,8 @@ class _ProfilePageState extends State<ProfilePage> {
     int effectiveWaterGoalMl,
     bool usesImperialFoodUnits,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         Dimens.spacing16,

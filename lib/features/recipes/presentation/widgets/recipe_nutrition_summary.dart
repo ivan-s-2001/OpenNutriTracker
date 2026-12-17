@@ -27,7 +27,7 @@ class RecipeNutritionSummary extends StatelessWidget {
     final s = S.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final accent = theme.colorScheme.primary;
     // #177: energy values are stored as kcal; only the rendering layer
     // applies the kJ conversion when the user has selected that unit.
