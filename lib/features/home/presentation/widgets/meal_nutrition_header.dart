@@ -78,7 +78,7 @@ class MealNutritionHeader extends StatelessWidget {
     final progress = LinearProgressIndicator(
       key: const ValueKey('nutrition-energy-progress'),
       value: hasTarget ? (consumed / target).clamp(0.0, 1.0).toDouble() : 0,
-      minHeight: compact ? 4 : 6,
+      minHeight: 6,
       borderRadius: BorderRadius.circular(3),
       backgroundColor: palette.surfaceMuted,
       color: energyColor,
@@ -87,12 +87,16 @@ class MealNutritionHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (compact) ...[
+          Text(s.kcalLabel, style: theme.textTheme.labelLarge?.copyWith(color: palette.textMuted)),
+          const SizedBox(height: Dimens.spacing4),
+        ],
         energy,
         if (compact && hasTarget) ...[
           const SizedBox(height: Dimens.spacing4),
           progress,
         ],
-        if (!compact && energyCaption != null) ...[
+        if (energyCaption != null) ...[
           const SizedBox(height: Dimens.spacing4),
           Text(energyCaption!, style: theme.textTheme.bodySmall?.copyWith(
             color: exceeded ? theme.colorScheme.error : palette.textMuted,
@@ -185,7 +189,7 @@ class MealNutritionHeader extends StatelessWidget {
           progress,
         ],
         if (showMacros) ...[
-          SizedBox(height: compact ? Dimens.spacing8 : Dimens.spacing16),
+          SizedBox(height: compact ? Dimens.spacing12 : Dimens.spacing16),
           macros,
         ],
       ],
@@ -199,33 +203,7 @@ class MealNutritionHeader extends StatelessWidget {
             ),
       child: AppCard(
         padding: EdgeInsets.all(compact ? Dimens.spacing12 : Dimens.spacing16),
-        child: compact
-            ? LayoutBuilder(builder: (context, constraints) {
-                final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-                // Keep the entire nutrition summary left of the water ring
-                // on ordinary phone widths. Large text / very narrow screens
-                // retain the same header with macros on a separate line.
-                if (constraints.maxWidth / scale < 252 || scale > 1.3) return regularLayout;
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        energyAction,
-                        if (showMacros) ...[
-                          const SizedBox(height: Dimens.spacing8),
-                          macros,
-                        ],
-                      ],
-                    )),
-                    const SizedBox(width: Dimens.spacing8),
-                    trailing,
-                  ],
-                );
-              })
-            : regularLayout,
+        child: regularLayout,
       ),
     );
   }
