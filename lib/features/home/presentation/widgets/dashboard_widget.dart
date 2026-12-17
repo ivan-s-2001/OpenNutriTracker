@@ -139,7 +139,7 @@ class _WaterCircle extends StatelessWidget {
                   value: progress,
                   strokeWidth: 4,
                   strokeCap: StrokeCap.round,
-                  color: palette.protein,
+                  color: palette.water,
                   backgroundColor: palette.surfaceMuted,
                 ),
               ),
@@ -158,7 +158,7 @@ class _WaterCircle extends StatelessWidget {
                           )),
                           if (editable) ...[
                             const SizedBox(width: 2),
-                            Icon(Icons.add_rounded, size: 12, color: palette.protein),
+                            Icon(Icons.add_rounded, size: 12, color: palette.water),
                           ],
                         ],
                       ),
