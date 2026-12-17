@@ -145,7 +145,7 @@ void main() {
     expect(ring.value, closeTo(750 / 2000, 0.0001));
     expect(tester.getCenter(find.byKey(const ValueKey('water-progress'))).dx,
         greaterThan(tester.getCenter(find.byKey(const ValueKey('meal-header-energy'))).dx));
-    expect(find.text('60/93 g', findRichText: true), findsWidgets);
+    expect(find.text('60 g / 93', findRichText: true), findsWidgets);
     expect(find.bySemanticsIdentifier('home-water-chip'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.bySemanticsIdentifier('home-water-chip'));
@@ -173,10 +173,17 @@ void main() {
       await tester.pumpAndSettle();
       final energy = tester.getRect(find.byKey(const ValueKey('meal-header-energy')));
       final ring = tester.getRect(find.byKey(const ValueKey('water-progress')));
-      final protein = tester.getRect(find.text('60/93 г', findRichText: true).first);
+      final protein = tester.getRect(find.text('60 г / 93', findRichText: true).first);
+      final fat = tester.getRect(find.text('30 г / 69', findRichText: true).first);
+      final carbs = tester.getRect(find.text('100 г / 375', findRichText: true).first);
       expect(energy.right, lessThan(ring.left));
-      expect(protein.right, lessThan(ring.left));
-      expect(tester.getSize(find.byType(DashboardWidget)).height, lessThan(150));
+      expect(protein.top, greaterThan(ring.bottom));
+      expect(protein.top, closeTo(fat.top, 1));
+      expect(fat.top, closeTo(carbs.top, 1));
+      expect(protein.left, lessThan(fat.left));
+      expect(fat.left, lessThan(carbs.left));
+      expect(find.byType(LinearProgressIndicator), findsNWidgets(4));
+      expect(tester.getSize(find.byType(DashboardWidget)).height, lessThan(200));
       expect(tester.takeException(), isNull);
     });
   }
