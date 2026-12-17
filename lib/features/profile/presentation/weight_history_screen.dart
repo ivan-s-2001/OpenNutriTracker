@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/presentation/widgets/app_header.dart';
+import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/features/trends/presentation/trends_calc.dart' show weightProjection;
 import 'package:intl/intl.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
@@ -178,7 +181,7 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(S.of(context).profileWeightHistoryTitle)),
+      appBar: appHeader(context, title: S.of(context).profileWeightHistoryTitle),
       floatingActionButton: Semantics(
         identifier: 'weight-history-add',
         child: FloatingActionButton.extended(
@@ -214,6 +217,7 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildRangeSelector(),
+                      _buildProjection(),
                       WeightTrendChart(
                         entries: _entries,
                         bodyWeightUnit: _bodyWeightUnit,
@@ -227,6 +231,51 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
               },
             ),
     );
+  }
+
+  Widget _buildProjection() {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final first = DateUtils.addDaysToDate(today, 1 - _calculateWindowDays());
+    final points = [
+      for (final entry in _entries.reversed)
+        if (!entry.date.isBefore(first) && !DateUtils.dateOnly(entry.date).isAfter(today))
+          (date: entry.date, kg: entry.weightKg),
+    ];
+    final projection = weightProjection(points, _targetWeightKg);
+    if (projection == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing8),
+      child: Text(_projectionLabel(context, projection),
+        style: Theme.of(context).textTheme.bodySmall),
+    );
+  }
+
+  String _projectionLabel(
+    BuildContext context,
+    ({double ratePerWeek, int? weeksToTarget}) projection,
+  ) {
+    final String rateStr;
+    switch (_bodyWeightUnit) {
+      case BodyWeightUnit.kg:
+        final rate = projection.ratePerWeek;
+        final sign = rate >= 0 ? '+' : '';
+        rateStr = '$sign${rate.toStringAsFixed(1)} ${S.of(context).kgLabel}';
+      case BodyWeightUnit.lb:
+        final rate = projection.ratePerWeek * 2.20462;
+        final sign = rate >= 0 ? '+' : '';
+        rateStr = '$sign${rate.toStringAsFixed(1)} ${S.of(context).lbsLabel}';
+      case BodyWeightUnit.st:
+        // Decimal stones for rate display.
+        final rate = projection.ratePerWeek * 2.20462 / 14;
+        final sign = rate >= 0 ? '+' : '';
+        rateStr = '$sign${rate.toStringAsFixed(2)} ${S.of(context).stLabel}';
+    }
+    var label = '$rateStr${S.of(context).trendsPerWeekSuffix}';
+    if (projection.weeksToTarget != null) {
+      label += ' · ~${projection.weeksToTarget} '
+          '${S.of(context).trendsWeeksToGoalLabel}';
+    }
+    return label;
   }
 
   Widget _buildEntryTile(WeightLogEntity entry) {

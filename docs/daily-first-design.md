@@ -40,3 +40,20 @@ Local web verification:
 flutter gen-l10n
 flutter build web --release --no-web-resources-cdn --optimization-level=1 --no-tree-shake-icons
 ```
+
+## Shared dashboard and food boundaries
+
+The shared app header is `appHeader` (native Material app bar and existing
+theme). Dashboard and module entry screens expose the same profile action;
+detail/form screens retain their contextual actions and back navigation.
+
+Main owns the weight summary, quick weight editor, weight history and activity
+journal entry. The activity journal uses the same DailyDateBar as Food and
+supports prior days. Weight projections and charts live on WeightHistoryScreen.
+Health workout import runs from the application dashboard lifecycle, not Food.
+Food shows intake, goal, macros, meal summaries, water, fasting, micronutrients,
+nutrition trends and recipes/products. Activity energy still contributes to the
+existing calorie-goal calculation according to the existing policy; it is not
+a separate input on the Food screen. Food's add sheet contains no activity.
+The shared HomeBloc and existing persistence are intentionally retained until
+the domain/DI split; global vs. Food settings still need separation.

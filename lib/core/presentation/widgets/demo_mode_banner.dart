@@ -5,7 +5,7 @@ import 'package:opennutritracker/core/utils/demo/demo_seeder.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
-/// Persistent banner shown on the Food module while the
+/// Persistent banner shown on the dashboard and Food while the
 /// active profile holds seeded sample data (see
 /// `lib/core/utils/demo/demo_seeder.dart` and `ConfigEntity.isDemoData`).
 /// Tapping "Set up your profile" wipes the sample data (via

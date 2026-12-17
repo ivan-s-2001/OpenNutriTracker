@@ -21,8 +21,8 @@ import 'package:opennutritracker/core/utils/health_rationale_service.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
-/// App-level dashboard. Feature screens and their state are mounted only
-/// when their module is opened.
+/// App-level dashboard: shared measurements and registered module entries.
+/// The common daily data provider is reused without mounting Food.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 

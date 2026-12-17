@@ -7,7 +7,7 @@ import 'package:opennutritracker/core/presentation/widgets/activity_vertial_list
 import 'package:opennutritracker/core/presentation/widgets/copy_or_delete_dialog.dart';
 import 'package:opennutritracker/core/presentation/widgets/delete_dialog.dart';
 import 'package:opennutritracker/core/presentation/widgets/edit_activity_dialog.dart';
-import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/core/presentation/widgets/daily_date_bar.dart';
 import 'package:opennutritracker/core/utils/calc/met_calc.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
@@ -16,10 +16,23 @@ import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dar
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
-class HomeActivityScreen extends StatelessWidget {
+class HomeActivityScreen extends StatefulWidget {
   final HomeBloc bloc;
   final DateTime? selectedDay;
   const HomeActivityScreen({super.key, required this.bloc, this.selectedDay});
+
+  @override
+  State<HomeActivityScreen> createState() => _HomeActivityScreenState();
+}
+
+class _HomeActivityScreenState extends State<HomeActivityScreen> {
+  late DateTime? _selectedDay = widget.selectedDay;
+  HomeBloc get bloc => widget.bloc;
+
+  void _selectDate(DateTime? day) {
+    setState(() => _selectedDay = day);
+    if (day != null) locator<CalendarDayBloc>().add(LoadCalendarDayEvent(day));
+  }
 
   @override
   Widget build(BuildContext context) => SectionScreen(
@@ -30,38 +43,50 @@ class HomeActivityScreen extends StatelessWidget {
         if (state is! HomeLoadedState) {
           return const Center(child: CircularProgressIndicator());
         }
-        final selected = selectedDay;
-        if (selected == null) return _buildList(context, state.userActivityList);
-        return BlocBuilder<CalendarDayBloc, CalendarDayState>(
-          bloc: locator<CalendarDayBloc>(),
-          builder: (context, historical) {
-            if (historical is! CalendarDayLoaded ||
-                !DateUtils.isSameDay(historical.selectedDay, selected)) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return _buildList(context, historical.userActivityList);
-          },
+        final today = DateUtils.dateOnly(bloc.currentDay);
+        final picked = _selectedDay;
+        final selected = picked != null && !picked.isAfter(today) ? picked : today;
+        final isToday = DateUtils.isSameDay(selected, today);
+        return Column(
+          children: [
+            DailyDateBar(
+              selected: selected,
+              today: today,
+              onDateChanged: _selectDate,
+              identifier: 'activity-date-picker',
+            ),
+            Expanded(
+              child: isToday
+                  ? _buildList(context, state.userActivityList, today, false)
+                  : BlocBuilder<CalendarDayBloc, CalendarDayState>(
+                      bloc: locator<CalendarDayBloc>(),
+                      builder: (context, historical) {
+                        if (historical is! CalendarDayLoaded ||
+                            !DateUtils.isSameDay(historical.selectedDay, selected)) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                        return _buildList(context, historical.userActivityList, selected, true);
+                      },
+                    ),
+            ),
+          ],
         );
       },
     ),
   );
 
-  Widget _buildList(BuildContext context, List<UserActivityEntity> activities) {
-    final day = selectedDay ?? DateUtils.dateOnly(bloc.currentDay);
+  Widget _buildList(BuildContext context, List<UserActivityEntity> activities,
+      DateTime day, bool historical) {
     return ListView(
+      key: PageStorageKey('activity-day-$day'),
       children: [
-        if (selectedDay != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),
-            child: Text(MaterialLocalizations.of(context).formatFullDate(day)),
-          ),
         ActivityVerticalList(
-          day: selectedDay ?? DateTime.now(),
+          day: historical ? day : DateTime.now(),
           title: S.of(context).activityLabel,
           userActivityList: activities,
-          onItemLongPressedCallback: (context, activity) => _actions(context, activity, day),
+          onItemLongPressedCallback: (context, activity) => _actions(context, activity, day, historical),
           onItemTappedCallback: (context, activity) => _edit(context, activity, day),
-          onCopyActivityCallback: selectedDay == null ? null : _copyToToday,
+          onCopyActivityCallback: historical ? _copyToToday : null,
         ),
       ],
     );
@@ -70,11 +95,11 @@ class HomeActivityScreen extends StatelessWidget {
   void _refresh(DateTime day) {
     bloc.add(const LoadItemsEvent());
     locator<DiaryBloc>().add(const LoadDiaryYearEvent());
-    if (selectedDay != null) locator<CalendarDayBloc>().add(LoadCalendarDayEvent(day));
+    if (_selectedDay != null) locator<CalendarDayBloc>().add(LoadCalendarDayEvent(_selectedDay!));
   }
 
-  Future<void> _actions(BuildContext context, UserActivityEntity activity, DateTime day) async {
-    if (selectedDay != null) {
+  Future<void> _actions(BuildContext context, UserActivityEntity activity, DateTime day, bool historical) async {
+    if (historical) {
       final copy = await showDialog<bool>(
         context: context, builder: (_) => const CopyOrDeleteDialog(),
       );

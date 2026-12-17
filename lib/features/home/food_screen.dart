@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_header.dart';
-import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/content_width.dart';
 import 'package:opennutritracker/core/presentation/widgets/add_item_bottom_sheet.dart';
@@ -70,7 +69,7 @@ class _FoodScreenState extends State<FoodScreen> {
       useSafeArea: true,
       builder: (BuildContext context) {
         return AddItemBottomSheet(
-          day: _selectedDate ?? locator<HomeBloc>().currentDay,
+          day: _selectedDate ?? DateTime.now(),
           showActivityTracking: false,
           usesImperialUnits: config.usesImperialFoodUnits,
           suggestedType: MealTypeSuggester.suggestFromTime(

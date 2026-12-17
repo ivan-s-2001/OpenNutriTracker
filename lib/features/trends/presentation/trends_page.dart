@@ -2,20 +2,13 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
-import 'package:opennutritracker/core/domain/entity/weight_log_entity.dart';
-import 'package:opennutritracker/core/domain/usecase/add_weight_log_usecase.dart';
-import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
-import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
-import 'package:opennutritracker/features/profile/presentation/widgets/set_weight_dialog.dart';
-import 'package:opennutritracker/features/profile/presentation/widgets/weight_trend_chart.dart';
 import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_calc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
@@ -85,14 +78,6 @@ class _TrendsView extends StatelessWidget {
               rangeDays: state.windowDays,
               palette: palette,
               usesImperialUnits: state.usesImperialFoodUnits,
-            ),
-            const SizedBox(height: Dimens.spacing16),
-            _WeightCard(
-              entries: state.weight,
-              bodyWeightUnit: state.bodyWeightUnit,
-              targetWeightKg: state.targetWeightKg,
-              rangeDays: state.windowDays,
-              palette: palette,
             ),
           ],
         );
@@ -530,138 +515,5 @@ class _MacrosTrendCard extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class _WeightCard extends StatelessWidget {
-  final List<WeightLogEntity> entries;
-  final BodyWeightUnit bodyWeightUnit;
-  final double? targetWeightKg;
-  final int rangeDays;
-  final AppPalette palette;
-  const _WeightCard({
-    required this.entries,
-    required this.bodyWeightUnit,
-    required this.targetWeightKg,
-    required this.rangeDays,
-    required this.palette,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final projection = weightProjection(
-      [for (final e in entries) (date: e.date, kg: e.weightKg)],
-      targetWeightKg,
-    );
-    return AppCard(
-      padding: const EdgeInsets.all(Dimens.spacing20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: AutoSizeText(S.of(context).weightHistoryWeightLabel,
-                    style: text.titleMedium,
-                    maxLines: 1,
-                    minFontSize: 12,
-                    overflow: TextOverflow.ellipsis),
-              ),
-              Semantics(
-                identifier: 'trends-log-weight',
-                // Tight bounds: without this the node inherits the whole
-                // card's box (the container gotcha) and coordinate taps miss.
-                container: true,
-                child: IconButton(
-                  tooltip: S.of(context).weightHistoryAddEntry,
-                  icon: const Icon(Icons.add_rounded),
-                  onPressed: () => _logWeight(context),
-                ),
-              ),
-            ],
-          ),
-          if (projection != null)
-            Text(
-              _projectionLabel(context, projection),
-              style: text.bodySmall?.copyWith(color: palette.textMuted),
-            ),
-          const SizedBox(height: Dimens.spacing12),
-          WeightTrendChart(
-            entries: entries,
-            bodyWeightUnit: bodyWeightUnit,
-            targetWeightKg: targetWeightKg,
-            windowDays: rangeDays,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// One-line weight outlook: the weekly rate of change (in the user's unit),
-  /// plus a rough number of weeks to the target when one is set and the trend
-  /// is heading toward it.
-  String _projectionLabel(
-    BuildContext context,
-    ({double ratePerWeek, int? weeksToTarget}) projection,
-  ) {
-    final String rateStr;
-    switch (bodyWeightUnit) {
-      case BodyWeightUnit.kg:
-        final rate = projection.ratePerWeek;
-        final sign = rate >= 0 ? '+' : '';
-        rateStr = '$sign${rate.toStringAsFixed(1)} ${S.of(context).kgLabel}';
-      case BodyWeightUnit.lb:
-        final rate = projection.ratePerWeek * 2.20462;
-        final sign = rate >= 0 ? '+' : '';
-        rateStr = '$sign${rate.toStringAsFixed(1)} ${S.of(context).lbsLabel}';
-      case BodyWeightUnit.st:
-        // Decimal stones for rate display.
-        final rate = projection.ratePerWeek * 2.20462 / 14;
-        final sign = rate >= 0 ? '+' : '';
-        rateStr = '$sign${rate.toStringAsFixed(2)} ${S.of(context).stLabel}';
-    }
-    var label = '$rateStr${S.of(context).trendsPerWeekSuffix}';
-    if (projection.weeksToTarget != null) {
-      label += ' · ~${projection.weeksToTarget} '
-          '${S.of(context).trendsWeeksToGoalLabel}';
-    }
-    return label;
-  }
-
-  /// Logs a weight entry from the trends view, reusing the same dialog and
-  /// persistence path as the home weight chip, then reloads the trend so the
-  /// chart reflects the new point. Keeping weight editable here means it no
-  /// longer lives only behind the home widget.
-  Future<void> _logWeight(BuildContext context) async {
-    final trendsBloc = context.read<TrendsBloc>();
-    final rangeDays = trendsBloc.state is TrendsLoaded
-        ? (trendsBloc.state as TrendsLoaded).rangeDays
-        : 7;
-    final user = await locator<GetUserUsecase>().getUserData();
-    if (!context.mounted) return;
-    final entered = await showDialog<({double weight, DateTime date})>(
-      context: context,
-      builder: (_) => SetWeightDialog(
-        initialKg: user.weightKG,
-        unit: bodyWeightUnit,
-        allowDateSelection: true,
-      ),
-    );
-    if (entered == null) return;
-    // The dialog now always returns kg in the weight slot.
-    final kg = entered.weight;
-    final d = entered.date;
-    await locator<AddWeightLogUsecase>().addEntry(
-      WeightLogEntity(
-        date: DateTime(d.year, d.month, d.day),
-        weightKg: kg,
-      ),
-    );
-    final updated = await locator<GetUserUsecase>().getUserData();
-    await locator<ProfileBloc>().updateUser(updated);
-    if (context.mounted) {
-      trendsBloc.add(LoadTrendsEvent(rangeDays: rangeDays));
-    }
   }
 }
