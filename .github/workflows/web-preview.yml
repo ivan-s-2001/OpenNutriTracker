@@ -42,14 +42,18 @@ jobs:
           test/unit_test/edit_meal_simple_mode_scale_test.dart
           test/core/presentation/main_screen_test.dart
       - name: Capture actual Flutter visual review frames (not approved baselines)
+        timeout-minutes: 5
         run: >-
           flutter test --update-goldens --dart-define=CAPTURE_DESIGN=true
-          --plain-name "export food reference frame"
+          --name "export (food|product) reference frame"
           test/features/home/home_date_picker_test.dart
+          test/features/meal_detail/meal_detail_design_test.dart
       - uses: actions/upload-artifact@v4
         with:
           name: food-visual-review
-          path: test/features/home/visual/*.png
+          path: |
+            test/features/home/visual/*.png
+            test/features/meal_detail/visual/*.png
           if-no-files-found: error
       - run: flutter build web
       - uses: actions/upload-artifact@v4
