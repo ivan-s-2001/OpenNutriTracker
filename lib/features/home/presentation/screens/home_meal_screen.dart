@@ -23,7 +23,9 @@ class HomeMealScreen extends StatefulWidget {
   final AddMealType type;
   final HomeBloc bloc;
   final DateTime? selectedDay;
-  const HomeMealScreen({super.key, required this.type, required this.bloc, this.selectedDay});
+  /// Reuse the same editing and sorting flow directly in the food diary.
+  final bool embedded;
+  const HomeMealScreen({super.key, required this.type, required this.bloc, this.selectedDay, this.embedded = false});
 
   @override
   State<HomeMealScreen> createState() => _HomeMealScreenState();
@@ -53,9 +55,8 @@ class _HomeMealScreenState extends State<HomeMealScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => SectionScreen(
-    title: widget.type.getTypeName(context),
-    child: BlocBuilder<HomeBloc, HomeState>(
+  Widget build(BuildContext context) {
+    final content = BlocBuilder<HomeBloc, HomeState>(
       bloc: widget.bloc,
       builder: (context, state) {
         if (state is! HomeLoadedState) {
@@ -74,8 +75,11 @@ class _HomeMealScreenState extends State<HomeMealScreen> {
           },
         );
       },
-    ),
-  );
+    );
+    return widget.embedded
+        ? content
+        : SectionScreen(title: widget.type.getTypeName(context), child: content);
+  }
 
   Widget _buildList(HomeLoadedState state, CalendarDayLoaded? history) {
     final type = widget.type;
@@ -86,15 +90,7 @@ class _HomeMealScreenState extends State<HomeMealScreen> {
       AddMealType.snackType => (history?.snackIntakeList ?? state.snackIntakeList, history?.snackKcalTarget ?? state.snackKcalTarget),
     };
     final day = widget.selectedDay ?? DateUtils.dateOnly(widget.bloc.currentDay);
-    return ListView(
-      padding: const EdgeInsets.only(bottom: Dimens.spacing24),
-      children: [
-        if (widget.selectedDay != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),
-            child: Text(MaterialLocalizations.of(context).formatFullDate(day)),
-          ),
-        IntakeVerticalList(
+    final list = IntakeVerticalList(
           day: widget.selectedDay ?? DateTime.now(),
           title: type.getTypeName(context),
           listIcon: type.getIntakeType().getIconData(),
@@ -105,13 +101,24 @@ class _HomeMealScreenState extends State<HomeMealScreen> {
           mealKcalTarget: target,
           trackedDayEntity: history?.trackedDayEntity,
           detailMode: true,
+          compactHeader: widget.embedded,
           sortType: _sort,
           onSortTypeChanged: _setSort,
           onDeleteIntakeCallback: (intake, _) => _delete(intake, day),
           onItemLongPressedCallback: (context, intake) => _confirmDelete(context, intake, day),
           onItemTappedCallback: (context, intake, imperial) => _edit(context, intake, imperial, day),
           onCopyIntakeCallback: history == null ? null : _copyToToday,
-        ),
+    );
+    if (widget.embedded) return list;
+    return ListView(
+      padding: const EdgeInsets.only(bottom: Dimens.spacing24),
+      children: [
+        if (widget.selectedDay != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),
+            child: Text(MaterialLocalizations.of(context).formatFullDate(day)),
+          ),
+        list,
       ],
     );
   }
