@@ -14,6 +14,7 @@ import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/section_group.dart';
 import 'package:opennutritracker/core/presentation/widgets/calories_profile_info_dialog.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/bounds/validator.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
@@ -760,13 +761,14 @@ class _IconChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
+    final original = AppDesignTokens.of(context).isOriginal;
     return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
+      width: original ? 40 : 28,
+      height: original ? 40 : 28,
+      decoration: original ? BoxDecoration(
         color: accent.withValues(alpha: 0.12),
         borderRadius: Dimens.borderRadiusS,
-      ),
+      ) : null,
       child: IconTheme(
         data: IconThemeData(color: accent, size: 22),
         child: Center(child: iconWidget ?? Icon(icon, color: accent, size: 22)),
