@@ -215,7 +215,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                           ),
                           const SizedBox(width: 16.0),
                           Expanded(
-                            child: DropdownButtonFormField(
+                            child: DropdownButtonFormField<String>(
                               isExpanded: true,
                               itemHeight: null,
                               // A dense field keeps the chosen serving to one
