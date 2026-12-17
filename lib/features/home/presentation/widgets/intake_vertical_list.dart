@@ -174,7 +174,14 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
             fat: totalFatsGram,
             carbs: totalCarbsGram,
             showMacros: widget.showMealMacros,
-            trailing: sectionMenu,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.onSortTypeChanged != null && widget.intakeList.isNotEmpty)
+                  _buildSortMenu(context),
+                sectionMenu,
+              ],
+            ),
           )
         else
           Container(
@@ -243,7 +250,17 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                       intake: intakeEntity,
                       onItemTapped: widget.onItemTappedCallback,
                       onItemLongPressed: widget.onItemLongPressedCallback,
-                      onDelete: () => widget.onItemLongPressedCallback?.call(context, intakeEntity),
+                      onDelete: widget.onItemLongPressedCallback == null ? null : () => widget.onItemLongPressedCallback?.call(context, intakeEntity),
+                      onCopy: widget.onCopyIntakeCallback == null ? null : () async {
+                        final selected = await showDialog<AddMealType>(
+                          context: context,
+                          builder: (_) => CopyDialog(initialValue: widget.addMealType),
+                        );
+                        if (selected != null && context.mounted) {
+                          widget.onCopyIntakeCallback?.call(intakeEntity, null, selected);
+                        }
+                      },
+                      sortType: widget.sortType,
                       onShare: () => _shareIntakes([intakeEntity], title: S.of(context).shareFoodLabel, fileBaseName: 'food_qr'),
                       firstListElement: false,
                       usesImperialUnits: widget.usesImperialUnits,
@@ -353,12 +370,12 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
               final shouldDeleteIntakes = await showDialog<bool>(
                   context: context,
                   builder: (context) => const DeleteAllDialog());
-              if (shouldDeleteIntakes != null) {
+              if (shouldDeleteIntakes == true) {
                 for (IntakeEntity intake in intakes) {
                   onDeleteIntake(intake, trackedDay);
                 }
-                break;
               }
+              break;
             case VerticalListPopupMenuSelections.onShare:
               if (context.mounted) {
                 await _shareIntakes(
@@ -405,15 +422,15 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<VerticalListPopupMenuSelections>>[
               if (widget.onCopyIntakeCallback != null &&
-                  totalKcal > 0)
+                  widget.intakeList.isNotEmpty)
                 PopupMenuItem<VerticalListPopupMenuSelections>(
                     value: VerticalListPopupMenuSelections.onCopy,
                     child: Text(S.of(context).dialogCopyLabel)),
-              if (totalKcal > 0)
+              if (widget.intakeList.isNotEmpty)
                 PopupMenuItem<VerticalListPopupMenuSelections>(
                     value: VerticalListPopupMenuSelections.onDelete,
                     child: Text(S.of(context).deleteAllLabel)),
-              if (totalKcal > 0)
+              if (widget.intakeList.isNotEmpty)
                 PopupMenuItem<VerticalListPopupMenuSelections>(
                     value: VerticalListPopupMenuSelections.onShare,
                     child: Text(S.of(context).shareMealLabel)),

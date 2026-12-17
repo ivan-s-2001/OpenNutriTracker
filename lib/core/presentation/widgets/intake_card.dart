@@ -27,6 +27,7 @@ class IntakeCard extends StatelessWidget {
   final Function(BuildContext, IntakeEntity, bool)? onItemTapped;
   final VoidCallback? onShare;
   final VoidCallback? onDelete;
+  final VoidCallback? onCopy;
   final bool firstListElement;
   final bool usesImperialUnits;
   final DiarySortType? sortType;
@@ -38,6 +39,7 @@ class IntakeCard extends StatelessWidget {
     this.onItemTapped,
     this.onShare,
     this.onDelete,
+    this.onCopy,
     required this.firstListElement,
     required this.usesImperialUnits,
     this.sortType,
@@ -141,7 +143,7 @@ class IntakeCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (onShare != null || onDelete != null)
+                if (onShare != null || onDelete != null || onCopy != null)
                   Semantics(
                     identifier: 'intake-item-menu',
                     container: true,
@@ -158,6 +160,10 @@ class IntakeCard extends StatelessWidget {
                             identifier: 'intake-share-food',
                             child: Text(s.shareFoodLabel),
                           ),
+                        ),
+                        if (onCopy != null) PopupMenuItem<void>(
+                          onTap: onCopy,
+                          child: Text(s.dialogCopyLabel),
                         ),
                         if (onDelete != null) PopupMenuItem<void>(
                           onTap: onDelete,

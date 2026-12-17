@@ -137,7 +137,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               identifier: 'nav-diary',
               child: TextButton(
                 onPressed: () => _pickDay(selected, today),
-                child: Text(local.formatFullDate(selected), textAlign: TextAlign.center),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.calendar_today_outlined, size: 18),
+                    const SizedBox(width: Dimens.spacing8),
+                    Flexible(child: Text(local.formatFullDate(selected), textAlign: TextAlign.center)),
+                  ],
+                ),
               ),
             ),
           ),
