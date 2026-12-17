@@ -29,8 +29,8 @@ class MealDetailNutrimentsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     final textStyleNormal =
         Theme.of(context).textTheme.bodyMedium?.copyWith(color: palette.textStrong) ??
             const TextStyle();

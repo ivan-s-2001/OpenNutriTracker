@@ -415,7 +415,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
     // itself when the user explicitly opens it. The header still shows
     // "Today's nutrients" so the affordance is discoverable.
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -773,7 +773,7 @@ class _NutrientRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
     final ratio = reference > 0 ? value / reference : 0.0;
     final clamped = ratio.clamp(0.0, 1.0).toDouble();

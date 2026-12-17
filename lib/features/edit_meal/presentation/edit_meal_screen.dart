@@ -245,7 +245,7 @@ class _EditMealScreenState extends State<EditMealScreen> {
     final usesKj = context.watch<EnergyUnitProvider>().usesKilojoules;
     _maybeReinterpretKcalField(usesKj);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     return SafeArea(
       child: Scaffold(
         backgroundColor: palette.canvas,
@@ -1125,7 +1125,7 @@ class _SaveForLaterField extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.of(context);
     return AppCard(
       color: palette.surfaceMuted,
       onTap: () => onChanged(!value),

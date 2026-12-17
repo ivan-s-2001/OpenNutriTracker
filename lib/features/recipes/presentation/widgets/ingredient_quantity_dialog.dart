@@ -103,8 +103,8 @@ class _IngredientQuantitySheetState extends State<_IngredientQuantitySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     final fieldBorder = OutlineInputBorder(
       borderRadius: Dimens.borderRadiusS,
       borderSide: BorderSide(color: palette.border, width: Dimens.hairline),

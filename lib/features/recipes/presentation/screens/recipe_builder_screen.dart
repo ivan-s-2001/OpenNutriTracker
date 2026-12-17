@@ -92,8 +92,8 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+
+    final palette = AppPalette.of(context);
     final fieldBorder = _fieldBorder(palette);
     return BlocConsumer<RecipeBuilderBloc, RecipeBuilderState>(
       bloc: _bloc,
