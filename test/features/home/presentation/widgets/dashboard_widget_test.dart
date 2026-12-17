@@ -139,7 +139,7 @@ void main() {
     await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900)));
     await tester.pumpAndSettle();
     expect(find.text('750'), findsOneWidget);
-    expect(find.text('/2000'), findsOneWidget);
+    expect(find.text('/2000 ml'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     final ring = tester.widget<CircularProgressIndicator>(find.byKey(const ValueKey('water-progress')));
     expect(ring.value, closeTo(750 / 2000, 0.0001));
