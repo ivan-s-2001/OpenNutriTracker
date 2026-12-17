@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/add_meal/data/data_sources/external_food_data_source.dart';
 
 import 'package:collection/collection.dart';
 import 'package:logging/logging.dart';
@@ -98,6 +99,28 @@ class SpFoodDataSource {
       Sentry.captureException(exception, stackTrace: stacktrace);
       return Future.error(exception);
     }
+  }
+
+  /// Existing backend view has an indexed barcode column. Match only valid
+  /// GTIN representations, then verify the returned code again.
+  Future<List<SpFoodDTO>> fetchBarcodeResults(String barcode) async {
+    final gtin = canonicalGtin(barcode);
+    if (gtin == null) return const [];
+    final enabledSources = await _enabledSources();
+    if (enabledSources != null && enabledSources.isEmpty) return const [];
+    final variants = <String>{
+      for (final length in [8, 12, 13, 14])
+        if (gtin.substring(0, 14 - length).split('').every((c) => c == '0'))
+          gtin.substring(14 - length),
+    };
+    var query = locator<SupabaseClient>().from(SPConst.foodSummaryTable)
+        .select().inFilter(SPConst.foodBarcode, variants.toList());
+    if (enabledSources != null) {
+      query = query.inFilter(SPConst.foodSource, enabledSources);
+    }
+    final rows = await query.limit(25).timeout(ExternalFoodDataSource.timeout);
+    return rows.map(SpFoodDTO.fromJson)
+        .where((row) => canonicalGtin(row.barcode) == gtin).toList();
   }
 
   Future<List<SpFoodDTO>> _searchInLocale(
@@ -249,10 +272,10 @@ class SpFoodDataSource {
   Future<List<String>?> _enabledSources() async {
     final toggles = await locator<ConfigDataSource>().getFoodSourceToggles();
     if (toggles == null) return null;
-    final enabled = SPConst.foodSourceDisplayNames.keys
-        .where((code) => toggles[code] ?? true)
-        .toList();
-    if (enabled.length == SPConst.foodSourceDisplayNames.length) return null;
+    final backendSources = SPConst.foodSourceDisplayNames.keys
+        .where((code) => !code.startsWith('external_')).toList();
+    final enabled = backendSources.where((code) => toggles[code] ?? true).toList();
+    if (enabled.length == backendSources.length) return null;
     return enabled;
   }
 
