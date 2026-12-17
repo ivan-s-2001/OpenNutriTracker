@@ -6,6 +6,8 @@ import 'package:get_it/get_it.dart';
 import 'package:opennutritracker/core/domain/entity/kcal_goal_breakdown_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_breakdown_usecase.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
+import 'package:opennutritracker/core/styles/app_theme.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/dashboard_widget.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
@@ -24,11 +26,12 @@ class _FakeBreakdownUsecase extends Fake implements GetKcalGoalBreakdownUsecase 
   Future<KcalGoalBreakdownEntity> getBreakdown() async => breakdown;
 }
 
-Widget _wrap(Widget child, {Locale locale = const Locale('en'), double scale = 1}) {
+Widget _wrap(Widget child, {Locale locale = const Locale('en'), double scale = 1, ThemeData? theme}) {
   return ChangeNotifierProvider(
     create: (_) => EnergyUnitProvider(usesKilojoules: false),
     child: MaterialApp(
       locale: locale,
+      theme: theme,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
         child: child!,
@@ -199,5 +202,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('active reference theme preserves daily indicators in ${dark ? 'dark' : 'light'} mode', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final palette = dark ? AppDesignTokens.custom.darkPalette : AppDesignTokens.custom.lightPalette;
+      await tester.pumpWidget(_wrap(
+        dashboardWidget(totalKcalLeft: 1900),
+        locale: const Locale('ru'),
+        theme: buildAppTheme(palette, variant: AppDesignVariant.custom),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.widget<LinearProgressIndicator>(find.byKey(const ValueKey('nutrition-energy-progress'))).color, palette.accent);
+      expect(tester.widget<CircularProgressIndicator>(find.byKey(const ValueKey('water-progress'))).color, palette.water);
+      expect(find.byType(LinearProgressIndicator), findsNWidgets(4));
+      expect(tester.getSize(find.byType(DashboardWidget)).height, lessThan(200));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
 }
