@@ -103,35 +103,30 @@ class _HomeOverviewState extends State<HomeOverview> {
         const SizedBox(height: Dimens.spacing12),
         for (final (type, intakes, target, share) in meals)
           if (IntakeVerticalList.isShown(sharePct: share, intakes: intakes))
-            Column(
+            MealSummaryCard(
               key: ValueKey(type),
-              children: [
-                MealSummaryCard(
-                  type: type,
-                  intakes: intakes,
-                  targetKcal: target,
-                  showMealMacros: state.showMealMacros,
-                  expanded: _expanded.contains(type),
-                  onOpen: () => setState(() {
-                    if (!_expanded.remove(type)) _expanded.add(type);
-                    storage?.writeState(context, _expanded.toList(), identifier: storageId);
-                  }),
-                  onAdd: () => Navigator.of(context).pushNamed(
-                    NavigationOptions.addMealRoute,
-                    arguments: AddMealScreenArguments(
-                      type, selectedDay ?? DateTime.now(),
-                    ),
-                  ),
-                ),
-                if (_expanded.contains(type))
-                  HomeMealScreen(
-                    key: ValueKey((type, day)),
-                    type: type,
-                    bloc: bloc,
-                    selectedDay: selectedDay,
-                    embedded: true,
-                  ),
-              ],
+              type: type,
+              intakes: intakes,
+              targetKcal: target,
+              showMealMacros: state.showMealMacros,
+              expanded: _expanded.contains(type),
+              onOpen: () => setState(() {
+                if (!_expanded.remove(type)) _expanded.add(type);
+                storage?.writeState(context, _expanded.toList(), identifier: storageId);
+              }),
+              onAdd: () => Navigator.of(context).pushNamed(
+                NavigationOptions.addMealRoute,
+                arguments: AddMealScreenArguments(type, selectedDay ?? DateTime.now()),
+              ),
+              body: _expanded.contains(type)
+                  ? HomeMealScreen(
+                      key: ValueKey((type, day)),
+                      type: type,
+                      bloc: bloc,
+                      selectedDay: selectedDay,
+                      embedded: true,
+                    )
+                  : null,
             ),
         const SizedBox(height: Dimens.spacing12),
         if (isToday) const FastingHomeChip(),
