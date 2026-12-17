@@ -490,7 +490,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     ).showSnackBar(SnackBar(content: Text(S.of(context).infoAddedIntakeLabel)));
     Navigator.of(
       context,
-    ).popUntil(namedRouteOrFirst(NavigationOptions.mainRoute));
+    ).popUntil(logOriginOrFirst);
   }
 
   // #212: Check if this meal was already added today for the same meal type

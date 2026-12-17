@@ -1911,6 +1911,6 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
     ).showSnackBar(SnackBar(content: Text(S.of(context).infoAddedIntakeLabel)));
     Navigator.of(
       context,
-    ).popUntil(ModalRoute.withName(NavigationOptions.mainRoute));
+    ).popUntil(logOriginOrFirst);
   }
 }

@@ -325,7 +325,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     );
     Navigator.of(
       context,
-    ).popUntil(namedRouteOrFirst(NavigationOptions.mainRoute));
+    ).popUntil(logOriginOrFirst);
   }
 }
 

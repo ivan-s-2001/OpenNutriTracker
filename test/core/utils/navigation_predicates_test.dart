@@ -76,6 +76,21 @@ void main() {
     expect(find.text('mealDetail'), findsNothing);
   });
 
+  group('logOriginOrFirst', () {
+    for (final origin in ['main', 'homeMeal', 'homeActivity', 'diary']) {
+      testWidgets('returns to $origin after logging', (tester) async {
+        final stack = origin == 'main'
+            ? ['main', 'addMeal', 'mealDetail']
+            : ['main', origin, 'addMeal', 'mealDetail'];
+        final navigator = await pumpStack(tester, stack);
+        navigator.popUntil(logOriginOrFirst);
+        await tester.pumpAndSettle();
+        expect(find.text(origin), findsOneWidget);
+        expect(find.text('mealDetail'), findsNothing);
+      });
+    }
+  });
+
   group('namedRouteOrFirst with pushNamedAndRemoveUntil', () {
     testWidgets('keeps the first route when the named one is absent',
         (tester) async {

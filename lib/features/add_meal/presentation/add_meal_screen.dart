@@ -1018,7 +1018,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
     ).showSnackBar(SnackBar(content: Text(S.of(context).infoAddedIntakeLabel)));
     Navigator.of(
       context,
-    ).popUntil(namedRouteOrFirst(NavigationOptions.mainRoute));
+    ).popUntil(logOriginOrFirst);
   }
 
   void _refreshLoggedDays(int written) {

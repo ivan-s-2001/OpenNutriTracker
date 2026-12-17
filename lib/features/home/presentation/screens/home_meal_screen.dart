@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 import 'package:opennutritracker/core/presentation/widgets/delete_dialog.dart';
+import 'package:opennutritracker/core/presentation/section_screen.dart';
 import 'package:opennutritracker/core/presentation/widgets/edit_dialog.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
@@ -18,9 +19,9 @@ class HomeMealScreen extends StatelessWidget {
   const HomeMealScreen({super.key, required this.type, required this.bloc});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(type.getTypeName(context))),
-    body: BlocBuilder<HomeBloc, HomeState>(
+  Widget build(BuildContext context) => SectionScreen(
+    title: type.getTypeName(context),
+    child: BlocBuilder<HomeBloc, HomeState>(
       bloc: bloc,
       builder: (context, state) {
         if (state is! HomeLoadedState) {

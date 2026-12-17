@@ -83,6 +83,7 @@ class HomeOverview extends StatelessWidget {
               targetKcal: target,
               showMealMacros: state.showMealMacros,
               onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                settings: const RouteSettings(name: NavigationOptions.homeMealRoute),
                 builder: (_) => HomeMealScreen(type: type, bloc: bloc),
               )),
             ),
@@ -110,6 +111,7 @@ class HomeOverview extends StatelessWidget {
             title: s.activityLabel,
             subtitle: '${activityMinutes.round()} ${s.minuteShortLabel} · ${EnergyDisplay.formatWithUnit(context, activityKcal)}',
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              settings: const RouteSettings(name: NavigationOptions.homeActivityRoute),
               builder: (_) => HomeActivityScreen(bloc: bloc),
             )),
           ),
