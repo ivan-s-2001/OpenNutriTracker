@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -31,6 +30,7 @@ class IntakeCard extends StatelessWidget {
   final bool firstListElement;
   final bool usesImperialUnits;
   final DiarySortType? sortType;
+  final bool grouped;
 
   const IntakeCard({
     required super.key,
@@ -43,6 +43,7 @@ class IntakeCard extends StatelessWidget {
     required this.firstListElement,
     required this.usesImperialUnits,
     this.sortType,
+    this.grouped = false,
   });
 
   @override
@@ -64,38 +65,19 @@ class IntakeCard extends StatelessWidget {
             locale: Localizations.localeOf(context).toString(),
             decimalDigits: 1,
           ).format(macro.$1);
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Dimens.spacing16,
-        vertical: Dimens.spacing4,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onItemTapped != null
-              ? () => onTappedItem(context, usesImperialUnits)
-              : null,
-          onLongPress: onItemLongPressed != null
-              ? () => onLongPressedItem(context)
-              : null,
-          child: AppCard(
-            borderRadius: Dimens.radiusM,
-            padding: const EdgeInsets.all(Dimens.spacing12),
-            child: Row(
+    final row = Row(
               children: [
-                _Thumbnail(intake: intake, palette: palette),
-                const SizedBox(width: Dimens.spacing12),
+                _Thumbnail(intake: intake, palette: palette, size: grouped ? 36 : thumbSize),
+                SizedBox(width: grouped ? Dimens.spacing8 : Dimens.spacing12),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AutoSizeText(
+                      Text(
                         intake.meal.name ?? "?",
                         style: textTheme.titleSmall?.copyWith(color: palette.textStrong),
-                        maxLines: 1,
-                        minFontSize: 11,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
@@ -173,7 +155,30 @@ class IntakeCard extends StatelessWidget {
                     ),
                   ),
               ],
-            ),
+    );
+    final tap = onItemTapped != null ? () => onTappedItem(context, usesImperialUnits) : null;
+    final longPress = onItemLongPressed != null ? () => onLongPressedItem(context) : null;
+    if (grouped) {
+      return InkWell(
+        onTap: tap,
+        onLongPress: longPress,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+          child: row,
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),
+      child: AppCard(
+        borderRadius: Dimens.radiusM,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: tap,
+          onLongPress: longPress,
+          child: Padding(
+            padding: const EdgeInsets.all(Dimens.spacing12),
+            child: row,
           ),
         ),
       ),
@@ -194,8 +199,9 @@ class IntakeCard extends StatelessWidget {
 class _Thumbnail extends StatelessWidget {
   final IntakeEntity intake;
   final AppPalette palette;
+  final double size;
 
-  const _Thumbnail({required this.intake, required this.palette});
+  const _Thumbnail({required this.intake, required this.palette, required this.size});
 
   @override
   Widget build(BuildContext context) {
@@ -216,8 +222,8 @@ class _Thumbnail extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(Dimens.radiusS),
       child: SizedBox(
-        width: IntakeCard.thumbSize,
-        height: IntakeCard.thumbSize,
+        width: size,
+        height: size,
         child: content,
       ),
     );
