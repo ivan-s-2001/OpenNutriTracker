@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
-import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/meal_nutrition_header.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
@@ -51,179 +50,136 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     ));
   }
 
-  void _openWaterDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (_) => LogWaterDialog(usesImperialUnits: widget.usesImperialUnits),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final palette = AppPalette.of(context);
     final hasGoal = widget.totalKcalDaily > 0;
-    final exceeded = hasGoal && widget.totalKcalLeft < 0;
-    final unit = EnergyDisplay.unitLabel(context);
-    final energy = EnergyDisplay.formatValue(context, widget.totalKcalSupplied);
-    final goal = EnergyDisplay.formatValue(context, widget.totalKcalDaily);
-    final remaining = EnergyDisplay.formatValue(context, widget.totalKcalLeft.abs());
-    final water = widget.waterMl;
-    final waterGoal = widget.waterGoalMl;
-    final waterUnit = widget.usesImperialUnits ? s.flOzUnit : s.mlLabel;
-    int waterAmount(int ml) => widget.usesImperialUnits
-        ? UnitCalc.mlToFlOz(ml.toDouble()).round() : ml;
-    final waterText = water == null
-        ? '—'
-        : waterGoal != null && waterGoal > 0
-            ? '${waterAmount(water)} / ${waterAmount(waterGoal)}'
-            : '${waterAmount(water)}';
+    final remaining = EnergyDisplay.formatWithUnit(
+      context, widget.totalKcalLeft.abs(),
+    );
+    final caption = hasGoal
+        ? '${widget.totalKcalLeft < 0 ? s.energyTooMuchLabel : s.energyLeftLabel}: $remaining'
+        : null;
 
-    Widget metric(String label, String value, Color color,
-        {double? progress, Key? key}) => _Metric(
-          key: key, label: label, value: value, color: color,
-          progress: progress,
-        );
-    double? progress(double value, double target) =>
-        target > 0 ? (value / target).clamp(0.0, 1.0).toDouble() : null;
-    Widget macro(String label, double intake, double target, Color color) =>
-        metric(label, target > 0 ? '${intake.round()} / ${target.round()} g'
-            : '${intake.round()} g', color, progress: progress(intake, target));
-
-    final calories = Semantics(
-      identifier: 'home-kcal-gauge',
-      label: hasGoal ? '$energy / $goal $unit' : '$energy $unit',
-      hint: widget.showGoalInfo ? s.settingsKcalGoalInfoLabel : null,
-      button: widget.showGoalInfo,
-      excludeSemantics: true,
-      onTap: widget.showGoalInfo ? _openKcalGoalInfoScreen : null,
-      child: InkWell(
-        borderRadius: Dimens.borderRadiusS,
-        onTap: widget.showGoalInfo ? _openKcalGoalInfoScreen : null,
-        child: metric(
-          unit,
-          hasGoal ? '$energy / $goal' : energy,
-          exceeded ? Theme.of(context).colorScheme.error : palette.accent,
-          key: const ValueKey('food-energy'),
-          progress: progress(widget.totalKcalSupplied, widget.totalKcalDaily),
-        ),
-      ),
-    );
-    final balance = metric(
-      exceeded ? s.energyTooMuchLabel : s.energyLeftLabel,
-      hasGoal ? '$remaining $unit' : '—',
-      exceeded ? Theme.of(context).colorScheme.error : palette.textStrong,
-    );
-    final hydration = Semantics(
-      identifier: 'home-water-chip',
-      button: water != null,
-      label: '${s.trendsWaterLabel}: $waterText $waterUnit',
-      excludeSemantics: true,
-      onTap: water != null ? _openWaterDialog : null,
-      child: InkWell(
-        borderRadius: Dimens.borderRadiusS,
-        onTap: water != null ? _openWaterDialog : null,
-        child: _Metric(
-          label: '${s.trendsWaterLabel} · $waterUnit',
-          value: waterText,
-          color: palette.protein,
-          progress: water == null || waterGoal == null
-              ? null : progress(water.toDouble(), waterGoal.toDouble()),
-          action: water == null ? null : const Semantics(
-            identifier: 'home-water-edit',
-            child: Icon(Icons.add_rounded, size: 16),
-          ),
-        ),
-      ),
-    );
-    final macros = [
-      macro(s.proteinLabel, widget.totalProteinsIntake, widget.totalProteinsGoal, palette.protein),
-      macro(s.fatLabel, widget.totalFatsIntake, widget.totalFatsGoal, palette.fat),
-      macro(s.carbsLabel, widget.totalCarbsIntake, widget.totalCarbsGoal, palette.carbs),
-    ];
-    Widget row(List<Widget> children) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const SizedBox(width: Dimens.spacing12),
-          Expanded(child: children[i]),
-        ],
-      ],
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),
-      child: AppCard(
-        padding: const EdgeInsets.all(Dimens.spacing12),
-        child: LayoutBuilder(builder: (context, constraints) {
-          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-          final available = constraints.maxWidth / scale;
-          final cells = [calories, balance, hydration, ...macros];
-          // ContentWidth caps the complete screen at 720 dp; allow one row
-          // inside that cap when the text still has enough space.
-          if (available >= 620) return row(cells);
-          if (available < 245) {
-            return Column(children: [
-              for (var i = 0; i < cells.length; i += 2) ...[
-                if (i > 0) const SizedBox(height: Dimens.spacing8),
-                row(cells.sublist(i, i + 2)),
-              ],
-            ]);
-          }
-          return Column(children: [
-            row([calories, balance, hydration]),
-            const SizedBox(height: Dimens.spacing12),
-            row(macros),
-          ]);
-        }),
+    return MealNutritionHeader(
+      compact: true,
+      consumedKcal: widget.totalKcalSupplied,
+      targetKcal: widget.totalKcalDaily,
+      protein: widget.totalProteinsIntake,
+      fat: widget.totalFatsIntake,
+      carbs: widget.totalCarbsIntake,
+      proteinTarget: widget.totalProteinsGoal,
+      fatTarget: widget.totalFatsGoal,
+      carbsTarget: widget.totalCarbsGoal,
+      showMacros: true,
+      energyIdentifier: 'home-kcal-gauge',
+      energyHint: widget.showGoalInfo ? s.settingsKcalGoalInfoLabel : null,
+      onEnergyTap: widget.showGoalInfo ? _openKcalGoalInfoScreen : null,
+      energyCaption: caption,
+      trailing: _WaterCircle(
+        amountMl: widget.waterMl,
+        goalMl: widget.waterGoalMl,
+        imperial: widget.usesImperialUnits,
       ),
     );
   }
 }
 
-class _Metric extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  final double? progress;
-  final Widget? action;
+/// One functional progress ring, not an additional card or decorative border.
+class _WaterCircle extends StatelessWidget {
+  final int? amountMl;
+  final int? goalMl;
+  final bool imperial;
 
-  const _Metric({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.color,
-    this.progress,
-    this.action,
+  const _WaterCircle({
+    required this.amountMl,
+    required this.goalMl,
+    required this.imperial,
   });
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     final palette = AppPalette.of(context);
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(child: Text(label, style: text.labelSmall?.copyWith(color: palette.textMuted))),
-            if (action != null) action!,
-          ]),
-          const SizedBox(height: 4),
-          Text(value, style: text.titleSmall?.copyWith(
-            color: color, fontWeight: FontWeight.w700,
-          )),
-          if (progress != null) ...[
-            const SizedBox(height: 6),
-            LinearProgressIndicator(
-              value: progress,
-              minHeight: 3,
-              borderRadius: BorderRadius.circular(2),
-              backgroundColor: palette.surfaceMuted,
-              color: color,
-            ),
-          ],
-        ],
+    final amount = amountMl;
+    final goal = goalMl;
+    final unit = imperial ? s.flOzUnit : s.mlLabel;
+    final editable = amount != null;
+    int display(int ml) => imperial ? UnitCalc.mlToFlOz(ml.toDouble()).round() : ml;
+    final currentText = amount == null ? '—' : '${display(amount)}';
+    final targetText = amount != null && goal != null && goal > 0
+        ? '/ ${display(goal)} $unit'
+        : unit;
+    final progress = amount != null && goal != null && goal > 0
+        ? (amount / goal).clamp(0.0, 1.0).toDouble() : 0.0;
+    void open() => showDialog<void>(
+      context: context,
+      builder: (_) => LogWaterDialog(usesImperialUnits: imperial),
+    );
+
+    return Semantics(
+      identifier: 'home-water-chip',
+      label: '${s.trendsWaterLabel}: $currentText $targetText',
+      button: editable,
+      onTap: editable ? open : null,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(40),
+        onTap: editable ? open : null,
+        child: SizedBox(
+          width: 76,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 68,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned.fill(
+                      child: CircularProgressIndicator(
+                        key: const ValueKey('water-progress'),
+                        value: progress,
+                        strokeWidth: 4,
+                        strokeCap: StrokeCap.round,
+                        color: palette.protein,
+                        backgroundColor: palette.surfaceMuted,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.water_drop_rounded, size: 12, color: palette.protein),
+                            Text(currentText, style: text.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800, color: palette.textStrong,
+                            )),
+                            Text(targetText, style: text.labelSmall?.copyWith(
+                              color: palette.textMuted,
+                            )),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(child: Text(s.trendsWaterLabel, textAlign: TextAlign.center,
+                    style: text.labelSmall?.copyWith(color: palette.textMuted))),
+                  if (editable) const Icon(Icons.add_rounded, size: 14),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
