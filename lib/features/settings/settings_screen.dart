@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
@@ -576,18 +577,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: S.of(context).settingsFoodSourcesSubtitle,
                     onTap: () => _openFoodSourcesScreen(context),
                   ),
-                  SettingsTile(
-                    identifier: 'settings-health-sync',
-                    palette: palette,
-                    icon: Icons.favorite_rounded,
-                    // The platform's own product name, so the row reads as
-                    // the thing users already know ("Health Connect"), not
-                    // as a generic feature label.
-                    title: healthPlatformName,
-                    subtitle: S.of(context).settingsHealthSyncSubtitle,
-                    showChevron: true,
-                    onTap: () => _openHealthSyncScreen(context),
-                  ),
+                  // Health Connect and HealthKit have no browser API.
+                  if (!kIsWeb)
+                    SettingsTile(
+                      identifier: 'settings-health-sync',
+                      palette: palette,
+                      icon: Icons.favorite_rounded,
+                      // The platform's own product name, so the row reads as
+                      // the thing users already know ("Health Connect"), not
+                      // as a generic feature label.
+                      title: healthPlatformName,
+                      subtitle: S.of(context).settingsHealthSyncSubtitle,
+                      showChevron: true,
+                      onTap: () => _openHealthSyncScreen(context),
+                    ),
                   // Hidden with the rest of the AI features (#1518); the Show AI
                   // features switch under Display brings it back.
                   if (!_aiHidden)

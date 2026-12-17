@@ -20,7 +20,7 @@ jobs:
       - run: flutter pub get
       - run: flutter gen-l10n
       - run: dart run build_runner build --delete-conflicting-outputs
-      - name: Test search and QR codecs in Chrome
+      - name: Test search, QR codecs and web UI in Chrome
         run: >-
           flutter test --platform chrome
           test/unit_test/meal_relevance_ranker_test.dart
@@ -29,6 +29,7 @@ jobs:
           test/unit_test/shared_recipe_payload_test.dart
           test/unit_test/app_design_test.dart
           test/core/utils/navigation_predicates_test.dart
+          test/features/settings/presentation/widgets/health_sync_web_test.dart
       - run: flutter build web
       - uses: actions/upload-artifact@v4
         with:

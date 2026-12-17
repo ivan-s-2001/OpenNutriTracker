@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
@@ -26,8 +27,9 @@ import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
 /// are product names, so they are deliberately not localized. Lives here
 /// because it is a presentation-layer label; the settings row that leads to
 /// this screen shows the same name and reads it from here.
-String get healthPlatformName =>
-    Platform.isIOS ? 'Apple Health' : 'Health Connect';
+String get healthPlatformName => kIsWeb
+    ? 'Health sync'
+    : healthStoreReadsBodyFat ? 'Apple Health' : 'Health Connect';
 
 /// Whether the platform health store is asked for body fat as well as
 /// workouts, which decides whether the disclosure mentions it.
@@ -42,7 +44,7 @@ String get healthPlatformName =>
 /// read there again, both have to change together — a disclosure that omits
 /// what is read is an under-disclosure, which is the direction Play
 /// penalises.
-bool get healthStoreReadsBodyFat => Platform.isIOS;
+bool get healthStoreReadsBodyFat => !kIsWeb && Platform.isIOS;
 
 /// Settings → Health sync: opts into importing finished workouts from Health
 /// Connect / Apple Health, and tunes how much of the energy those workouts
@@ -93,7 +95,7 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (!kIsWeb) _load();
   }
 
   Future<void> _load() async {
@@ -309,6 +311,17 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final textTheme = Theme.of(context).textTheme;
+    // The native route can still be opened directly. Do not initialize
+    // platform services or offer unavailable permissions in a browser.
+    if (kIsWeb) {
+      return Scaffold(
+        appBar: AppBar(title: Text(s.settingsHealthSyncSubtitle)),
+        body: Padding(
+          padding: const EdgeInsets.all(Dimens.spacing16),
+          child: Text(s.healthSyncUnavailableLabel),
+        ),
+      );
+    }
     final canEdit = _isAvailable && _importEnabled && !_busy;
     return Scaffold(
       appBar: AppBar(title: Text(healthPlatformName)),
