@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -24,6 +25,18 @@ Future<void> loadVisualReviewFont(WidgetTester tester) async {
     final loader = FontLoader('PreviewSans');
     loader.addFont(Future.value(ByteData.sublistView(await font.readAsBytes())));
     await loader.load();
+    // Flutter's widget test engine uses Ahem even for icon families unless
+    // they are registered. Use the actual bundled application icon fonts.
+    final manifest = await rootBundle.loadString('FontManifest.json');
+    final families = (jsonDecode(manifest) as List).cast<Map<String, dynamic>>();
+    for (final family in families.where((f) =>
+        f['family'] == 'MaterialIcons' || f['family'] == 'CustomIcons')) {
+      final icons = FontLoader(family['family'] as String);
+      for (final entry in (family['fonts'] as List)) {
+        icons.addFont(rootBundle.load(entry['asset'] as String));
+      }
+      await icons.load();
+    }
   });
 }
 
