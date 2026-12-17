@@ -78,8 +78,8 @@ class MealNutritionHeader extends StatelessWidget {
     final progress = LinearProgressIndicator(
       key: const ValueKey('nutrition-energy-progress'),
       value: hasTarget ? (consumed / target).clamp(0.0, 1.0).toDouble() : 0,
-      minHeight: 6,
-      borderRadius: BorderRadius.circular(3),
+      minHeight: compact ? 7 : 6,
+      borderRadius: BorderRadius.circular(4),
       backgroundColor: palette.surfaceMuted,
       color: energyColor,
     );
@@ -207,7 +207,7 @@ class MealNutritionHeader extends StatelessWidget {
               Dimens.spacing16, Dimens.spacing8, Dimens.spacing16, Dimens.spacing12,
             ),
       child: AppCard(
-        padding: EdgeInsets.all(compact ? Dimens.spacing12 : Dimens.spacing16),
+        padding: const EdgeInsets.all(Dimens.spacing16),
         child: regularLayout,
       ),
     );
