@@ -26,6 +26,7 @@ import 'package:opennutritracker/features/home/domain/entity/shared_meal_payload
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/home/presentation/screens/import_meal_scanner_screen.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/shared_meal_import_dialogs.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/meal_nutrition_header.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/shared_meal_importer.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
@@ -159,61 +160,10 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = AppPalette.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final textTheme = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(
-            Dimens.spacing16,
-            Dimens.spacing20,
-            Dimens.spacing12,
-            Dimens.spacing8,
-          ),
-          alignment: Alignment.centerLeft,
-          child: Row(
-            children: [
-              if (!widget.detailMode) Container(
-                padding: const EdgeInsets.all(Dimens.spacing8),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: Dimens.borderRadiusS,
-                ),
-                child: Icon(widget.listIcon, size: 20, color: accent),
-              ),
-              if (!widget.detailMode) const SizedBox(width: Dimens.spacing12),
-              Expanded(
-                child: AutoSizeText(
-                  widget.detailMode ? _buildHeaderSummary(context) : widget.title,
-                  maxLines: widget.detailMode ? 2 : 1,
-                  minFontSize: 14,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleLarge?.copyWith(
-                    color: palette.textStrong,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: Dimens.spacing8),
-              if (!widget.detailMode && _shouldShowHeaderSummary)
-                Flexible(
-                  child: Text(
-                    _buildHeaderSummary(context),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelMedium?.copyWith(
-                      color: palette.textMuted,
-                      fontWeight: FontWeight.w700,
-                      height: 1.3,
-                    ),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              if (widget.onSortTypeChanged != null && totalKcal > 0)
-                _buildSortMenu(context),
-              Semantics(
+    final sectionMenu = Semantics(
                   identifier: 'intake-section-menu',
                   // Tight bounds: without this the node inherits the flex
                   // Row's full-width box and coordinate taps miss the button.
@@ -322,7 +272,69 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                               child: Text(S.of(context).pasteCodeLabel),
                             ),
                           ),
-                        ])),
+                        ]));
+    return Column(
+      children: [
+        if (widget.detailMode)
+          MealNutritionHeader(
+            consumedKcal: totalKcal,
+            targetKcal: widget.mealKcalTarget,
+            protein: totalProteinsGram,
+            fat: totalFatsGram,
+            carbs: totalCarbsGram,
+            showMacros: widget.showMealMacros,
+            trailing: sectionMenu,
+          )
+        else
+        Container(
+          padding: const EdgeInsets.fromLTRB(
+            Dimens.spacing16,
+            Dimens.spacing20,
+            Dimens.spacing12,
+            Dimens.spacing8,
+          ),
+          alignment: Alignment.centerLeft,
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(Dimens.spacing8),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: Dimens.borderRadiusS,
+                ),
+                child: Icon(widget.listIcon, size: 20, color: accent),
+              ),
+              const SizedBox(width: Dimens.spacing12),
+              Expanded(
+                child: AutoSizeText(
+                  widget.title,
+                  maxLines: 1,
+                  minFontSize: 14,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleLarge?.copyWith(
+                    color: palette.textStrong,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Dimens.spacing8),
+              if (_shouldShowHeaderSummary)
+                Flexible(
+                  child: Text(
+                    _buildHeaderSummary(context),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: palette.textMuted,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+              if (widget.onSortTypeChanged != null && totalKcal > 0)
+                _buildSortMenu(context),
+              sectionMenu,
             ],
           ),
         ),
@@ -439,7 +451,6 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
 
   Widget _buildSortMenu(BuildContext context) {
     final current = widget.sortType ?? DiarySortType.timeAdded;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = AppPalette.of(context);
     return Semantics(
       identifier: 'diary-section-sort-menu',
