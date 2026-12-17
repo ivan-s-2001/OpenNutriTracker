@@ -14,6 +14,7 @@ import 'package:opennutritracker/features/add_meal/presentation/add_meal_screen.
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/home/presentation/screens/home_meal_screen.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/meal_summary_card.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/features/home/home_page.dart';
 import 'package:opennutritracker/core/domain/usecase/import_workouts_usecase.dart';
@@ -207,6 +208,10 @@ void main() {
     expect(find.byType(HomePage), findsOneWidget);
     expect(tester.widget<HomeMealScreen>(find.byType(HomeMealScreen)).embedded, isTrue);
     expect(find.byType(IntakeVerticalList), findsOneWidget);
+    expect(find.ancestor(of: find.byType(IntakeVerticalList), matching: find.byType(MealSummaryCard)), findsOneWidget);
+    expect(find.bySemanticsIdentifier('add-meal-placeholder'), findsNothing);
+    expect(find.bySemanticsIdentifier('home-meal-add-breakfastType'), findsOneWidget);
+    expect(find.bySemanticsIdentifier('intake-section-menu'), findsOneWidget);
     await tester.ensureVisible(breakfast);
     await tester.tap(breakfast);
     await pumpFrames(tester);
