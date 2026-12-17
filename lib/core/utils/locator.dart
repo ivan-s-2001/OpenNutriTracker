@@ -483,6 +483,7 @@ Future<void> initLocator() async {
       locator(),
       locator<ToggleFavouriteMealUsecase>(),
       externalFood: locator<ExternalFoodDataSource>(),
+      backendBarcodeLookup: locator<ProductsRepository>().getSupabaseFoodsByBarcode,
     ),
   );
   locator.registerLazySingleton<GetIntakeUsecase>(
