@@ -9,9 +9,11 @@ AppBar appHeader(
   BuildContext context, {
   required String title,
   bool showProfile = false,
+  Color? backgroundColor,
   List<Widget> actions = const [],
 }) => AppBar(
   title: Text(title),
+  backgroundColor: backgroundColor,
   actions: [
     ...actions,
     if (showProfile)
