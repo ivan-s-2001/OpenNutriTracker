@@ -38,6 +38,9 @@ class IntakeVerticalList extends StatefulWidget {
   final List<IntakeEntity> intakeList;
   final bool usesImperialUnits;
   final bool showMealMacros;
+  /// A dedicated meal route has no other drop targets. Use normal row
+  /// gestures there rather than intercepting long presses with dragging.
+  final bool detailMode;
   final Function(IntakeEntity intake, TrackedDayEntity? trackedDayEntity)
   onDeleteIntakeCallback;
   final Function(BuildContext, IntakeEntity)? onItemLongPressedCallback;
@@ -72,6 +75,7 @@ class IntakeVerticalList extends StatefulWidget {
     required this.intakeList,
     required this.usesImperialUnits,
     this.showMealMacros = true,
+    this.detailMode = false,
     required this.onDeleteIntakeCallback,
     this.onItemLongPressedCallback,
     this.onItemDragCallback,
@@ -171,7 +175,7 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
           alignment: Alignment.centerLeft,
           child: Row(
             children: [
-              Container(
+              if (!widget.detailMode) Container(
                 padding: const EdgeInsets.all(Dimens.spacing8),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.12),
@@ -179,11 +183,11 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                 ),
                 child: Icon(widget.listIcon, size: 20, color: accent),
               ),
-              const SizedBox(width: Dimens.spacing12),
+              if (!widget.detailMode) const SizedBox(width: Dimens.spacing12),
               Expanded(
                 child: AutoSizeText(
-                  widget.title,
-                  maxLines: 1,
+                  widget.detailMode ? _buildHeaderSummary(context) : widget.title,
+                  maxLines: widget.detailMode ? 2 : 1,
                   minFontSize: 14,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(
@@ -193,7 +197,7 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                 ),
               ),
               const SizedBox(width: Dimens.spacing8),
-              if (_shouldShowHeaderSummary)
+              if (!widget.detailMode && _shouldShowHeaderSummary)
                 Flexible(
                   child: Text(
                     _buildHeaderSummary(context),
@@ -330,7 +334,18 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
             return Column(
               children: [
                 for (final intakeEntity in widget.intakeList)
-                  LongPressDraggable<IntakeEntity>(
+                  if (widget.detailMode)
+                    IntakeCard(
+                      key: ValueKey(intakeEntity.id),
+                      intake: intakeEntity,
+                      onItemTapped: widget.onItemTappedCallback,
+                      onItemLongPressed: widget.onItemLongPressedCallback,
+                      onDelete: () => widget.onItemLongPressedCallback?.call(context, intakeEntity),
+                      onShare: () => _shareIntakes([intakeEntity], title: S.of(context).shareFoodLabel, fileBaseName: 'food_qr'),
+                      firstListElement: false,
+                      usesImperialUnits: widget.usesImperialUnits,
+                    )
+                  else LongPressDraggable<IntakeEntity>(
                     key: ValueKey(intakeEntity.id),
                     data: intakeEntity,
                     onDragStarted: () => widget.onItemDragCallback?.call(true),

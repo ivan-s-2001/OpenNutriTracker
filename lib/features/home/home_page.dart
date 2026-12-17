@@ -10,7 +10,6 @@ import 'package:opennutritracker/core/presentation/widgets/empty_hint.dart';
 import 'package:opennutritracker/core/presentation/widgets/low_kcal_warning_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/calorie_goal_calc.dart';
-import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 import 'package:opennutritracker/core/domain/entity/user_activity_entity.dart';
 import 'package:opennutritracker/core/presentation/widgets/activity_vertial_list.dart';
@@ -26,6 +25,8 @@ import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dar
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/dashboard_widget.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/meal_summary_card.dart';
+import 'package:opennutritracker/features/home/presentation/screens/home_meal_screen.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/fasting_home_chip.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/quick_water_widget.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
@@ -245,77 +246,51 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 onItemTappedCallback: onActivityItemTapped,
                 onItemDragCallback: onActivityItemDrag,
               ),
-            // #150 follow-up: a 0% share (e.g. OMAD sets snack to 0) hides an
-            // empty section so the home view doesn't carry a header the user
-            // explicitly opted out of. A section that holds intakes always
-            // shows, so they stay editable and deletable (#1305).
+            // The dashboard is an overview. Food rows and meal actions
+            // live on the selected meal screen, not in the home scroll.
             if (IntakeVerticalList.isShown(
               sharePct: breakfastSharePct,
               intakes: breakfastIntakeList,
             ))
-              IntakeVerticalList(
-                day: DateTime.now(),
-                title: S.of(context).breakfastLabel,
-                listIcon: IntakeTypeEntity.breakfast.getIconData(),
-                addMealType: AddMealType.breakfastType,
-                intakeList: breakfastIntakeList,
-                onDeleteIntakeCallback: onDeleteIntake,
-                onItemDragCallback: onIntakeItemDrag,
-                onItemTappedCallback: onIntakeItemTapped,
-                usesImperialUnits: usesImperialUnits,
-                showMealMacros: showMealMacros,
-                mealKcalTarget: breakfastKcalTarget,
+              _mealSummary(
+                context,
+                AddMealType.breakfastType,
+                breakfastIntakeList,
+                breakfastKcalTarget,
+                showMealMacros,
               ),
             if (IntakeVerticalList.isShown(
               sharePct: lunchSharePct,
               intakes: lunchIntakeList,
             ))
-              IntakeVerticalList(
-                day: DateTime.now(),
-                title: S.of(context).lunchLabel,
-                listIcon: IntakeTypeEntity.lunch.getIconData(),
-                addMealType: AddMealType.lunchType,
-                intakeList: lunchIntakeList,
-                onDeleteIntakeCallback: onDeleteIntake,
-                onItemDragCallback: onIntakeItemDrag,
-                onItemTappedCallback: onIntakeItemTapped,
-                usesImperialUnits: usesImperialUnits,
-                showMealMacros: showMealMacros,
-                mealKcalTarget: lunchKcalTarget,
+              _mealSummary(
+                context,
+                AddMealType.lunchType,
+                lunchIntakeList,
+                lunchKcalTarget,
+                showMealMacros,
               ),
             if (IntakeVerticalList.isShown(
               sharePct: dinnerSharePct,
               intakes: dinnerIntakeList,
             ))
-              IntakeVerticalList(
-                day: DateTime.now(),
-                title: S.of(context).dinnerLabel,
-                addMealType: AddMealType.dinnerType,
-                listIcon: IntakeTypeEntity.dinner.getIconData(),
-                intakeList: dinnerIntakeList,
-                onDeleteIntakeCallback: onDeleteIntake,
-                onItemDragCallback: onIntakeItemDrag,
-                onItemTappedCallback: onIntakeItemTapped,
-                usesImperialUnits: usesImperialUnits,
-                showMealMacros: showMealMacros,
-                mealKcalTarget: dinnerKcalTarget,
+              _mealSummary(
+                context,
+                AddMealType.dinnerType,
+                dinnerIntakeList,
+                dinnerKcalTarget,
+                showMealMacros,
               ),
             if (IntakeVerticalList.isShown(
               sharePct: snackSharePct,
               intakes: snackIntakeList,
             ))
-              IntakeVerticalList(
-                day: DateTime.now(),
-                title: S.of(context).snackLabel,
-                listIcon: IntakeTypeEntity.snack.getIconData(),
-                addMealType: AddMealType.snackType,
-                intakeList: snackIntakeList,
-                onDeleteIntakeCallback: onDeleteIntake,
-                onItemDragCallback: onIntakeItemDrag,
-                onItemTappedCallback: onIntakeItemTapped,
-                usesImperialUnits: usesImperialUnits,
-                showMealMacros: showMealMacros,
-                mealKcalTarget: snackKcalTarget,
+              _mealSummary(
+                context,
+                AddMealType.snackType,
+                snackIntakeList,
+                snackKcalTarget,
+                showMealMacros,
               ),
             const SizedBox(height: 48.0),
           ],
@@ -380,6 +355,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ],
     );
   }
+
+  Widget _mealSummary(
+    BuildContext context,
+    AddMealType type,
+    List<IntakeEntity> intakes,
+    double target,
+    bool showMealMacros,
+  ) => MealSummaryCard(
+    type: type,
+    intakes: intakes,
+    targetKcal: target,
+    showMealMacros: showMealMacros,
+    onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => HomeMealScreen(type: type, bloc: _homeBloc),
+    )),
+  );
 
   void onActivityItemLongPressed(
     BuildContext context,

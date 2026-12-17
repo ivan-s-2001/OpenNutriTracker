@@ -112,5 +112,18 @@ class HomeLoadedState extends HomeState {
     waterGoalMl,
     waterIntakes,
     showActivityTracking,
+    showMealMacros,
+    breakfastKcalTarget,
+    lunchKcalTarget,
+    dinnerKcalTarget,
+    snackKcalTarget,
+    breakfastSharePct,
+    lunchSharePct,
+    dinnerSharePct,
+    snackSharePct,
+    totalKcalSupplied,
+    totalCarbsIntake,
+    totalFatsIntake,
+    totalProteinsIntake,
   ];
 }
