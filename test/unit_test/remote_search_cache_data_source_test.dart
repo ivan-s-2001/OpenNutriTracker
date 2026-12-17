@@ -204,6 +204,19 @@ void main() {
       expect(ds.getByBarcode('Z'), isNull);
     });
 
+    test('external GTIN lookup does not replace an OFF detail record', () async {
+      await ds.cache(_meal(
+        code: 'ext:usda:04006381333931:123', name: 'USDA',
+        source: MealSourceDBO.fdc, detailed: true,
+      ));
+      expect(ds.getDetailedByBarcode('4006381333931'), isNull);
+      expect(ds.getExternalDetailedByBarcode('4006381333931')?.name, 'USDA');
+      expect(ds.getExternalDetailedByBarcode('4006381333932'), isNull);
+      await ds.cache(_meal(code: '4006381333931', name: 'OFF', detailed: true));
+      expect(ds.getDetailedByBarcode('4006381333931')?.name, 'OFF');
+      expect(ds.count, 2);
+    });
+
     group('detailed flag (thin search vs full product)', () {
       test('getDetailedByBarcode ignores thin entries, returns full ones',
           () async {
