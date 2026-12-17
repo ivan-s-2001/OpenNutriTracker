@@ -39,66 +39,78 @@ class _MealSearchBarState extends State<MealSearchBar> {
     super.dispose();
   }
 
+  void _changed(String input) {
+    widget.searchStringListener.value = input;
+    widget.onSearchChanged?.call(input);
+  }
+
+  void _submit() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    widget.onSearchSubmit(_searchTextController.text);
+  }
+
   @override
   Widget build(BuildContext context) {
-
     final palette = AppPalette.of(context);
-    final accent = Theme.of(context).colorScheme.primary;
-    return Row(
-      children: [
-        Flexible(
-          flex: 1,
-          child: Semantics(
-            identifier: 'meal-search-field',
-            child: TextField(
-              controller: _searchTextController,
-              textInputAction: TextInputAction.search,
-              style: Theme.of(context).textTheme.bodyLarge,
-              onChanged: (input) {
-                widget.searchStringListener.value = input;
-                widget.onSearchChanged?.call(input);
-              },
-              onSubmitted: widget.onSearchSubmit,
-              decoration: InputDecoration(
-                hintText: S.of(context).searchLabel,
-                hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(color: palette.textMuted),
-                prefixIcon: Icon(Icons.search_rounded, size: 24, color: palette.textMuted),
-                suffixIcon: widget.onBarcodePressed != null
-                    ? Semantics(
-                        identifier: 'meal-search-barcode',
-                        child: IconButton(
-                          icon: Icon(CustomIcons.barcode_scan, size: 22, color: palette.textMuted),
-                          tooltip: S.of(context).scanProductLabel,
-                          onPressed: widget.onBarcodePressed,
-                        ),
-                      )
-                    : null,
-                filled: true,
-                contentPadding:
-                    const EdgeInsets.symmetric(vertical: Dimens.spacing16, horizontal: Dimens.spacing16),
-              ),
+    final s = S.of(context);
+    return Semantics(
+      identifier: 'meal-search-field',
+      child: TextField(
+        controller: _searchTextController,
+        textInputAction: TextInputAction.search,
+        style: Theme.of(context).textTheme.bodyLarge,
+        onChanged: _changed,
+        onSubmitted: widget.onSearchSubmit,
+        decoration: InputDecoration(
+          hintText: s.searchLabel,
+          hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(color: palette.textMuted),
+          prefixIcon: Semantics(
+            identifier: 'meal-search-submit',
+            container: true,
+            child: IconButton(
+              onPressed: _submit,
+              tooltip: s.searchLabel,
+              icon: Icon(Icons.search_rounded, size: 22, color: palette.textMuted),
             ),
           ),
-        ),
-        const SizedBox(width: Dimens.spacing12),
-        Semantics(
-          identifier: 'meal-search-submit',
-          child: IconButton(
-            onPressed: () {
-              FocusManager.instance.primaryFocus?.unfocus(); // Hide Keyboard
-              widget.onSearchSubmit(_searchTextController.text);
-            },
-            icon: const Icon(Icons.search_rounded, size: 24),
-            tooltip: S.of(context).searchLabel,
-            style: IconButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-              backgroundColor: accent,
-              padding: const EdgeInsets.all(Dimens.spacing12),
-              shape: const RoundedRectangleBorder(borderRadius: Dimens.borderRadiusM),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _searchTextController,
+            builder: (context, value, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (value.text.isNotEmpty)
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    color: palette.textMuted,
+                    onPressed: () {
+                      _searchTextController.clear();
+                      _changed('');
+                      // Submit-only callers still need the empty query.
+                      if (widget.onSearchChanged == null) widget.onSearchSubmit('');
+                    },
+                  ),
+                if (widget.onBarcodePressed != null)
+                  Semantics(
+                    identifier: 'meal-search-barcode',
+                    container: true,
+                    child: IconButton(
+                      icon: Icon(CustomIcons.barcode_scan, size: 22, color: palette.accent),
+                      tooltip: s.scanProductLabel,
+                      onPressed: widget.onBarcodePressed,
+                    ),
+                  ),
+              ],
             ),
           ),
+          filled: true,
+          fillColor: palette.surface,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: Dimens.spacing12,
+            horizontal: Dimens.spacing12,
+          ),
         ),
-      ],
+      ),
     );
   }
 }
