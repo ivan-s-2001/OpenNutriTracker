@@ -53,6 +53,9 @@ class MealItemCard extends StatelessWidget {
     final compact = !AppDesignTokens.of(context).isOriginal;
     final brand = mealEntity.brands?.trim();
     final energy = mealEntity.nutriments.energyKcal100;
+    final energyLabel = energy != null && energy.isFinite && energy >= 0
+        ? '${EnergyDisplay.formatWithUnit(context, energy)} · ${S.of(context).per100gmlLabel}' : null;
+    final subtitle = [if (energyLabel != null) energyLabel, if (brand != null && brand.isNotEmpty) brand].join(' · ');
     // Colored emoji is reserved for FDC base-food items where the head
     // noun reliably identifies the food ("Milk, fluid, nonfat..." → milk).
     // OFF products are branded, so a head-noun match would often be
@@ -64,11 +67,14 @@ class MealItemCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: compact ? 2 : Dimens.spacing8),
       child: AppCard(
         onTap: () => _onItemPressed(context),
-        padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 12, vertical: compact ? 8 : 12),
+        borderRadius: compact ? Dimens.radiusS : Dimens.radiusL,
+        padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 12, vertical: compact ? 8 : 12),
         child: Row(
           children: [
-            _buildThumbnail(context, palette, accent, isRecipe, emoji, compact ? 40 : Dimens.mealThumb),
-            SizedBox(width: compact ? Dimens.spacing8 : Dimens.spacing16),
+            if (!compact) ...[
+              _buildThumbnail(context, palette, accent, isRecipe, emoji, Dimens.mealThumb),
+              const SizedBox(width: Dimens.spacing16),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,26 +82,31 @@ class MealItemCard extends StatelessWidget {
                 children: [
                   Text(
                     mealEntity.name ?? '?',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: (compact ? Theme.of(context).textTheme.bodyLarge : Theme.of(context).textTheme.titleSmall)?.copyWith(
+                      fontWeight: compact ? FontWeight.w400 : FontWeight.w600,
                       color: palette.textStrong,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (brand != null && brand.isNotEmpty) ...[
+                  if (compact && subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: palette.textMuted)),
+                  ],
+                  if (!compact && brand != null && brand.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(brand, maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.textMuted)),
                   ],
-                  if (energy != null && energy.isFinite && energy >= 0) ...[
+                  if (!compact && energy != null && energy.isFinite && energy >= 0) ...[
                     const SizedBox(height: 3),
                     Text(
                       '${EnergyDisplay.formatWithUnit(context, energy)} · ${S.of(context).per100gmlLabel}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.textMuted),
                     ),
                   ],
-                  if (isRecipe || mealEntity.mealQuantity != null) ...[
+                  if (isRecipe || (!compact && mealEntity.mealQuantity != null)) ...[
                     const SizedBox(height: 2),
                     _buildSubtitle(context, palette, accent, isRecipe),
                   ],
@@ -115,7 +126,7 @@ class MealItemCard extends StatelessWidget {
               child: IconButton(
                 style: IconButton.styleFrom(
                   foregroundColor: compact ? accent : Theme.of(context).colorScheme.onPrimary,
-                  backgroundColor: compact ? accent.withValues(alpha: 0.10) : accent,
+                  backgroundColor: compact ? palette.surfaceMuted : accent,
                   shape: const CircleBorder(),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 24),
