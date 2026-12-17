@@ -27,6 +27,8 @@ jobs:
           test/unit_test/shared_meal_payload_compression_test.dart
           test/unit_test/shared_activity_payload_test.dart
           test/unit_test/shared_recipe_payload_test.dart
+          test/unit_test/app_design_test.dart
+          test/core/utils/navigation_predicates_test.dart
       - run: flutter build web
       - uses: actions/upload-artifact@v4
         with:

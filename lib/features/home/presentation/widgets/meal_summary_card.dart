@@ -35,10 +35,7 @@ class MealSummaryCard extends StatelessWidget {
     final fat = intakes.fold<double>(0, (sum, i) => sum + i.totalFatsGram);
     final carbs = intakes.fold<double>(0, (sum, i) => sum + i.totalCarbsGram);
     final energy = targetKcal > 0
-        ? s.diaryMealKcalConsumedOfTarget(
-            EnergyDisplay.formatValue(context, kcal),
-            EnergyDisplay.formatValue(context, targetKcal),
-          )
+        ? '${EnergyDisplay.formatValue(context, kcal)} / ${EnergyDisplay.formatWithUnit(context, targetKcal)}'
         : EnergyDisplay.formatWithUnit(context, kcal);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),

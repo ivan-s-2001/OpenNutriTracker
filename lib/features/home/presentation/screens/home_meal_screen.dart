@@ -37,7 +37,7 @@ class HomeMealScreen extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: Dimens.spacing24),
           children: [
             IntakeVerticalList(
-              day: bloc.currentDay,
+              day: DateTime.now(),
               title: type.getTypeName(context),
               listIcon: type.getIntakeType().getIconData(),
               addMealType: type,

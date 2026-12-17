@@ -24,7 +24,7 @@ class HomeActivityScreen extends StatelessWidget {
         return ListView(
           children: [
             ActivityVerticalList(
-              day: bloc.currentDay,
+              day: DateTime.now(),
               title: S.of(context).activityLabel,
               userActivityList: state.userActivityList,
               onItemLongPressedCallback: _delete,

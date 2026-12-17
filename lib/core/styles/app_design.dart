@@ -49,7 +49,7 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
 
 // Own visual direction: neutral cool surfaces, a reserved blue action colour,
 // and separate, consistent nutrition roles. Both themes have their own
-// contrast-tested foreground values; user accent overrides remain supported.
+// explicit foreground values; user accent overrides remain supported.
 const _customLight = AppPalette(
   brightness: Brightness.light,
   canvas: Color(0xFFF5F6F8),
