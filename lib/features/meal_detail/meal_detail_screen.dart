@@ -285,16 +285,23 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                         if (state is! MealDetailInitial) {
                           return const Center(child: CircularProgressIndicator());
                         }
-                        return _getLoadedContent(
-                          context,
-                          state.totalQuantityConverted,
-                          state.totalKcal,
-                          state.totalCarbs,
-                          state.totalFat,
-                          state.totalProtein,
-                          state.dayKcalConsumed,
-                          state.dayKcalGoal,
-                          state.isHydrating,
+                        return ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: quantityTextController,
+                          builder: (context, input, _) {
+                            final raw = double.tryParse(input.text.replaceAll(',', '.'));
+                            final valid = raw != null && raw.isFinite && raw > 0 && raw <= 10000;
+                            return _getLoadedContent(
+                              context,
+                              valid ? state.totalQuantityConverted : '',
+                              valid ? state.totalKcal : double.nan,
+                              valid ? state.totalCarbs : double.nan,
+                              valid ? state.totalFat : double.nan,
+                              valid ? state.totalProtein : double.nan,
+                              state.dayKcalConsumed,
+                              state.dayKcalGoal,
+                              state.isHydrating,
+                            );
+                          },
                         );
                       },
                     ),
@@ -465,7 +472,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
             ],
           ),
         ),
-        if (dayKcalGoal > 0) ...[
+        if (dayKcalGoal > 0 && totalKcal.isFinite && meal.nutriments.energyKcal100 != null) ...[
           const SizedBox(height: 8),
           AppCard(child: DailyKcalOverview(
             dayKcalConsumed: dayKcalConsumed,
