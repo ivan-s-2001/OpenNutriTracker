@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/badged_title.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/app_design.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 
 // The building blocks of a Settings-style screen: muted category headers
@@ -177,13 +178,14 @@ class SettingsIconChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final original = AppDesignTokens.of(context).isOriginal;
     return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
+      width: original ? 40 : 28,
+      height: original ? 40 : 28,
+      decoration: original ? BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: Dimens.borderRadiusS,
-      ),
+      ) : null,
       child: Icon(icon, color: color, size: 22),
     );
   }
