@@ -19,6 +19,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   bool _isDemoData = false;
+  DateTime? _selectedDate;
 
   /// Guards against two lifecycle events asking the platform at once. The
   /// platform side clears the flag on read, so a race would not open the
@@ -111,7 +112,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       body: Column(
         children: [
           if (_isDemoData) const DemoModeBanner(),
-          const Expanded(child: ContentWidth(child: HomePage())),
+          Expanded(child: ContentWidth(child: HomePage(
+            selectedDate: _selectedDate,
+            onDateChanged: (day) => setState(() => _selectedDate = day),
+          ))),
         ],
       ),
       floatingActionButton: Semantics(
@@ -137,7 +141,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       useSafeArea: true,
       builder: (BuildContext context) {
         return AddItemBottomSheet(
-          day: DateTime.now(),
+          day: _selectedDate ?? DateTime.now(),
           showActivityTracking: config.showActivityTracking,
           usesImperialUnits: config.usesImperialFoodUnits,
           suggestedType: MealTypeSuggester.suggestFromTime(

@@ -12,7 +12,6 @@ import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/l10n/app_locales.dart';
 import 'package:opennutritracker/core/presentation/main_screen.dart';
 import 'package:opennutritracker/core/presentation/section_screen.dart';
-import 'package:opennutritracker/features/diary/diary_page.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/core/presentation/splash_screen.dart';
@@ -413,10 +412,8 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
         NavigationOptions.splashRoute: (context) =>
             SplashScreen(userInitialized: widget.userInitialized),
         NavigationOptions.mainRoute: (context) => const MainScreen(),
-        NavigationOptions.diaryRoute: (context) => SectionScreen(
-          title: S.of(context).diaryLabel,
-          child: const DiaryPage(),
-        ),
+        // Old browser links open the same daily screen, not a second diary.
+        NavigationOptions.diaryRoute: (context) => const MainScreen(),
         NavigationOptions.trendsRoute: (context) => SectionScreen(
           title: S.of(context).trendsLabel,
           child: const TrendsPage(),

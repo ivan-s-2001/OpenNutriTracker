@@ -6,6 +6,8 @@ import 'package:opennutritracker/core/utils/calc/calorie_goal_calc.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
+import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
+import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/home/presentation/screens/home_activity_screen.dart';
 import 'package:opennutritracker/features/home/presentation/screens/home_meal_screen.dart';
@@ -23,45 +25,50 @@ import 'package:opennutritracker/generated/l10n.dart';
 class HomeOverview extends StatelessWidget {
   final HomeBloc bloc;
   final HomeLoadedState state;
-  const HomeOverview({super.key, required this.bloc, required this.state});
+  final CalendarDayLoaded? history;
+  final DateTime? selectedDay;
+  const HomeOverview({super.key, required this.bloc, required this.state, this.history, this.selectedDay});
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final meals = [
-      (AddMealType.breakfastType, state.breakfastIntakeList, state.breakfastKcalTarget, state.breakfastSharePct),
-      (AddMealType.lunchType, state.lunchIntakeList, state.lunchKcalTarget, state.lunchSharePct),
-      (AddMealType.dinnerType, state.dinnerIntakeList, state.dinnerKcalTarget, state.dinnerSharePct),
-      (AddMealType.snackType, state.snackIntakeList, state.snackKcalTarget, state.snackSharePct),
+      (AddMealType.breakfastType, history?.breakfastIntakeList ?? state.breakfastIntakeList, history?.breakfastKcalTarget ?? state.breakfastKcalTarget, history?.breakfastSharePct ?? state.breakfastSharePct),
+      (AddMealType.lunchType, history?.lunchIntakeList ?? state.lunchIntakeList, history?.lunchKcalTarget ?? state.lunchKcalTarget, history?.lunchSharePct ?? state.lunchSharePct),
+      (AddMealType.dinnerType, history?.dinnerIntakeList ?? state.dinnerIntakeList, history?.dinnerKcalTarget ?? state.dinnerKcalTarget, history?.dinnerSharePct ?? state.dinnerSharePct),
+      (AddMealType.snackType, history?.snackIntakeList ?? state.snackIntakeList, history?.snackKcalTarget ?? state.snackKcalTarget, history?.snackSharePct ?? state.snackSharePct),
     ];
-    final hasNoEntries = meals.every((m) => m.$2.isEmpty) && state.userActivityList.isEmpty;
-    final activityMinutes = state.userActivityList.fold<double>(0, (sum, a) => sum + a.duration);
-    final activityKcal = state.userActivityList.fold<double>(0, (sum, a) => sum + a.burnedKcal);
+    final activities = history?.userActivityList ?? state.userActivityList;
+    final allIntakes = meals.expand((m) => m.$2).toList();
+    final hasNoEntries = allIntakes.isEmpty && activities.isEmpty;
+    final tracked = history?.trackedDayEntity;
+    final isToday = history == null;
+    final goal = isToday ? state.totalKcalDaily : (tracked?.calorieGoal ?? 0.0);
+    final consumed = isToday ? state.totalKcalSupplied : allIntakes.fold<double>(0, (sum, i) => sum + i.totalKcal);
+    final protein = isToday ? state.totalProteinsIntake : allIntakes.fold<double>(0, (sum, i) => sum + i.totalProteinsGram);
+    final fat = isToday ? state.totalFatsIntake : allIntakes.fold<double>(0, (sum, i) => sum + i.totalFatsGram);
+    final carbs = isToday ? state.totalCarbsIntake : allIntakes.fold<double>(0, (sum, i) => sum + i.totalCarbsGram);
+    final activityMinutes = activities.fold<double>(0, (sum, a) => sum + a.duration);
+    final activityKcal = activities.fold<double>(0, (sum, a) => sum + a.burnedKcal);
 
     return ListView(
-      key: const PageStorageKey('home-overview'),
+      key: PageStorageKey('home-overview-${selectedDay ?? bloc.currentDay}'),
       padding: const EdgeInsets.only(top: Dimens.spacing8, bottom: 96),
       children: [
-        OverviewLinkCard(
-          identifier: 'nav-diary',
-          icon: Icons.calendar_today_outlined,
-          title: MaterialLocalizations.of(context).formatFullDate(bloc.currentDay),
-          subtitle: s.diaryLabel,
-          onTap: () => Navigator.of(context).pushNamed(NavigationOptions.diaryRoute),
-        ),
         DashboardWidget(
-          totalKcalDaily: state.totalKcalDaily,
-          totalKcalLeft: state.totalKcalLeft,
-          totalKcalSupplied: state.totalKcalSupplied,
-          totalKcalBurned: state.totalKcalBurned,
-          totalCarbsIntake: state.totalCarbsIntake,
-          totalFatsIntake: state.totalFatsIntake,
-          totalProteinsIntake: state.totalProteinsIntake,
-          totalCarbsGoal: state.totalCarbsGoal,
-          totalFatsGoal: state.totalFatsGoal,
-          totalProteinsGoal: state.totalProteinsGoal,
+          totalKcalDaily: goal,
+          totalKcalLeft: goal - consumed,
+          totalKcalSupplied: consumed,
+          totalKcalBurned: activityKcal,
+          totalCarbsIntake: carbs,
+          totalFatsIntake: fat,
+          totalProteinsIntake: protein,
+          totalCarbsGoal: isToday ? state.totalCarbsGoal : (tracked?.carbsGoal ?? 0.0),
+          totalFatsGoal: isToday ? state.totalFatsGoal : (tracked?.fatGoal ?? 0.0),
+          totalProteinsGoal: isToday ? state.totalProteinsGoal : (tracked?.proteinGoal ?? 0.0),
+          showGoalInfo: isToday,
         ),
-        if (CalorieGoalCalc.isBelowRecommendedDailyKcalFloor(
+        if (isToday && CalorieGoalCalc.isBelowRecommendedDailyKcalFloor(
           goalKcal: state.totalKcalDaily,
           gender: state.userGender,
           caloriesProfile: state.userCaloriesProfile,
@@ -84,11 +91,11 @@ class HomeOverview extends StatelessWidget {
               showMealMacros: state.showMealMacros,
               onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 settings: const RouteSettings(name: NavigationOptions.homeMealRoute),
-                builder: (_) => HomeMealScreen(type: type, bloc: bloc),
+                builder: (_) => HomeMealScreen(type: type, bloc: bloc, selectedDay: selectedDay),
               )),
             ),
         const SizedBox(height: Dimens.spacing12),
-        Padding(
+        if (isToday) Padding(
           padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),
           child: Wrap(
             spacing: Dimens.spacing12,
@@ -103,7 +110,7 @@ class HomeOverview extends StatelessWidget {
             ],
           ),
         ),
-        const FastingHomeChip(),
+        if (isToday) const FastingHomeChip(),
         if (state.showActivityTracking)
           OverviewLinkCard(
             identifier: 'home-activity-summary',
@@ -112,10 +119,16 @@ class HomeOverview extends StatelessWidget {
             subtitle: '${activityMinutes.round()} ${s.minuteShortLabel} · ${EnergyDisplay.formatWithUnit(context, activityKcal)}',
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
               settings: const RouteSettings(name: NavigationOptions.homeActivityRoute),
-              builder: (_) => HomeActivityScreen(bloc: bloc),
+              builder: (_) => HomeActivityScreen(bloc: bloc, selectedDay: selectedDay),
             )),
           ),
         const SizedBox(height: Dimens.spacing12),
+        if (allIntakes.isNotEmpty)
+          DailyNutrientPanel(
+            intakes: allIntakes,
+            selectedDay: selectedDay ?? bloc.currentDay,
+            trackedDay: tracked,
+          ),
         OverviewLinkCard(
           identifier: 'nav-trends',
           icon: Icons.insights_outlined,

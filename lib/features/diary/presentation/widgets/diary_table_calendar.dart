@@ -13,6 +13,7 @@ class DiaryTableCalendar extends StatefulWidget {
   final DateTime focusedDate;
   final DateTime currentDate;
   final DateTime selectedDate;
+  final bool allowFuture;
 
   final Map<String, TrackedDayEntity> trackedDaysMap;
 
@@ -29,6 +30,7 @@ class DiaryTableCalendar extends StatefulWidget {
     required this.selectedDate,
     required this.trackedDaysMap,
     required this.daysWithEntries,
+    this.allowFuture = true,
   });
 
   @override
@@ -124,7 +126,7 @@ class _DiaryTableCalendarState extends State<DiaryTableCalendar> {
           // otherwise; the Diary's today is the logical day (#1360).
           currentDay: widget.currentDate,
           firstDay: widget.currentDate.subtract(widget.calendarDurationDays),
-          lastDay: widget.currentDate.add(widget.calendarDurationDays),
+          lastDay: widget.allowFuture ? widget.currentDate.add(widget.calendarDurationDays) : widget.currentDate,
           startingDayOfWeek: StartingDayOfWeek.monday,
           onDaySelected: (selectedDay, focusedDay) {
             widget.onDateSelected(selectedDay, widget.trackedDaysMap);

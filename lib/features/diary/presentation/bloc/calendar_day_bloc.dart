@@ -37,6 +37,7 @@ class CalendarDayBloc extends Bloc<CalendarDayEvent, CalendarDayState> {
   final AddConfigUsecase _addConfigUsecase;
 
   DateTime? _currentDay;
+  int _loadVersion = 0;
 
   CalendarDayBloc(
     this._getUserActivityUsecase,
@@ -86,6 +87,7 @@ class CalendarDayBloc extends Bloc<CalendarDayEvent, CalendarDayState> {
     // before the boundary roll into the previous day's column. The
     // follow-up to #139 adds a minutes companion that travels alongside
     // the hours value through the same call chain.
+    final version = ++_loadVersion;
     final config = await _getConfigUsecase.getConfig();
     final dayStartOffsetHours = config.dayStartOffsetHours;
     final dayStartOffsetMinutes = config.dayStartOffsetMinutes;
@@ -148,7 +150,7 @@ class CalendarDayBloc extends Bloc<CalendarDayEvent, CalendarDayState> {
     // left can finish last: a Refresh of the old day racing the Load of
     // the new "today" after a day-boundary change (#1360), or two quick
     // taps on the calendar. Only the day last asked for may be shown.
-    if (day != _currentDay) return;
+    if (day != _currentDay || version != _loadVersion) return;
 
     emit(
       CalendarDayLoaded(
@@ -167,6 +169,7 @@ class CalendarDayBloc extends Bloc<CalendarDayEvent, CalendarDayState> {
         configData.mealKcalSharesPct[ConfigEntity.mealKeyDinner] ?? 0,
         configData.mealKcalSharesPct[ConfigEntity.mealKeySnack] ?? 0,
         diarySortPreferences: config.diarySortPreferences,
+        selectedDay: day,
       ),
     );
   }

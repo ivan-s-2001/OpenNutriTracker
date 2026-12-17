@@ -21,6 +21,7 @@ class DashboardWidget extends StatefulWidget {
   final double totalCarbsGoal;
   final double totalFatsGoal;
   final double totalProteinsGoal;
+  final bool showGoalInfo;
 
   const DashboardWidget({
     super.key,
@@ -34,6 +35,7 @@ class DashboardWidget extends StatefulWidget {
     required this.totalCarbsGoal,
     required this.totalFatsGoal,
     required this.totalProteinsGoal,
+    this.showGoalInfo = true,
   });
 
   @override
@@ -58,7 +60,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         ? '${S.of(context).kjLabel} ${S.of(context).energyLeftLabel}'
         : S.of(context).kcalLeftLabel;
 
-    if (widget.totalKcalLeft > widget.totalKcalDaily) {
+    if (widget.totalKcalDaily <= 0) {
+      kcalValue = widget.totalKcalSupplied;
+      kcalLabelText = usesKilojoules ? S.of(context).kjLabel : S.of(context).kcalLabel;
+    } else if (widget.totalKcalLeft > widget.totalKcalDaily) {
       kcalValue = widget.totalKcalDaily;
       gaugeValue = 0;
     } else if (widget.totalKcalLeft < 0) {
@@ -82,7 +87,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
     final palette = AppPalette.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final progressColor = widget.totalKcalLeft < 0
+    final progressColor = widget.totalKcalDaily > 0 && widget.totalKcalLeft < 0
         ? Theme.of(context).colorScheme.error
         : Theme.of(context).colorScheme.primary;
 
@@ -123,22 +128,22 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                 Semantics(
                   identifier: 'home-kcal-gauge',
                   label: '${displayValue.round()} $kcalLabelText',
-                  hint: S.of(context).settingsKcalGoalInfoLabel,
-                  button: true,
+                  hint: widget.showGoalInfo ? S.of(context).settingsKcalGoalInfoLabel : null,
+                  button: widget.showGoalInfo,
                   excludeSemantics: true,
                   // excludeSemantics strips the GestureDetector's semantic
                   // tap action along with the rest of the subtree, so the
                   // node needs its own onTap for screen readers to be able
                   // to activate the button it announces.
-                  onTap: _openKcalGoalInfoScreen,
+                  onTap: widget.showGoalInfo ? _openKcalGoalInfoScreen : null,
                   // Tapping the gauge opens the calorie-goal transparency
                   // screen, so the central number on the dashboard is one
                   // tap away from its full derivation.
                   child: Tooltip(
-                    message: S.of(context).settingsKcalGoalInfoLabel,
+                    message: widget.showGoalInfo ? S.of(context).settingsKcalGoalInfoLabel : '',
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: _openKcalGoalInfoScreen,
+                      onTap: widget.showGoalInfo ? _openKcalGoalInfoScreen : null,
                       child: CircularPercentIndicator(
                         radius: 90,
                         lineWidth: 16,
@@ -298,7 +303,7 @@ class _MacroTile extends StatelessWidget {
           ),
           const SizedBox(height: Dimens.spacing12),
           Text(
-            '${intake.toInt()}/${goal.toInt()} g',
+            goal > 0 ? '${intake.toInt()}/${goal.toInt()} g' : '${intake.toInt()} g',
             style: textTheme.bodySmall?.copyWith(color: palette.textStrong, fontWeight: FontWeight.w700),
           ),
         ],

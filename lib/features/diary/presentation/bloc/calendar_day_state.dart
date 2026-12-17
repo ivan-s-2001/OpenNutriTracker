@@ -16,6 +16,7 @@ class CalendarDayLoading extends CalendarDayState {
 
 class CalendarDayLoaded extends CalendarDayState {
   final TrackedDayEntity? trackedDayEntity;
+  final DateTime? selectedDay;
   final List<UserActivityEntity> userActivityList;
   final List<IntakeEntity> breakfastIntakeList;
   final List<IntakeEntity> lunchIntakeList;
@@ -57,11 +58,18 @@ class CalendarDayLoaded extends CalendarDayState {
     this.dinnerSharePct,
     this.snackSharePct, {
     this.diarySortPreferences,
+    this.selectedDay,
   });
 
   @override
   List<Object?> get props => [
         trackedDayEntity,
+        selectedDay,
+        userActivityList,
+        breakfastIntakeList,
+        lunchIntakeList,
+        dinnerIntakeList,
+        snackIntakeList,
         breakfastKcalTarget,
         lunchKcalTarget,
         dinnerKcalTarget,
