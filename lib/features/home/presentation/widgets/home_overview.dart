@@ -15,7 +15,6 @@ import 'package:opennutritracker/features/home/presentation/widgets/fasting_home
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/meal_summary_card.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/overview_link_card.dart';
-import 'package:opennutritracker/features/home/presentation/widgets/quick_water_widget.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 /// The daily dashboard: status first, decisions/actions second, deeper
@@ -84,6 +83,9 @@ class _HomeOverviewState extends State<HomeOverview> {
           totalFatsGoal: isToday ? state.totalFatsGoal : (tracked?.fatGoal ?? 0.0),
           totalProteinsGoal: isToday ? state.totalProteinsGoal : (tracked?.proteinGoal ?? 0.0),
           showGoalInfo: isToday,
+          waterMl: isToday ? state.waterMlToday : null,
+          waterGoalMl: isToday ? state.waterGoalMl : null,
+          usesImperialUnits: state.usesImperialUnits,
         ),
         if (isToday && CalorieGoalCalc.isBelowRecommendedDailyKcalFloor(
           goalKcal: state.totalKcalDaily,
@@ -132,20 +134,6 @@ class _HomeOverviewState extends State<HomeOverview> {
               ],
             ),
         const SizedBox(height: Dimens.spacing12),
-        if (isToday) Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16, vertical: Dimens.spacing4),
-          child: Wrap(
-            spacing: Dimens.spacing12,
-            runSpacing: Dimens.spacing8,
-            children: [
-              QuickWaterWidget(
-                waterMlToday: state.waterMlToday,
-                waterGoalMl: state.waterGoalMl,
-                usesImperialUnits: state.usesImperialUnits,
-              ),
-            ],
-          ),
-        ),
         if (isToday) const FastingHomeChip(),
         const SizedBox(height: Dimens.spacing12),
         if (allIntakes.isNotEmpty)
