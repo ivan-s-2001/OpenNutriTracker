@@ -128,52 +128,52 @@ class _WaterCircle extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(40),
         onTap: editable ? open : null,
-        child: SizedBox(
-          width: 76,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+        child: SizedBox.square(
+          dimension: 80,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              SizedBox.square(
-                dimension: 72,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned.fill(
-                      child: CircularProgressIndicator(
-                        key: const ValueKey('water-progress'),
-                        value: progress,
-                        strokeWidth: 4,
-                        strokeCap: StrokeCap.round,
-                        color: palette.protein,
-                        backgroundColor: palette.surfaceMuted,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(7),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(currentText, style: text.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700, color: palette.textStrong,
-                            )),
-                            if (targetText != null)
-                              Text(targetText, style: text.labelSmall?.copyWith(
-                                color: palette.textMuted,
-                              )),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+              Positioned.fill(
+                child: CircularProgressIndicator(
+                  key: const ValueKey('water-progress'),
+                  value: progress,
+                  strokeWidth: 4,
+                  strokeCap: StrokeCap.round,
+                  color: palette.protein,
+                  backgroundColor: palette.surfaceMuted,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                '${s.trendsWaterLabel}, $unit',
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: palette.textMuted),
+              Padding(
+                padding: const EdgeInsets.all(9),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(s.trendsWaterLabel, style: text.labelSmall?.copyWith(
+                            color: palette.textMuted,
+                          )),
+                          if (editable) ...[
+                            const SizedBox(width: 2),
+                            Icon(Icons.add_rounded, size: 12, color: palette.protein),
+                          ],
+                        ],
+                      ),
+                      Text(currentText, style: text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        height: 1.05,
+                        color: palette.textStrong,
+                      )),
+                      Text(
+                        '${targetText ?? ''} $unit'.trim(),
+                        style: text.labelSmall?.copyWith(color: palette.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
