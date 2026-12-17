@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:opennutritracker/core/presentation/widgets/empty_hint.dart';
+import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/presentation/widgets/low_kcal_warning_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/calorie_goal_calc.dart';
@@ -99,7 +99,11 @@ class _HomeOverviewState extends State<HomeOverview> {
             ),
           ),
         if (hasNoEntries)
-          EmptyHint(icon: Icons.add_circle_outline_rounded, title: s.homeFirstMealHint),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(s.homeFirstMealHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppPalette.of(context).textMuted)),
+          ),
         const SizedBox(height: Dimens.spacing12),
         for (final (type, intakes, target, share) in meals)
           if (IntakeVerticalList.isShown(sharePct: share, intakes: intakes))
@@ -130,7 +134,6 @@ class _HomeOverviewState extends State<HomeOverview> {
             ),
         const SizedBox(height: Dimens.spacing12),
         if (isToday) const FastingHomeChip(),
-        const SizedBox(height: Dimens.spacing12),
         if (allIntakes.isNotEmpty)
           DailyNutrientPanel(
             intakes: allIntakes,
