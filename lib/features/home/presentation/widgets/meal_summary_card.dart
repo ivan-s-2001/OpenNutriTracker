@@ -41,7 +41,9 @@ class MealSummaryCard extends StatelessWidget {
     final carbs = intakes.fold<double>(0, (sum, i) => sum + i.totalCarbsGram);
     final name = type.getTypeName(context);
     final foodNames = intakes.map((i) => i.meal.name?.trim()).whereType<String>().where((name) => name.isNotEmpty).toList();
-    final summary = foodNames.join(', ');
+    final summary = foodNames.isEmpty ? '' : foodNames.length == 1
+        ? foodNames.first : '${foodNames.first} · +${foodNames.length - 1}';
+    final macros = '${s.proteinLabelShort.toUpperCase()} ${protein.round()}  ${s.fatLabelShort.toUpperCase()} ${fat.round()}  ${s.carbsLabelShort.toUpperCase()} ${carbs.round()}';
     final icon = switch (type) {
       AddMealType.breakfastType => Icons.free_breakfast_outlined,
       AddMealType.lunchType => Icons.lunch_dining_outlined,
@@ -59,6 +61,7 @@ class MealSummaryCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Semantics(
@@ -71,8 +74,9 @@ class MealSummaryCard extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(icon, size: 22, color: palette.accent),
+                            Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: 22, color: palette.accent)),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -87,12 +91,8 @@ class MealSummaryCard extends StatelessWidget {
                                   ],
                                   if (intakes.isNotEmpty || expanded) ...[
                                     const SizedBox(height: 4),
-                                    Text(energy, style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted)),
-                                  ],
-                                  if (showMealMacros && intakes.isNotEmpty) ...[
-                                    const SizedBox(height: 2),
                                     Text(
-                                      '${s.proteinLabelShort.toUpperCase()} ${protein.round()}  ${s.fatLabelShort.toUpperCase()} ${fat.round()}  ${s.carbsLabelShort.toUpperCase()} ${carbs.round()}',
+                                      showMealMacros && intakes.isNotEmpty ? '$energy · $macros' : energy,
                                       style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted),
                                     ),
                                   ],
@@ -109,14 +109,15 @@ class MealSummaryCard extends StatelessWidget {
                 ),
                 if (onAdd != null)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: 8, top: 2),
                     child: Semantics(
                       identifier: 'home-meal-add-${type.name}',
                       container: true,
                       child: TextButton(
                         onPressed: onAdd,
                         style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
+                          minimumSize: const Size(48, 36),
+                          tapTargetSize: MaterialTapTargetSize.padded,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           backgroundColor: palette.accent.withValues(alpha: 0.09),
                           foregroundColor: palette.accent,
