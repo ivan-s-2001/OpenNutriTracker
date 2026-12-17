@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/add_meal/data/data_sources/external_food_data_source.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
@@ -41,6 +42,7 @@ class SearchProductsUseCase {
   final RemoteSearchCacheDataSource _cachedOffMealDataSource;
   final RecipeDataSource _recipeDataSource;
   final GetConfigUsecase _getConfigUsecase;
+  final ExternalFoodDataSource? externalFood;
 
   SearchProductsUseCase(
     this._productsRepository,
@@ -48,8 +50,9 @@ class SearchProductsUseCase {
     this._customMealDataSource,
     this._cachedOffMealDataSource,
     this._recipeDataSource,
-    this._getConfigUsecase,
-  );
+    this._getConfigUsecase, {
+    this.externalFood,
+  });
 
   /// [skipRemote] limits the search to local matches (custom meals, recipes,
   /// recent intake, cached results) and does not touch the network — used for
@@ -97,6 +100,9 @@ class SearchProductsUseCase {
       return _buildResult(searchString, const [],
           remoteSkipped: true, cacheSource: MealSourceEntity.fdc);
     }
+    final externalFuture = forResolution || externalFood == null
+        ? Future.value(const ExternalFoodSearchResult([]))
+        : _searchExternal(searchString);
     final remote = await _safeRemoteCall(
       'FDC',
       () => _productsRepository.getSupabaseFoodsByString(
@@ -104,9 +110,17 @@ class SearchProductsUseCase {
         forResolution: forResolution,
       ),
     );
-    await _cacheRemoteResults(remote.meals);
-    return _buildResult(searchString, remote.meals,
-        remoteFailed: remote.failed, cacheSource: MealSourceEntity.fdc);
+    final external = await externalFuture;
+    final meals = [...remote.meals, ...external.meals];
+    await _cacheRemoteResults(meals.where((meal) =>
+        meal.backendSource != ExternalFoodSource.yazio.code).toList());
+    return _buildResult(searchString, meals,
+        remoteFailed: remote.failed || external.failed, cacheSource: MealSourceEntity.fdc);
+  }
+
+  Future<ExternalFoodSearchResult> _searchExternal(String query) async {
+    final config = await _getConfigUsecase.getConfig();
+    return externalFood!.search(query, enabled: config.isFoodSourceEnabled);
   }
 
   /// The full Open Food Facts record behind a thin text-search hit, or null
